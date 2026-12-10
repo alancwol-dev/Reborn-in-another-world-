@@ -163,4 +163,20 @@ function showIOSTip(force) {
   document.body.appendChild(d); setTimeout(() => d.isConnected && d.remove(), 14000);
 }
 setTimeout(() => showIOSTip(false), 2500);
+// iOS bug: a Home Screen web app often doesn't see a controller that was already on when the app opened.
+// Turning the controller off and on (or pressing a button) with the game open makes iOS hand it over.
+function showPadTip(force) {
+  if (!IS_IOS || !IS_STANDALONE() || document.getElementById('iostip') || (typeof pad !== 'undefined' && pad.connected)) return;
+  try { if (!force && localStorage.getItem('rbaw_padtip')) return; } catch (e) { }
+  const d = document.createElement('div'); d.id = 'iostip';
+  d.innerHTML = '🎮 <b>Using a controller?</b> iPhone only passes it to Home Screen apps after the app opens: <b>switch your controller off and back on now</b>, then press a button. <button data-n="1">Don\'t show again</button> <button aria-label="Close">✕</button>';
+  const bs = d.querySelectorAll('button');
+  bs[0].onclick = () => { d.remove(); try { localStorage.setItem('rbaw_padtip', '1'); } catch (e) { } };
+  bs[1].onclick = () => d.remove();
+  document.body.appendChild(d);
+  const iv = setInterval(() => { if (!d.isConnected) return clearInterval(iv); if (typeof pad !== 'undefined' && pad.connected) { d.remove(); clearInterval(iv); } }, 500);
+  setTimeout(() => d.isConnected && d.remove(), 30000);
+}
+setTimeout(() => showPadTip(false), 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => showPadTip(false), 1500); });
 addEventListener('resize', fitUI); addEventListener('orientationchange', () => setTimeout(fitUI, 250)); fitUI();
