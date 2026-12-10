@@ -2,6 +2,12 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.1 — 10 December 2026
+
+### Changed
+- **Dungeons reset when completed.** Beating a dungeon's floor-100 guardian resets it: the next time you reach its entrance, every guardian has returned and the run starts from floor 1. The entrance menu shows how many times you've completed it.
+- **Bosses recover if they defeat you.** If you fall while a boss is alive in a dungeon, raid or the Final Act, it returns to full health and its fight starts over — adds, ward crystals, shields, phases and enrage are all cleared.
+
 ## v1.0 — 10 December 2026
 
 The first public release.
