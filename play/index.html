@@ -7142,16 +7142,18 @@ const CREATURE_MODEL = {
   horned_ram: 'hoofed:ram', mountain_goat: 'hoofed:goat', pet_fawn: 'hoofed:fawn',
   mount_brown_horse: 'hoofed:horse', mount_white_stallion: 'hoofed:horse', mount_war_horse: 'hoofed:horse', mount_spectral_steed: 'hoofed:horse', mount_nightmare_steed: 'hoofed:horse', mount_camel: 'hoofed:camel',
   // sea & spirits
+  werewolf: 'werewolf', lesser_hydra: 'hydra', mount_sand_strider: 'strider',
   kraken_spawn: 'kraken', ghost_jelly: 'jelly', fire_imp: 'imp', pet_bell_imp: 'imp', spirit_imp: 'imp',
 };
 // smaller fixes that only need a different existing body
 const CREATURE_BASE = { dust_mite: 'spider', tanuki: 'wolf' };
 for (const k in CREATURE_MODEL) if (MONSTERS[k]) { const [m, v] = CREATURE_MODEL[k].split(':'); MONSTERS[k].model = m; MONSTERS[k].variant = v || ''; }
 for (const k in CREATURE_BASE) if (MONSTERS[k]) MONSTERS[k].base = CREATURE_BASE[k];
+if (MOUNTS.sand_strider) { MOUNTS.sand_strider.saddle = 0.44; MOUNTS.sand_strider.size = 1.7; if (MONSTERS.mount_sand_strider) MONSTERS.mount_sand_strider.size = 1.7; } // the runner lizard is lower than the old drake body
 // real animals don't glow (their eyes still do)
 for (const k of ['cave_bat', 'giant_hornet', 'poison_frog', 'grave_rat', 'giant_mosquito', 'locust_swarm']) if (MONSTERS[k]) MONSTERS[k].emis = null;
 if (MONSTERS.vampire_bat) MONSTERS.vampire_bat.emis = [0.06, 0, 0.01];
-Object.assign(AURA_H, { bat: 1.0, insect: 1.0, frog: 0.8, beetle: 1.0, crab: 0.9, mantis: 1.5, tortoise: 1.1, lizard: 0.8, rat: 0.6, feline: 1.3, mammoth: 3.0, hoofed: 1.9, kraken: 1.8, jelly: 1.8, imp: 1.3 });
+Object.assign(AURA_H, { bat: 1.0, insect: 1.0, frog: 0.8, beetle: 1.0, crab: 0.9, mantis: 1.5, tortoise: 1.1, lizard: 0.8, rat: 0.6, feline: 1.3, mammoth: 3.0, hoofed: 1.9, kraken: 1.8, jelly: 1.8, imp: 1.3, werewolf: 2.6, hydra: 1.7, strider: 1.6 });
 for (const k in CREATURE_MODEL) if (MONSTERS[k]) AURA_H[k] = AURA_H[MONSTERS[k].model];
 
 function buildCreature(type, element, evolved) {
@@ -7404,6 +7406,65 @@ function buildCreature(type, element, evolved) {
     if (horse) { for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.06; segm(tl, [0, y0 + R0 * 1.6, -L], [Math.sin(a) * 0.12, y0 + R0 * 1.6 - 0.75, -L - 0.25 + Math.abs(a) * 0.4], 0.05, 0.015, maneC, 5, false); } node(tl, [0, y0 + R0 * 1.6, -L], 'tail'); }
     else { segm(tl, [0, y0 + R0 * 1.4, -L], [0, y0 + R0 * (fawn || goat ? 1.9 : 0.6), -L - 0.12], 0.05, 0.02, fawn ? [0.97, 0.96, 0.92] : c, 5, false); node(tl, [0, y0 + R0 * 1.4, -L], 'tail'); }
     quadLegs(y0, R0 * 2.5, L * 0.62, -L * 0.68, horse ? 0.075 : camel ? 0.065 : 0.05, c, shade(c, 0.9), camel ? (m, z, y) => m.sphere(0, y, z + 0.03, 0.1, 0.04, 0.12, 8, shade(c, 0.6)) : hoofFoot(hoof, horse ? 0.08 : 0.055, !horse));
+  } else if (kind === 'werewolf') {
+    const fur = c, under = mixRGB(c, [0.75, 0.7, 0.62], 0.35), claw = [0.9, 0.88, 0.8];
+    // hunched, barrel-chested torso leaning forward
+    furTorso(mb, [[-0.25, 0.22, 0.2, 1.25], [-0.15, 0.3, 0.27, 1.5], [0.0, 0.36, 0.33, 1.8], [0.1, 0.34, 0.3, 2.05], [0.18, 0.26, 0.2, 2.2]].map(r => [r[0], r[1], r[2], r[3]]), fur, under, 16);
+    const R = mulberry(11); for (let i = 0; i < 26; i++) { const a = R() * 3.2 - 1.6, y = 1.5 + R() * 0.7; segm(mb, [Math.sin(a) * 0.3, y, -0.05 + Math.cos(a) * 0.12 - 0.15], [Math.sin(a) * 0.36, y - 0.14, -0.2 + Math.cos(a) * 0.1], 0.05, 0.006, shade(fur, 0.75 + R() * 0.2), 4, false); } // shaggy back
+    mb.sphere(0, 1.2, -0.12, 0.24, 0.2, 0.2, 10, fur); // hips
+    body.add(new Node(mb.build()));
+    // wolf head on a thick neck
+    segm(hm, [0, 2.15, 0.12], [0, 2.32, 0.3], 0.17, 0.15, fur, 10); hm.sphere(0, 2.38, 0.34, 0.19, 0.17, 0.2, 12, fur);
+    furTorso(hm, [[0.42, 0.12, 0.11, 2.34], [0.55, 0.09, 0.085, 2.3], [0.68, 0.065, 0.06, 2.26], [0.74, 0.04, 0.04, 2.25]], fur, under, 12); // muzzle
+    hm.sphere(0, 2.28, 0.75, 0.04, 0.03, 0.03, 6, black);
+    for (let k = -2; k <= 2; k++) segm(hm, [k * 0.025, 2.21, 0.6 + Math.abs(k) * 0.01], [k * 0.025, 2.17, 0.6], 0.012, 0.002, claw, 3, false); // fangs
+    for (const s2 of [-1, 1]) { hm.setM(M4.trs(s2 * 0.11, 2.52, 0.28, -0.2, 0, s2 * -0.2, 1, 1, 1)); hm.cyl(0, 0, 0, 0.065, 0, 0.2, 4, fur); hm.setM(null); hm.glow(1).sphere(s2 * 0.08, 2.42, 0.5, 0.03, 0.022, 0.02, 6, mixRGB([1, 0.75, 0.15], ec, 0.3)).glow(0); }
+    node(hm, [0, 2.2, 0.15], 'head');
+    for (const s2 of [-1, 1]) { // long clawed arms hanging low
+      const am = new MB(), sh = [0, 0, 0], el = [s2 * 0.12, -0.5, 0.1], wr = [s2 * 0.1, -1.0, 0.18];
+      am.sphere(0, 0, 0, 0.16, 0.15, 0.16, 8, fur); segm(am, sh, el, 0.13, 0.1, fur, 8); segm(am, el, wr, 0.1, 0.08, fur, 8); am.sphere(wr[0], wr[1] - 0.05, wr[2] + 0.02, 0.1, 0.09, 0.08, 8, shade(fur, 0.85));
+      for (let k = -1.5; k <= 1.5; k++) segm(am, [wr[0] + k * 0.04, wr[1] - 0.1, wr[2] + 0.04], [wr[0] + k * 0.05, wr[1] - 0.26, wr[2] + 0.12], 0.02, 0.003, claw, 4, false);
+      const n = body.add(new Node(am.build())); n.pos = [s2 * 0.38, 2.0, 0.05]; P[s2 < 0 ? 'armL' : 'armR'] = n;
+    }
+    for (const s2 of [-1, 1]) { // digitigrade legs: thigh, backward hock, long foot
+      const lm = new MB(), hip = [0, 0, 0], kn = [0, -0.45, 0.2], hk = [0, -0.85, -0.14], ft = [0, -1.18, 0.02];
+      lm.sphere(0, -0.05, 0, 0.17, 0.2, 0.18, 8, fur); segm(lm, hip, kn, 0.15, 0.11, fur, 8); segm(lm, kn, hk, 0.1, 0.07, fur, 8); segm(lm, hk, ft, 0.07, 0.06, shade(fur, 0.85), 7);
+      lm.sphere(0, -1.18, 0.1, 0.08, 0.05, 0.14, 8, shade(fur, 0.8)); for (let k = -1; k <= 1; k++) segm(lm, [k * 0.04, -1.19, 0.2], [k * 0.05, -1.21, 0.3], 0.018, 0.003, claw, 4, false);
+      const L = body.add(new Node(lm.build())); L.pos = [s2 * 0.2, 1.2, -0.1]; P.legs.push(L);
+    }
+    let prev = [0, 1.25, -0.3]; for (let k = 1; k <= 5; k++) { const p = [0, 1.25 - k * 0.1, -0.3 - k * 0.09]; segm(tl, prev, p, 0.09 - k * 0.012, 0.08 - k * 0.012, fur, 7); prev = p; }
+    node(tl, [0, 1.25, -0.3], 'tail');
+  } else if (kind === 'hydra') {
+    const sc = c, under = mixRGB(c, [0.9, 0.85, 0.6], 0.45), y0 = 0.42;
+    furTorso(mb, [[-0.6, 0.15, 0.13, y0 + 0.2], [-0.45, 0.32, 0.26, y0 + 0.25], [-0.1, 0.38, 0.32, y0 + 0.3], [0.2, 0.34, 0.3, y0 + 0.32], [0.42, 0.24, 0.22, y0 + 0.36]], sc, under, 16);
+    for (let k = 0; k < 8; k++) segm(mb, [0, y0 + 0.58 - Math.abs(k - 3) * 0.02, -0.45 + k * 0.12], [0, y0 + 0.76 - Math.abs(k - 3) * 0.03, -0.5 + k * 0.12], 0.05, 0.004, shade(sc, 0.6), 4, false); // back ridge
+    body.add(new Node(mb.build()));
+    P.necks = [];
+    for (let i = 0; i < 3; i++) { // three heads on long necks
+      const nm = new MB(), sp = (i - 1) * 0.42; let prev = [0, 0, 0];
+      for (let k = 1; k <= 6; k++) { const f = k / 6, p = [sp * f, f * 1.05 + Math.sin(f * 3) * 0.1, 0.2 + f * 0.55 - f * f * 0.25]; segm(nm, prev, p, 0.15 - f * 0.06, 0.14 - f * 0.06, sc, 9); prev = p; }
+      const h = prev; nm.sphere(h[0], h[1] + 0.03, h[2] + 0.06, 0.13, 0.11, 0.16, 10, sc);
+      segm(nm, [h[0], h[1] + 0.02, h[2] + 0.12], [h[0], h[1] - 0.02, h[2] + 0.36], 0.085, 0.035, sc, 9); nm.sphere(h[0], h[1] - 0.05, h[2] + 0.2, 0.07, 0.035, 0.1, 8, under);
+      for (const s2 of [-1, 1]) { nm.glow(0.8).sphere(h[0] + s2 * 0.08, h[1] + 0.08, h[2] + 0.14, 0.025, 0.025, 0.02, 6, ec).glow(0); segm(nm, [h[0] + s2 * 0.06, h[1] + 0.1, h[2]], [h[0] + s2 * 0.12, h[1] + 0.26, h[2] - 0.12], 0.03, 0.004, shade(sc, 0.6), 4, false); }
+      for (let k = -1; k <= 1; k += 2) segm(nm, [h[0] + k * 0.04, h[1] - 0.04, h[2] + 0.3], [h[0] + k * 0.04, h[1] - 0.09, h[2] + 0.3], 0.012, 0.002, [0.95, 0.93, 0.85], 3, false);
+      const n = body.add(new Node(nm.build())); n.pos = [sp * 0.3, y0 + 0.4, 0.3]; P.necks.push(n);
+    }
+    segm(tl, [0, y0 + 0.2, -0.55], [0, y0 + 0.05, -1.1], 0.14, 0.05, sc, 8); segm(tl, [0, y0 + 0.05, -1.1], [0, y0, -1.5], 0.05, 0.01, sc, 6, false); node(tl, [0, y0 + 0.2, -0.55], 'tail');
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const lm = new MB(), el = [sx * 0.2, -0.05, 0], ft = [sx * 0.26, -0.36, 0.06]; segm(lm, [0, 0, 0], el, 0.1, 0.08, sc, 7); segm(lm, el, ft, 0.08, 0.065, sc, 7); for (let k = -1; k <= 1; k++) segm(lm, ft, [ft[0] + k * 0.05, -0.4, ft[2] + 0.12], 0.025, 0.004, [0.9, 0.88, 0.8], 3, false); const L = body.add(new Node(lm.build())); L.pos = [sx * 0.3, y0 + 0.02, sz * 0.32]; P.legs.push(L); }
+  } else if (kind === 'strider') {
+    // a long-legged desert runner lizard (rideable): back ~1.1 high, long whip tail, neck frill
+    const y0 = 0.78, under = mixRGB(c, [0.95, 0.9, 0.75], 0.45), claw = [0.25, 0.2, 0.15];
+    furTorso(mb, [[-0.6, 0.12, 0.12, y0 + 0.12], [-0.45, 0.22, 0.2, y0 + 0.14], [-0.1, 0.25, 0.22, y0 + 0.15], [0.25, 0.23, 0.21, y0 + 0.17], [0.48, 0.15, 0.16, y0 + 0.22]], c, under, 16);
+    for (let k = 0; k < 10; k++) mb.box(0, y0 + 0.35, -0.5 + k * 0.1, 0.05, 0.05, 0.06, shade(c, 0.65)); // spine scales
+    for (let k = 0; k < 7; k++) mb.sphere(((k % 2) - 0.5) * 0.25, y0 + 0.3, -0.4 + k * 0.12, 0.05, 0.015, 0.05, 5, shade(c, 0.75));
+    furTorso(mb, [[0.42, 0.14, 0.15, y0 + 0.25], [0.56, 0.1, 0.1, y0 + 0.42], [0.66, 0.085, 0.085, y0 + 0.58]], c, under, 12); // neck
+    body.add(new Node(mb.build()));
+    furTorso(hm, [[0.62, 0.1, 0.1, y0 + 0.66], [0.76, 0.1, 0.09, y0 + 0.66], [0.9, 0.07, 0.06, y0 + 0.62], [0.98, 0.04, 0.035, y0 + 0.6]], c, under, 12);
+    for (const s2 of [-1, 1]) { eyeReal(hm, s2 * 0.08, y0 + 0.71, 0.78, 0.025, ec, s2); hm.setM(M4.trs(s2 * 0.08, y0 + 0.66, 0.64, 0, s2 * 0.6, s2 * -0.5, 1, 1, 1)); hm.sphere(0, 0, 0, 0.16, 0.12, 0.02, 9, shade(c, 0.85)); hm.setM(null); } // frill
+    node(hm, [0, y0 + 0.62, 0.62], 'head');
+    let prev = [0, y0 + 0.12, -0.58]; for (let k = 1; k <= 7; k++) { const f = k / 7, p = [0, y0 + 0.1 - f * 0.5 + f * f * 0.35, -0.58 - f * 1.3]; segm(tl, prev, p, 0.11 * (1 - f * 0.85), 0.1 * (1 - f * 0.9), c, 8); prev = p; }
+    node(tl, [0, y0 + 0.12, -0.58], 'tail');
+    quadLegs(y0, 0.85, 0.3, -0.38, 0.075, c, shade(c, 0.85), pawFoot(shade(c, 0.7), 0.07, claw));
   } else if (kind === 'kraken') {
     const sk = c, sucker = mixRGB(c, [0.95, 0.85, 0.8], 0.5);
     mb.sphere(0, 1.3, -0.15, 0.48, 0.62, 0.5, 14, sk); mb.sphere(0, 0.8, 0.05, 0.42, 0.32, 0.42, 12, shade(sk, 0.9));
@@ -7489,8 +7550,16 @@ function buildCreature(type, element, evolved) {
       (p.tents || []).forEach((n, i) => { n.rot = [Math.sin(t * 2 + i * 0.8 + phase) * 0.25 - (a >= 0 && i % 2 ? Math.sin(a * Math.PI) * 0.8 : 0), 0, Math.cos(t * 1.7 + i) * 0.2]; });
       return;
     }
+    if (kind === 'werewolf') {
+      _anim(m.inner || m, 'golem', walk, phase, attackT);
+      p.body.rot[0] += 0.12; if (p.head) p.head.rot = [a >= 0 ? -Math.sin(a * Math.PI) * 0.5 : Math.sin(t * 0.7 + sd) * 0.08, Math.sin(t * 0.5 + sd) * 0.25 * (1 - walk), 0];
+      if (p.tail) p.tail.rot = [0, Math.sin(t * 3 + sd) * 0.3, 0];
+      return;
+    }
     // four-legged bodies use the shared quadruped gait
     _anim(m.inner || m, 'quad', walk, phase, attackT);
+    if (p.necks) p.necks.forEach((n, i) => { const off = i * 2.1 + sd; n.rot = [Math.sin(t * 1.3 + off) * 0.12 + (a >= 0 && i === (Math.floor(sd) % 3) ? lerp(-0.4 * easeO(aSeg(a, 0, 0.35)), 0.6, sm01(aSeg(a, 0.35, 0.6))) * (1 - aSeg(a, 0.6, 1)) : 0), Math.sin(t * 0.9 + off) * 0.3, Math.sin(t * 1.1 + off) * 0.08]; });
+    if ((kind === 'strider' || kind === 'hydra') && p.tail) p.tail.rot = [0, Math.sin(phase * 1.2 + t * 0.6) * (0.2 + 0.2 * walk), 0];
     if (kind === 'lizard' && p.tail) p.tail.rot = [0, Math.sin(phase * 1.2 + t * 0.6) * (0.25 + 0.2 * walk), 0];
     if (kind === 'lizard') m.parts.body.rot[1] = Math.sin(phase * 1.2) * 0.12 * walk;
   };
@@ -11180,7 +11249,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.2';
+const GAME_VERSION = '1.3';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -12457,7 +12526,7 @@ function mountUp() {
   UI.toast(`${Mt.icon} Riding your ${Mt.name}`, '#ffd34a');
 }
 function dismount(hit) { if (!G.mounted) return; G.mounted = false; MOUNT_ENT = null; emit(P.x, P.y + 0.5, P.z, 12, [0.9, 0.85, 0.7], { speed: 2, up: 2, life: 0.5 }); if (hit) UI.msg('Knocked off your mount!', '#ff9a9a'); }
-const mountSaddle = id => { const Mt = MOUNTS[id], B = MONSTERS[Mt.base], k = Mt.size / (B.size || 1); return (AURA_H[Mt.base] || 1.6) * k * (Mt.base === 'deer' ? 0.37 : Mt.base === 'hawk' ? 0.5 : Mt.base === 'wolf' ? 0.44 : 0.5); };
+const mountSaddle = id => { const Mt = MOUNTS[id], B = MONSTERS[Mt.base], k = Mt.size / (B.size || 1); if (Mt.saddle != null) return Mt.saddle * k; return (AURA_H[Mt.base] || 1.6) * k * (Mt.base === 'deer' ? 0.37 : Mt.base === 'hawk' ? 0.5 : Mt.base === 'wolf' ? 0.44 : 0.5); };
 
 // ---------------- fishing ----------------
 G.fishing = null;

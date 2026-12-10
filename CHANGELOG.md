@@ -2,6 +2,13 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.3 — 10 December 2026
+
+### Fixed
+- **Werewolf** has its own body: a hunched, shaggy wolf-man on digitigrade legs, with a wolf's head, glowing eyes, fangs, long clawed arms and a tail. Previously it used the yeti body.
+- **Lesser Hydra** now has three heads on long, independently swaying necks (one lunges when it bites), a ridged back and four clawed legs. Previously a single serpent.
+- **Sand Strider** mount is now a long-legged desert runner lizard with a neck frill, spined back and whip tail, a little larger than before, with the rider seated correctly. Previously a winged drake.
+
 ## v1.2 — 10 December 2026
 
 ### Fixed

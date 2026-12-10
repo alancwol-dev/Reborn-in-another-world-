@@ -114,7 +114,7 @@ function mountUp() {
   UI.toast(`${Mt.icon} Riding your ${Mt.name}`, '#ffd34a');
 }
 function dismount(hit) { if (!G.mounted) return; G.mounted = false; MOUNT_ENT = null; emit(P.x, P.y + 0.5, P.z, 12, [0.9, 0.85, 0.7], { speed: 2, up: 2, life: 0.5 }); if (hit) UI.msg('Knocked off your mount!', '#ff9a9a'); }
-const mountSaddle = id => { const Mt = MOUNTS[id], B = MONSTERS[Mt.base], k = Mt.size / (B.size || 1); return (AURA_H[Mt.base] || 1.6) * k * (Mt.base === 'deer' ? 0.37 : Mt.base === 'hawk' ? 0.5 : Mt.base === 'wolf' ? 0.44 : 0.5); };
+const mountSaddle = id => { const Mt = MOUNTS[id], B = MONSTERS[Mt.base], k = Mt.size / (B.size || 1); if (Mt.saddle != null) return Mt.saddle * k; return (AURA_H[Mt.base] || 1.6) * k * (Mt.base === 'deer' ? 0.37 : Mt.base === 'hawk' ? 0.5 : Mt.base === 'wolf' ? 0.44 : 0.5); };
 
 // ---------------- fishing ----------------
 G.fishing = null;
