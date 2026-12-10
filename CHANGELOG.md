@@ -2,6 +2,23 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.2 — 10 December 2026
+
+### Fixed
+- **Creatures now look like what they are.** Many monsters used to borrow another animal's body. New, purpose-built models:
+  - **Bats** (Cave, Skullwing, Vampire Lord, Ember, Glacier and Mire Bat) — membrane wings, big ears, snout. Previously birds.
+  - **Flying insects** — Giant Hornet (striped, stinger), Giant Mosquito (long legs and proboscis), Locust Swarm (a cloud of locusts) and the Moonmoth companion (broad wings with eye-spots, feathery antennae). Previously birds.
+  - **Frogs and toads** (Bloat Toad, Leech Toad, Dart Frog) — bulging eyes, folded hind legs, hopping, throat pouch and tongue. Previously slimes.
+  - **Beetles** (Iron, Stag, Giant Stag, Tomb Scarab, Scarab Colossus) — wing cases, mandibles or horn. **Crabs** (Bog, Mudshell, Geode and the Sand Crab companion) — wide shell, eye stalks, pincers. **Mantises** (Thorn and Giant) — praying forelegs that strike.
+  - **Reptiles** — Ashback Tortoise (shell), Marsh Crocodiles (long toothy snout, armoured back), Deep Salamander, Gila Monster and Dune Basilisk (sprawling lizards). Previously boars, serpents and winged drakes.
+  - **Rats** (Grave and Tomb Rat) — previously rabbits. **Big cats** (Black Panther, Shadow Lynx, Sand Kit companion) and **lions** with manes (Gilded Sphinx-Lion, Embalmed Lion) — previously wolves and bears.
+  - **Woolly Mammoth** with trunk and tusks (previously a boar). **Rams and goats** with proper horns (previously antlered deer).
+  - **Horses** (all horse mounts) with mane and tail, a two-toed **camel** with a hump, and a **fawn** without antlers — previously deer with antlers.
+  - **Kraken Spawn** (an octopus), **Ghost Jellyfish** (a pulsing bell with trailing tentacles) and **imps** (Fire Imp, the summoner's imp and the Bell Imp) — small horned devils with wings and a tail.
+  - Dust Mites now use the eight-legged spider body; the Tanuki uses a canine body.
+- Ordinary animals no longer glow (their eyes still do).
+- **Hedge Witch's Hut:** the stairs ran the wrong way. They now climb up to the porch, with side rails.
+
 ## v1.1 — 10 December 2026
 
 ### Changed
