@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.3';
+const GAME_VERSION = '1.4';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -219,40 +219,60 @@ Object.assign(UI, {
       for (const k in NET.remote) { const p = NET.remote[k].p, r = h('div', 'mpp'); r.innerHTML = `<span class="av">${p.role === 'host' ? '👑' : '🧑'}</span><div><b></b><small></small></div>`; r.querySelector('b').textContent = cleanName(p.name) + (p.role === 'host' ? ' (host)' : ''); r.querySelector('small').textContent = p.lv ? `Lv ${p.lv | 0}${p.cls && CLASSES[p.cls] ? ' ' + CLASSES[p.cls].name : ''}` : 'connected'; ul.appendChild(r); }
       return ul;
     };
-    const direct = NET.online() && NET.nr === RTC;
+    const direct = NET.online() && (NET.nr === RTC || NET.nr === RELAY), NC = direct ? NET.nr.code : '';
     // ======================= in a session =======================
     if (NET.online()) {
-      if (direct && NET.isHost() && RTC.code) {
+      if (direct && NET.isHost() && NC) {
         const card = h('div', 'mpcard host');
-        card.innerHTML = `<div class="mph">Your game code</div><div class="bigcode">${RTC.code.split('').map(c => `<span>${c}</span>`).join('')}</div><p class="dim">Friends open the game, tap <b>Multiplayer → Join a game</b> and type this code. Up to 7 friends.</p>`;
+        card.innerHTML = `<div class="mph">Your game code</div><div class="bigcode">${NC.split('').map(c => `<span>${c}</span>`).join('')}</div><p class="dim">Friends open the game, tap <b>Multiplayer → Join a game</b> and type this code. Up to 7 friends.</p>`;
         const row = h('div', 'mpbtns');
-        row.appendChild(this.btn('📋 Copy code', () => copy(RTC.code), 'gold'));
-        if (navigator.share) row.appendChild(this.btn('📤 Share', () => navigator.share({ title: 'Reborn in Another World', text: `Join my game in Reborn in Another World! Multiplayer → Join a game → code ${RTC.code}` }).catch(() => { })));
+        row.appendChild(this.btn('📋 Copy code', () => copy(NC), 'gold'));
+        if (navigator.share) row.appendChild(this.btn('📤 Share', () => navigator.share({ title: 'Reborn in Another World', text: `Join my game in Reborn in Another World! Multiplayer → Join a game → code ${NC}` }).catch(() => { })));
         card.appendChild(row);
-        if (RTC.status === 'sig-lost') card.appendChild(h('p', 'warn', '⚠️ Lost the link to the matchmaking server, so new friends can\'t join. Friends already here stay connected. Leave and host again to get a fresh code.'));
+        if (NET.nr.status === 'sig-lost' || NET.nr.status === 'lost') card.appendChild(h('p', 'warn', '⚠️ Lost the link to the game server — reconnecting…'));
         d.appendChild(card);
       } else if (!direct) d.appendChild(h('div', 'mpcard host', `<div class="mph">Room code</div><div class="bigcode">${esc(NET.code).split('').map(c => `<span>${c}</span>`).join('')}</div>`));
       d.appendChild(h('h4', '', `Players (${1 + Object.keys(NET.remote).length})`));
       d.appendChild(playerList());
       if (NET.isGuest() && !NET.hostPeer()) d.appendChild(h('p', 'dim', '⏳ Waiting for the host’s world to arrive…'));
       if (NET.isHost() && !Object.keys(NET.remote).length) d.appendChild(h('p', 'dim', '⏳ Waiting for friends to join… you can keep playing meanwhile — close this menu.'));
-      if (direct && NET.isHost() && !RTC.code) this.mpManualHost(d, re);
-      if (direct && NET.isGuest() && this._reply && !NET.hostPeer()) { d.appendChild(h('p', '', '<b>Your reply code</b> — send this back to the host:')); const t = h('textarea', 'codebox'); t.value = this._reply; t.readOnly = true; t.rows = 3; d.appendChild(t); d.appendChild(this.btn('📋 Copy reply', () => copy(this._reply, 'Reply'), 'small')); }
+      if (NET.nr === RTC && NET.isHost() && !RTC.code) this.mpManualHost(d, re);
+      if (NET.nr === RTC && NET.isGuest() && this._reply && !NET.hostPeer()) { d.appendChild(h('p', '', '<b>Your reply code</b> — send this back to the host:')); const t = h('textarea', 'codebox'); t.value = this._reply; t.readOnly = true; t.rows = 3; d.appendChild(t); d.appendChild(this.btn('📋 Copy reply', () => copy(this._reply, 'Reply'), 'small')); }
       d.appendChild(this.btn('🚪 Leave multiplayer', () => { this._invite = this._reply = null; NET.leave().then(re); }, 'danger'));
       this.sub('🌐 Multiplayer', d, { id: 'mp', wide: true }, back);
       // refresh the player list when someone joins or leaves
-      const sig = () => Object.keys(NET.remote).join() + '|' + !!NET.hostPeer() + '|' + RTC.status + '|' + NET.state;
+      const sig = () => Object.keys(NET.remote).join() + '|' + !!NET.hostPeer() + '|' + (NET.nr && NET.nr.status) + '|' + NET.state;
       const s0 = sig(); clearInterval(this._mpT); this._mpT = setInterval(() => { if (this.panel !== 'mp') return clearInterval(this._mpT); if (sig() !== s0) { clearInterval(this._mpT); re(); } }, 1000);
       return;
     }
     // ======================= not connected =======================
     d.appendChild(h('p', 'mpintro', 'Play together with friends. Everyone brings <b>their own character</b>; you all share the host’s world, monsters and time of day. Kills near you give everyone XP and each player gets their own loot.'));
     if (!can) d.appendChild(h('p', 'warn', '👤 First load or create the character you want to bring, then open Multiplayer from the pause menu.'));
-    if (!RTC.supported()) {
-      const c = h('div', 'mpcard');
-      c.innerHTML = `<div class="mph">📥 Online play needs the game file</div><p>This claude.ai page blocks the connections online play uses. Open the downloaded <b>Reborn in Another World.html</b> file in Chrome, Edge, Firefox or Safari on a computer or Android phone — there, Multiplayer gives you a simple 5-letter game code.</p><p class="dim">Move your character across with <b>Load Game → Export save</b> here, then <b>Import save</b> in the file.</p>`;
-      d.appendChild(c);
-    } else {
+    if (NET.available()) {
+      const grid = h('div', 'mpgrid');
+      const hc = h('div', 'mpcard host'); hc.innerHTML = `<div class="mph">👑 Host a game</div><p class="dim">Get a 5-letter code to give your friends.</p>`;
+      const hb = this.btn('Host a game', async () => {
+        if (!can) return needChar(); hb.disabled = true; hb.textContent = 'Getting a code…';
+        const ok = await NET.start('host', NET.genCode()); if (!ok) this.msg('Couldn’t open a room.', '#ff9a9a');
+        re();
+      }, 'gold big');
+      hc.appendChild(hb); grid.appendChild(hc);
+      const jc = h('div', 'mpcard join'); jc.innerHTML = `<div class="mph">🔗 Join a game</div><p class="dim">Type the code your friend gives you.</p>`;
+      const inp = h('input', 'codeinput'); inp.maxLength = 5; inp.placeholder = 'CODE'; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; inp.spellcheck = false; inp.dataset.nav = 1;
+      inp.value = this._lastJoin || '';
+      inp.addEventListener('input', () => { const p = inp.selectionStart; inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); inp.setSelectionRange(p, p); inp.classList.remove('err'); });
+      const st = h('div', 'mpstatus');
+      const jb = this.btn('Join', async () => {
+        if (!can) return needChar(); const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { inp.classList.add('err'); st.textContent = 'Codes are 5 letters.'; return; }
+        this._lastJoin = c; jb.disabled = true; inp.disabled = true; st.className = 'mpstatus busy'; st.textContent = `Connecting to ${c}…`;
+        try { const ok = await NET.start('guest', c); if (!ok) throw new Error('Couldn’t join that room.'); re(); }
+        catch (e) { jb.disabled = false; inp.disabled = false; st.className = 'mpstatus err'; st.textContent = e.message || String(e); AUDIO.ui('error'); }
+      }, 'gold big');
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); jb.click(); } });
+      jc.append(inp, jb, st); grid.appendChild(jc);
+      d.appendChild(grid);
+      d.appendChild(h('p', 'dim small', 'On claude.ai, games use Claude’s own room system: everyone opens this same game page on claude.ai. To play with anyone else, use the GitHub version of the game — its codes work on any network.'));
+    } else if (RELAY.supported()) {
       const grid = h('div', 'mpgrid');
       const hc = h('div', 'mpcard host'); hc.innerHTML = `<div class="mph">👑 Host a game</div><p class="dim">Get a 5-letter code to give your friends.</p>`;
       const hb = this.btn('Host a game', async () => {
@@ -275,22 +295,18 @@ Object.assign(UI, {
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); jb.click(); } });
       jc.append(inp, jb, st); grid.appendChild(jc);
       d.appendChild(grid);
-      d.appendChild(h('p', 'dim small', 'Codes are matched through a free public server; the game itself then connects your devices directly (or through a free relay on strict networks). Both of you need an internet connection.'));
-      const adv = h('details', 'mpadv'); adv.innerHTML = '<summary>Advanced: manual invite codes (no matchmaking server)</summary>';
+      d.appendChild(h('p', 'dim small', 'Codes connect everyone through a free public game server, so it works on any network — home Wi-Fi, mobile data, school or office. Both of you just need an internet connection.'));
+      if (RTC.supported()) {
+      const adv = h('details', 'mpadv'); adv.innerHTML = '<summary>Advanced: direct connection with manual invite codes</summary>';
       const ab = h('div', 'list');
-      ab.appendChild(h('p', 'dim', 'If the code system can’t reach its server, you can swap two long codes by hand instead.'));
+      ab.appendChild(h('p', 'dim', 'Only if the normal codes can’t reach a game server: connect your devices directly by swapping two long codes. This may not work on mobile data or strict networks.'));
       ab.appendChild(this.btn('👑 Host with manual codes', () => { if (!can) return needChar(); this._invite = null; NET.hostDirect().then(re); }, 'menuitem'));
       const inv = codeBox('', 'Paste the host’s invite code here'); ab.appendChild(inv);
       ab.appendChild(this.btn('🌐 Answer an invite code', async () => { if (!can) return needChar(); try { this.msg('Preparing your reply… (a few seconds)', '#9fd0ff'); this._reply = await NET.joinDirect(inv.value); re(); } catch (e) { this.msg(e.message || String(e), '#ff9a9a'); } }, 'menuitem'));
       adv.appendChild(ab); d.appendChild(adv);
-    }
-    if (NET.available()) {
-      const rc = h('details', 'mpadv'); rc.innerHTML = '<summary>claude.ai room codes (people in your Claude organisation)</summary>';
-      const rb = h('div', 'list');
-      rb.appendChild(this.btn('👑 Host with a room code', () => { if (!can) return needChar(); NET.start('host', NET.genCode()).then(ok => ok && re()); }, 'menuitem'));
-      const ri = h('input', 'codeinput'); ri.placeholder = 'ROOM'; ri.maxLength = 5; ri.dataset.nav = 1; rb.appendChild(ri);
-      rb.appendChild(this.btn('🌐 Join with a room code', () => { if (!can) return needChar(); const c = ri.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { ri.classList.add('err'); return; } NET.start('guest', c).then(ok => ok && re()); }, 'menuitem'));
-      rc.appendChild(rb); d.appendChild(rc);
+      }
+    } else {
+      const c = h('div', 'mpcard'); c.innerHTML = `<div class="mph">🌐 Online play isn’t available here</div><p>This browser can’t open online connections. Try Chrome, Edge, Firefox or Safari.</p>`; d.appendChild(c);
     }
     this.sub('🌐 Multiplayer', d, { id: 'mp', wide: true }, back);
   },

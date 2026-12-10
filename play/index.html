@@ -7607,17 +7607,17 @@ const NET = {
     this.state = role; this.remote = {}; this.out = { fx: [], hits: [], kills: [], dmg: [], mfx: [] };
     this.unsub.push(this.nr.onPeers(ch => this.onPeers(ch), err => { UI.msg(err.code === 'host_left' ? '🌐 The host has left — you are back in your own world.' : 'Connection lost (' + err.code + '). Open Multiplayer to re-join.', '#ff9a9a'); this.leave(true); }));
     this.sendNow();
-    const direct = this.nr === RTC;
+    const direct = this.nr === RTC || this.nr === RELAY;
     if (role === 'guest') { // drop local monsters: the host owns the world
       G.ents = G.ents.filter(e => e.pet); G.projs = []; G.loots = [];
       if (!direct) {
         UI.toast(`🌐 Joined session ${this.code}`, '#7fd4ff');
         setTimeout(() => { if (this.isGuest() && !this.hostPeer()) UI.msg(`No host found yet for ${this.code}. Check the code, and that the host is hosting in the same game page on claude.ai.`, '#ffd34a'); }, 8000);
       }
-    } else UI.toast(direct ? (RTC.code ? `🌐 Hosting — your game code is ${RTC.code}` : '🌐 Hosting a direct game — invite friends from Multiplayer') : `🌐 Hosting session ${this.code}`, '#7fd4ff');
+    } else UI.toast(direct ? (this.nr.code ? `🌐 Hosting — your game code is ${this.nr.code}` : '🌐 Hosting a direct game — invite friends from Multiplayer') : `🌐 Hosting session ${this.code}`, '#7fd4ff');
   },
-  async hostCode() { await this.leave(true); const c = await RTC.hostWithCode(); this.code = c; this.nr = RTC; this.attach('host'); return c; },
-  async joinCode(code) { await this.leave(true); await RTC.joinWithCode(code); this.code = RTC.code; this.nr = RTC; this.attach('guest'); UI.toast('🌐 Connected! Welcome to your friend\'s world.', '#7fd4ff'); },
+  async hostCode() { await this.leave(true); const c = await RELAY.host(); this.code = c; this.nr = RELAY; this.attach('host'); return c; },
+  async joinCode(code) { await this.leave(true); await RELAY.join(code); this.code = RELAY.code; this.nr = RELAY; this.attach('guest'); UI.toast('🌐 Connected! Welcome to your friend\'s world.', '#7fd4ff'); },
   async hostDirect() { await this.leave(true); await RTC.leave(); RTC.role = 'host'; this.code = 'DIRECT'; this.nr = RTC; this.attach('host'); },
   async joinDirect(inviteCode) {
     await this.leave(true);
@@ -7789,7 +7789,7 @@ const NET = {
     // monster projectiles (visual)
     this.each(host, 'mfx', p.mfx, ev => { const m = G.ents.find(e => e.mirror && e.nid === num(ev[1])); if (!m) return; const el = ELEMENTS[ev[3]] || 'none'; fireProj(m, m.x, m.y + 1.1, m.z, num(ev[2]), { speed: 14, dmg: 0, element: el, size: 0.4, range: 14 }); });
   },
-  myPeer() { const nr = this.nr; if (!nr) return null; if (nr === RTC) return RTC.selfPeer(); if (typeof nr.peers !== 'function') return null; const me = nr.peers().find(p => p.isMe && p.sameTab); return me ? me.peer : null; },
+  myPeer() { const nr = this.nr; if (!nr) return null; if (typeof nr.selfPeer === 'function') return nr.selfPeer(); if (typeof nr.peers !== 'function') return null; const me = nr.peers().find(p => p.isMe && p.sameTab); return me ? me.peer : null; },
   // visuals: remote players & their beasts join the actor list
   drawList(list, decalsFn) {
     for (const k in this.remote) {
@@ -8044,6 +8044,169 @@ const RTC = {
   },
 };
 { const leave0 = RTC.leave; RTC.leave = async function () { this.sigClose(); this.code = ''; this._join = null; this._early = null; return leave0.call(this); }; }
+
+// ============================================================================
+//  RELAY — online co-op through a public MQTT message server (over secure
+//  WebSockets). Every player connects *outward* to the same server and the
+//  server passes game updates between them, so it works on any network
+//  (home Wi-Fi, mobile data, school/office networks) with no accounts and no
+//  direct device-to-device link. Same simple 5-letter game codes.
+//  Presents the same interface as the other transports (presence / onPeers /
+//  leave / selfPeer), so NET runs on it unchanged.
+// ============================================================================
+const RELAY_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const MQTT = {
+  te: new TextEncoder(), td: new TextDecoder(),
+  len(n) { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; },
+  cat(parts) { let n = 0; for (const p of parts) n += p.length; const out = new Uint8Array(n); let i = 0; for (const p of parts) { out.set(p, i); i += p.length; } return out; },
+  s(str) { const b = this.te.encode(str); return this.cat([new Uint8Array([b.length >> 8, b.length & 255]), b]); },
+  pkt(first, body) { return this.cat([new Uint8Array([first, ...this.len(body.length)]), body]); },
+  connect(id, keep, willTopic, willMsg) { const flags = 0x02 | (willTopic ? 0x04 : 0); return this.pkt(0x10, this.cat([this.s('MQTT'), new Uint8Array([4, flags, keep >> 8, keep & 255]), this.s(id), ...(willTopic ? [this.s(willTopic), this.s(willMsg)] : [])])); },
+  subscribe(pid, topics) { return this.pkt(0x82, this.cat([new Uint8Array([pid >> 8, pid & 255]), ...topics.flatMap(t => [this.s(t), new Uint8Array([0])])])); },
+  publish(topic, payload) { return this.pkt(0x30, this.cat([this.s(topic), typeof payload === 'string' ? this.te.encode(payload) : payload])); },
+  ping: new Uint8Array([0xc0, 0]), disconnect: new Uint8Array([0xe0, 0]),
+  // split a byte stream into packets: [{type, flags, body}]
+  parse(buf) {
+    const out = []; let i = 0;
+    while (buf.length - i >= 2) {
+      let mul = 1, n = 0, j = i + 1, b;
+      do { if (j >= buf.length) return { out, rest: buf.subarray(i) }; b = buf[j++]; n += (b & 127) * mul; mul *= 128; } while (b & 128 && mul < 268435456);
+      if (buf.length - j < n) break;
+      out.push({ type: buf[i] >> 4, flags: buf[i] & 15, body: buf.subarray(j, j + n) }); i = j + n;
+    }
+    return { out, rest: buf.subarray(i) };
+  },
+};
+const RELAY = {
+  ws: null, role: null, code: '', id: '', status: '', broker: '', peers: {}, handlers: [], errHandlers: [], buf: new Uint8Array(0), pid: 1,
+  lastSend: 0, pending: null, hostId: null, timers: [],
+  supported() { return typeof WebSocket === 'function' && typeof TextEncoder === 'function'; },
+  brokers() { return (window.RELAY_BROKERS_OVERRIDE || RELAY_BROKERS).slice(); },
+  topic(sub) { return `rebornaw/v1/${this.code}/${sub}`; },
+  selfPeer() { return this.id ? 'mq-' + this.id : null; },
+  // ---- connection ----
+  // connect + MQTT handshake; resolves with the open socket (not yet adopted)
+  open(url, timeout = 5000) {
+    return new Promise((res, rej) => {
+      let done = false, ws;
+      const fail = msg => { if (done) return; done = true; try { ws && ws.close(); } catch (e) { } rej(new Error(msg)); };
+      const t = setTimeout(() => fail('timed out'), timeout);
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { clearTimeout(t); return fail('blocked'); }
+      ws.binaryType = 'arraybuffer';
+      ws.onerror = () => { clearTimeout(t); fail('unreachable'); };
+      ws.onclose = () => { clearTimeout(t); if (!done) fail('closed'); else this.onClosed(ws); };
+      ws.onopen = () => { ws.send(MQTT.connect('rbaw_' + this.id + '_' + Math.random().toString(36).slice(2, 6), 30, this.topic('x/' + this.id), '1')); };
+      ws.onmessage = ev => {
+        const { out } = MQTT.parse(new Uint8Array(ev.data)), ack = out.find(p => p.type === 2);
+        if (!ack) return; clearTimeout(t); if (ack.body[1] !== 0) return fail('refused');
+        done = true; ws.onmessage = null; ws.url0 = url; res(ws);
+      };
+    });
+  },
+  adopt(ws) { this.ws = ws; this.broker = ws.url0; this.buf = new Uint8Array(0); ws.onmessage = e => { if (ws === this.ws) this.onData(e.data); }; },
+  onData(data) {
+    const merged = MQTT.cat([this.buf, new Uint8Array(data)]);
+    const { out, rest } = MQTT.parse(merged); this.buf = rest.slice();
+    for (const p of out) {
+      if (p.type !== 3) continue; // only PUBLISH matters
+      const tl = (p.body[0] << 8) | p.body[1], topic = MQTT.td.decode(p.body.subarray(2, 2 + tl)); let pos = 2 + tl; if ((p.flags >> 1) & 3) pos += 2;
+      this.onMsg(topic, p.body.subarray(pos));
+    }
+  },
+  onMsg(topic, bytes) {
+    const parts = topic.split('/'), kind = parts[3], from = String(parts[4] || '').slice(0, 24);
+    if (!from || from === this.id) return;
+    if (kind === 'x') return this.gone(from);
+    if (kind === 'h') { if (this.role === 'host') this.sendNow(true); return; } // a newcomer says hello: answer at once
+    if (kind !== 'p' || bytes.length > 12000) return;
+    let msg; try { msg = JSON.parse(MQTT.td.decode(bytes)); } catch (e) { return; }
+    if (!msg || typeof msg !== 'object' || !msg.g || typeof msg.g !== 'object') return;
+    const isNew = !this.peers[from];
+    this.peers[from] = { p: msg, t: performance.now() };
+    if (msg.g.role === 'host') this.hostId = from;
+    this.fire([from], []);
+    if (isNew && this.role === 'host') this.sendNow(true); // let newcomers see us straight away
+  },
+  gone(id) {
+    if (!this.peers[id]) return;
+    delete this.peers[id]; this.fire([], [id]);
+    if (this.role === 'guest' && id === this.hostId) { this.hostId = null; for (const h of this.errHandlers) try { h({ code: 'host_left' }); } catch (e) { } }
+  },
+  onClosed(ws) {
+    if (ws !== this.ws || !this.role) return;
+    this.status = 'lost'; this.ws = null;
+    // try to get back on the same server quietly
+    const role = this.role; setTimeout(async () => { if (this.role !== role || this.ws) return; try { this.adopt(await this.open(this.broker, 6000)); this.subscribeAll(); this.status = 'ok'; this.sendNow(true); } catch (e) { for (const h of this.errHandlers) try { h({ code: 'connection_lost' }); } catch (e2) { } } }, 1500);
+  },
+  subscribeAll() { if (this.ws) this.ws.send(MQTT.subscribe(this.pid++, [this.topic('p/+'), this.topic('x/+'), this.topic('h/+')])); },
+  hello() { if (this.ws && this.ws.readyState === 1) try { this.ws.send(MQTT.publish(this.topic('h/' + this.id), '1')); } catch (e) { } },
+  peerObj(id) { return { peer: 'mq-' + id, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: this.peers[id] ? this.peers[id].p : {}, updatedAt: Date.now() }; },
+  fire(joined, left) { const ch = { peers: joined.filter(k => this.peers[k]).map(k => this.peerObj(k)), left: left.map(k => ({ peer: 'mq-' + k })) }; for (const h of this.handlers) try { h(ch); } catch (e) { console.error(e); } },
+  // ---- the transport interface NET uses ----
+  presence(patch) { this.pending = patch; this.sendNow(); return Promise.resolve(); },
+  sendNow(force) {
+    const now = performance.now();
+    if (!this.ws || this.ws.readyState !== 1 || !this.pending) return;
+    if (!force && now - this.lastSend < 95) return; // ~10 updates a second is plenty
+    if (this.ws.bufferedAmount > 48000) return;      // slow link: skip a frame rather than queue
+    this.lastSend = now;
+    try { this.ws.send(MQTT.publish(this.topic('p/' + this.id), JSON.stringify(this.pending))); } catch (e) { }
+  },
+  onPeers(h, err) { this.handlers.push(h); if (err) this.errHandlers.push(err); return () => { this.handlers = this.handlers.filter(x => x !== h); this.errHandlers = this.errHandlers.filter(x => x !== err); }; },
+  async leave() {
+    const ws = this.ws; this.role = null; this.ws = null;
+    for (const t of this.timers) clearInterval(t); this.timers = [];
+    if (ws) { try { if (ws.readyState === 1) { ws.send(MQTT.publish(this.topic('x/' + this.id), '1')); ws.send(MQTT.disconnect); } ws.close(); } catch (e) { } }
+    this.peers = {}; this.hostId = null; this.status = ''; this.pending = null;
+  },
+  startTimers() {
+    // keep-alive, and drop players we haven't heard from in a while
+    this.timers.push(setInterval(() => { if (this.ws && this.ws.readyState === 1) try { this.ws.send(MQTT.ping); } catch (e) { } }, 20000));
+    this.timers.push(setInterval(() => { const now = performance.now(); for (const k in this.peers) if (now - this.peers[k].t > 10000) this.gone(k); }, 2000));
+  },
+  newCode() { return RTC.newCode(); },
+  async host() {
+    await this.leave(); this.id = Math.random().toString(36).slice(2, 10); this.code = this.newCode(); this.status = 'connecting';
+    const tries = this.brokers().map(u => this.open(u).catch(() => null));
+    let chosen = null;
+    for (const p of tries) { const ws = await p; if (ws && !chosen) chosen = ws; else if (ws) try { ws.close(); } catch (e) { } } // first working server in priority order
+    if (!chosen) { this.status = ''; throw new Error('Couldn’t reach any of the game servers. Check your internet connection and try again.'); }
+    this.adopt(chosen); this.role = 'host'; this.status = 'ok'; this.subscribeAll(); this.startTimers();
+    return this.code;
+  },
+  async join(code) {
+    await this.leave(); this.id = Math.random().toString(36).slice(2, 10); this.code = RTC.cleanCode(code); this.status = 'connecting';
+    const socks = [], cleanup = keep => { for (const w of socks) if (w !== keep) try { w.onmessage = null; w.close(); } catch (e) { } };
+    let reached = 0;
+    const found = await new Promise(resolve => {
+      let pending = 0, settled = false;
+      const finish = v => { if (!settled) { settled = true; resolve(v); } };
+      for (const url of this.brokers()) {
+        pending++;
+        this.open(url).then(ws => {
+          if (settled) { try { ws.close(); } catch (e) { } return; }
+          reached++; socks.push(ws); let buf = new Uint8Array(0);
+          ws.send(MQTT.subscribe(this.pid++, [this.topic('p/+'), this.topic('x/+'), this.topic('h/+')]));
+          const hi = () => { try { if (ws.readyState === 1) ws.send(MQTT.publish(this.topic('h/' + this.id), '1')); } catch (e) { } };
+          hi(); const hiT = setInterval(hi, 1000); setTimeout(() => clearInterval(hiT), 9000);
+          ws.onmessage = ev => { // look for the host's world on this server
+            const { out, rest } = MQTT.parse(MQTT.cat([buf, new Uint8Array(ev.data)])); buf = rest.slice();
+            for (const p of out) {
+              if (p.type !== 3) continue;
+              const tl = (p.body[0] << 8) | p.body[1], topic = MQTT.td.decode(p.body.subarray(2, 2 + tl)), parts = topic.split('/');
+              if (parts[3] !== 'p' || parts[4] === this.id) continue;
+              try { const m = JSON.parse(MQTT.td.decode(p.body.subarray(2 + tl))); if (m && m.g && m.g.role === 'host') { clearInterval(hiT); finish({ ws, topic, bytes: p.body.slice(2 + tl) }); return; } } catch (e) { }
+            }
+          };
+        }).catch(() => { }).finally(() => { if (--pending === 0) setTimeout(() => finish(null), reached ? 9000 : 0); });
+      }
+      setTimeout(() => finish(null), 15000);
+    });
+    if (!found) { cleanup(null); this.status = ''; throw new Error(reached ? `No game found with code ${this.code}. Check the code, and that your friend is still hosting.` : 'Couldn’t reach any of the game servers. Check your internet connection and try again.'); }
+    cleanup(found.ws); this.adopt(found.ws); this.role = 'guest'; this.status = 'ok'; this.startTimers();
+    this.onMsg(found.topic, found.bytes); // the host's first update
+  },
+};
 
 // ============================================================================
 //  INPUT — action bindings for keyboard and gamepad (Xbox / PlayStation),
@@ -11249,7 +11412,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.3';
+const GAME_VERSION = '1.4';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -11466,40 +11629,60 @@ Object.assign(UI, {
       for (const k in NET.remote) { const p = NET.remote[k].p, r = h('div', 'mpp'); r.innerHTML = `<span class="av">${p.role === 'host' ? '👑' : '🧑'}</span><div><b></b><small></small></div>`; r.querySelector('b').textContent = cleanName(p.name) + (p.role === 'host' ? ' (host)' : ''); r.querySelector('small').textContent = p.lv ? `Lv ${p.lv | 0}${p.cls && CLASSES[p.cls] ? ' ' + CLASSES[p.cls].name : ''}` : 'connected'; ul.appendChild(r); }
       return ul;
     };
-    const direct = NET.online() && NET.nr === RTC;
+    const direct = NET.online() && (NET.nr === RTC || NET.nr === RELAY), NC = direct ? NET.nr.code : '';
     // ======================= in a session =======================
     if (NET.online()) {
-      if (direct && NET.isHost() && RTC.code) {
+      if (direct && NET.isHost() && NC) {
         const card = h('div', 'mpcard host');
-        card.innerHTML = `<div class="mph">Your game code</div><div class="bigcode">${RTC.code.split('').map(c => `<span>${c}</span>`).join('')}</div><p class="dim">Friends open the game, tap <b>Multiplayer → Join a game</b> and type this code. Up to 7 friends.</p>`;
+        card.innerHTML = `<div class="mph">Your game code</div><div class="bigcode">${NC.split('').map(c => `<span>${c}</span>`).join('')}</div><p class="dim">Friends open the game, tap <b>Multiplayer → Join a game</b> and type this code. Up to 7 friends.</p>`;
         const row = h('div', 'mpbtns');
-        row.appendChild(this.btn('📋 Copy code', () => copy(RTC.code), 'gold'));
-        if (navigator.share) row.appendChild(this.btn('📤 Share', () => navigator.share({ title: 'Reborn in Another World', text: `Join my game in Reborn in Another World! Multiplayer → Join a game → code ${RTC.code}` }).catch(() => { })));
+        row.appendChild(this.btn('📋 Copy code', () => copy(NC), 'gold'));
+        if (navigator.share) row.appendChild(this.btn('📤 Share', () => navigator.share({ title: 'Reborn in Another World', text: `Join my game in Reborn in Another World! Multiplayer → Join a game → code ${NC}` }).catch(() => { })));
         card.appendChild(row);
-        if (RTC.status === 'sig-lost') card.appendChild(h('p', 'warn', '⚠️ Lost the link to the matchmaking server, so new friends can\'t join. Friends already here stay connected. Leave and host again to get a fresh code.'));
+        if (NET.nr.status === 'sig-lost' || NET.nr.status === 'lost') card.appendChild(h('p', 'warn', '⚠️ Lost the link to the game server — reconnecting…'));
         d.appendChild(card);
       } else if (!direct) d.appendChild(h('div', 'mpcard host', `<div class="mph">Room code</div><div class="bigcode">${esc(NET.code).split('').map(c => `<span>${c}</span>`).join('')}</div>`));
       d.appendChild(h('h4', '', `Players (${1 + Object.keys(NET.remote).length})`));
       d.appendChild(playerList());
       if (NET.isGuest() && !NET.hostPeer()) d.appendChild(h('p', 'dim', '⏳ Waiting for the host’s world to arrive…'));
       if (NET.isHost() && !Object.keys(NET.remote).length) d.appendChild(h('p', 'dim', '⏳ Waiting for friends to join… you can keep playing meanwhile — close this menu.'));
-      if (direct && NET.isHost() && !RTC.code) this.mpManualHost(d, re);
-      if (direct && NET.isGuest() && this._reply && !NET.hostPeer()) { d.appendChild(h('p', '', '<b>Your reply code</b> — send this back to the host:')); const t = h('textarea', 'codebox'); t.value = this._reply; t.readOnly = true; t.rows = 3; d.appendChild(t); d.appendChild(this.btn('📋 Copy reply', () => copy(this._reply, 'Reply'), 'small')); }
+      if (NET.nr === RTC && NET.isHost() && !RTC.code) this.mpManualHost(d, re);
+      if (NET.nr === RTC && NET.isGuest() && this._reply && !NET.hostPeer()) { d.appendChild(h('p', '', '<b>Your reply code</b> — send this back to the host:')); const t = h('textarea', 'codebox'); t.value = this._reply; t.readOnly = true; t.rows = 3; d.appendChild(t); d.appendChild(this.btn('📋 Copy reply', () => copy(this._reply, 'Reply'), 'small')); }
       d.appendChild(this.btn('🚪 Leave multiplayer', () => { this._invite = this._reply = null; NET.leave().then(re); }, 'danger'));
       this.sub('🌐 Multiplayer', d, { id: 'mp', wide: true }, back);
       // refresh the player list when someone joins or leaves
-      const sig = () => Object.keys(NET.remote).join() + '|' + !!NET.hostPeer() + '|' + RTC.status + '|' + NET.state;
+      const sig = () => Object.keys(NET.remote).join() + '|' + !!NET.hostPeer() + '|' + (NET.nr && NET.nr.status) + '|' + NET.state;
       const s0 = sig(); clearInterval(this._mpT); this._mpT = setInterval(() => { if (this.panel !== 'mp') return clearInterval(this._mpT); if (sig() !== s0) { clearInterval(this._mpT); re(); } }, 1000);
       return;
     }
     // ======================= not connected =======================
     d.appendChild(h('p', 'mpintro', 'Play together with friends. Everyone brings <b>their own character</b>; you all share the host’s world, monsters and time of day. Kills near you give everyone XP and each player gets their own loot.'));
     if (!can) d.appendChild(h('p', 'warn', '👤 First load or create the character you want to bring, then open Multiplayer from the pause menu.'));
-    if (!RTC.supported()) {
-      const c = h('div', 'mpcard');
-      c.innerHTML = `<div class="mph">📥 Online play needs the game file</div><p>This claude.ai page blocks the connections online play uses. Open the downloaded <b>Reborn in Another World.html</b> file in Chrome, Edge, Firefox or Safari on a computer or Android phone — there, Multiplayer gives you a simple 5-letter game code.</p><p class="dim">Move your character across with <b>Load Game → Export save</b> here, then <b>Import save</b> in the file.</p>`;
-      d.appendChild(c);
-    } else {
+    if (NET.available()) {
+      const grid = h('div', 'mpgrid');
+      const hc = h('div', 'mpcard host'); hc.innerHTML = `<div class="mph">👑 Host a game</div><p class="dim">Get a 5-letter code to give your friends.</p>`;
+      const hb = this.btn('Host a game', async () => {
+        if (!can) return needChar(); hb.disabled = true; hb.textContent = 'Getting a code…';
+        const ok = await NET.start('host', NET.genCode()); if (!ok) this.msg('Couldn’t open a room.', '#ff9a9a');
+        re();
+      }, 'gold big');
+      hc.appendChild(hb); grid.appendChild(hc);
+      const jc = h('div', 'mpcard join'); jc.innerHTML = `<div class="mph">🔗 Join a game</div><p class="dim">Type the code your friend gives you.</p>`;
+      const inp = h('input', 'codeinput'); inp.maxLength = 5; inp.placeholder = 'CODE'; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; inp.spellcheck = false; inp.dataset.nav = 1;
+      inp.value = this._lastJoin || '';
+      inp.addEventListener('input', () => { const p = inp.selectionStart; inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); inp.setSelectionRange(p, p); inp.classList.remove('err'); });
+      const st = h('div', 'mpstatus');
+      const jb = this.btn('Join', async () => {
+        if (!can) return needChar(); const c = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { inp.classList.add('err'); st.textContent = 'Codes are 5 letters.'; return; }
+        this._lastJoin = c; jb.disabled = true; inp.disabled = true; st.className = 'mpstatus busy'; st.textContent = `Connecting to ${c}…`;
+        try { const ok = await NET.start('guest', c); if (!ok) throw new Error('Couldn’t join that room.'); re(); }
+        catch (e) { jb.disabled = false; inp.disabled = false; st.className = 'mpstatus err'; st.textContent = e.message || String(e); AUDIO.ui('error'); }
+      }, 'gold big');
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); jb.click(); } });
+      jc.append(inp, jb, st); grid.appendChild(jc);
+      d.appendChild(grid);
+      d.appendChild(h('p', 'dim small', 'On claude.ai, games use Claude’s own room system: everyone opens this same game page on claude.ai. To play with anyone else, use the GitHub version of the game — its codes work on any network.'));
+    } else if (RELAY.supported()) {
       const grid = h('div', 'mpgrid');
       const hc = h('div', 'mpcard host'); hc.innerHTML = `<div class="mph">👑 Host a game</div><p class="dim">Get a 5-letter code to give your friends.</p>`;
       const hb = this.btn('Host a game', async () => {
@@ -11522,22 +11705,18 @@ Object.assign(UI, {
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); jb.click(); } });
       jc.append(inp, jb, st); grid.appendChild(jc);
       d.appendChild(grid);
-      d.appendChild(h('p', 'dim small', 'Codes are matched through a free public server; the game itself then connects your devices directly (or through a free relay on strict networks). Both of you need an internet connection.'));
-      const adv = h('details', 'mpadv'); adv.innerHTML = '<summary>Advanced: manual invite codes (no matchmaking server)</summary>';
+      d.appendChild(h('p', 'dim small', 'Codes connect everyone through a free public game server, so it works on any network — home Wi-Fi, mobile data, school or office. Both of you just need an internet connection.'));
+      if (RTC.supported()) {
+      const adv = h('details', 'mpadv'); adv.innerHTML = '<summary>Advanced: direct connection with manual invite codes</summary>';
       const ab = h('div', 'list');
-      ab.appendChild(h('p', 'dim', 'If the code system can’t reach its server, you can swap two long codes by hand instead.'));
+      ab.appendChild(h('p', 'dim', 'Only if the normal codes can’t reach a game server: connect your devices directly by swapping two long codes. This may not work on mobile data or strict networks.'));
       ab.appendChild(this.btn('👑 Host with manual codes', () => { if (!can) return needChar(); this._invite = null; NET.hostDirect().then(re); }, 'menuitem'));
       const inv = codeBox('', 'Paste the host’s invite code here'); ab.appendChild(inv);
       ab.appendChild(this.btn('🌐 Answer an invite code', async () => { if (!can) return needChar(); try { this.msg('Preparing your reply… (a few seconds)', '#9fd0ff'); this._reply = await NET.joinDirect(inv.value); re(); } catch (e) { this.msg(e.message || String(e), '#ff9a9a'); } }, 'menuitem'));
       adv.appendChild(ab); d.appendChild(adv);
-    }
-    if (NET.available()) {
-      const rc = h('details', 'mpadv'); rc.innerHTML = '<summary>claude.ai room codes (people in your Claude organisation)</summary>';
-      const rb = h('div', 'list');
-      rb.appendChild(this.btn('👑 Host with a room code', () => { if (!can) return needChar(); NET.start('host', NET.genCode()).then(ok => ok && re()); }, 'menuitem'));
-      const ri = h('input', 'codeinput'); ri.placeholder = 'ROOM'; ri.maxLength = 5; ri.dataset.nav = 1; rb.appendChild(ri);
-      rb.appendChild(this.btn('🌐 Join with a room code', () => { if (!can) return needChar(); const c = ri.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { ri.classList.add('err'); return; } NET.start('guest', c).then(ok => ok && re()); }, 'menuitem'));
-      rc.appendChild(rb); d.appendChild(rc);
+      }
+    } else {
+      const c = h('div', 'mpcard'); c.innerHTML = `<div class="mph">🌐 Online play isn’t available here</div><p>This browser can’t open online connections. Try Chrome, Edge, Firefox or Safari.</p>`; d.appendChild(c);
     }
     this.sub('🌐 Multiplayer', d, { id: 'mp', wide: true }, back);
   },

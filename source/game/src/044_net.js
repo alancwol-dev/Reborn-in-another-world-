@@ -40,17 +40,17 @@ const NET = {
     this.state = role; this.remote = {}; this.out = { fx: [], hits: [], kills: [], dmg: [], mfx: [] };
     this.unsub.push(this.nr.onPeers(ch => this.onPeers(ch), err => { UI.msg(err.code === 'host_left' ? '🌐 The host has left — you are back in your own world.' : 'Connection lost (' + err.code + '). Open Multiplayer to re-join.', '#ff9a9a'); this.leave(true); }));
     this.sendNow();
-    const direct = this.nr === RTC;
+    const direct = this.nr === RTC || this.nr === RELAY;
     if (role === 'guest') { // drop local monsters: the host owns the world
       G.ents = G.ents.filter(e => e.pet); G.projs = []; G.loots = [];
       if (!direct) {
         UI.toast(`🌐 Joined session ${this.code}`, '#7fd4ff');
         setTimeout(() => { if (this.isGuest() && !this.hostPeer()) UI.msg(`No host found yet for ${this.code}. Check the code, and that the host is hosting in the same game page on claude.ai.`, '#ffd34a'); }, 8000);
       }
-    } else UI.toast(direct ? (RTC.code ? `🌐 Hosting — your game code is ${RTC.code}` : '🌐 Hosting a direct game — invite friends from Multiplayer') : `🌐 Hosting session ${this.code}`, '#7fd4ff');
+    } else UI.toast(direct ? (this.nr.code ? `🌐 Hosting — your game code is ${this.nr.code}` : '🌐 Hosting a direct game — invite friends from Multiplayer') : `🌐 Hosting session ${this.code}`, '#7fd4ff');
   },
-  async hostCode() { await this.leave(true); const c = await RTC.hostWithCode(); this.code = c; this.nr = RTC; this.attach('host'); return c; },
-  async joinCode(code) { await this.leave(true); await RTC.joinWithCode(code); this.code = RTC.code; this.nr = RTC; this.attach('guest'); UI.toast('🌐 Connected! Welcome to your friend\'s world.', '#7fd4ff'); },
+  async hostCode() { await this.leave(true); const c = await RELAY.host(); this.code = c; this.nr = RELAY; this.attach('host'); return c; },
+  async joinCode(code) { await this.leave(true); await RELAY.join(code); this.code = RELAY.code; this.nr = RELAY; this.attach('guest'); UI.toast('🌐 Connected! Welcome to your friend\'s world.', '#7fd4ff'); },
   async hostDirect() { await this.leave(true); await RTC.leave(); RTC.role = 'host'; this.code = 'DIRECT'; this.nr = RTC; this.attach('host'); },
   async joinDirect(inviteCode) {
     await this.leave(true);
@@ -222,7 +222,7 @@ const NET = {
     // monster projectiles (visual)
     this.each(host, 'mfx', p.mfx, ev => { const m = G.ents.find(e => e.mirror && e.nid === num(ev[1])); if (!m) return; const el = ELEMENTS[ev[3]] || 'none'; fireProj(m, m.x, m.y + 1.1, m.z, num(ev[2]), { speed: 14, dmg: 0, element: el, size: 0.4, range: 14 }); });
   },
-  myPeer() { const nr = this.nr; if (!nr) return null; if (nr === RTC) return RTC.selfPeer(); if (typeof nr.peers !== 'function') return null; const me = nr.peers().find(p => p.isMe && p.sameTab); return me ? me.peer : null; },
+  myPeer() { const nr = this.nr; if (!nr) return null; if (typeof nr.selfPeer === 'function') return nr.selfPeer(); if (typeof nr.peers !== 'function') return null; const me = nr.peers().find(p => p.isMe && p.sameTab); return me ? me.peer : null; },
   // visuals: remote players & their beasts join the actor list
   drawList(list, decalsFn) {
     for (const k in this.remote) {

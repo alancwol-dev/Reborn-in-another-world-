@@ -2,6 +2,18 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.4 — 10 December 2026
+
+### Changed
+- **New multiplayer system.** Online play no longer depends on direct device-to-device (WebRTC) connections, which often failed on mobile data and strict networks, and on a free relay service that has shut down. Every player now connects outward to a free public game server (MQTT over secure WebSockets) that passes updates between players:
+  - Works on any network — home Wi-Fi, mobile data, school or office — with no accounts.
+  - Same simple 5-letter codes: **Multiplayer → Host a game**, then friends use **Join a game**.
+  - Three public servers are tried at once; if one is down the game uses another, and a joining player automatically finds whichever one the host is on.
+  - Drops back in automatically after a short connection blip.
+  - Clear messages for a wrong code or no internet.
+- Inside claude.ai the main Host and Join buttons now use Claude's own room system (the only kind of connection that page allows).
+- The old manual invite-code method is still available under **Advanced** as a last resort.
+
 ## v1.3 — 10 December 2026
 
 ### Fixed
