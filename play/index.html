@@ -114,7 +114,8 @@ table.ctl{width:100%;border-collapse:collapse;font-size:13px}table.ctl td,table.
 @keyframes pulse{50%{opacity:.6}}
 .setbtn{min-width:150px}
 .classcard.wide{width:100%}.classcard.on{border-color:#ffd34a;background:linear-gradient(180deg,#5a5030,#3a3420)}
-.saverow small{white-space:normal}
+.saverow small{white-space:normal}.saverow .saveacts{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+@media (max-width:560px){.saverow{flex-wrap:wrap}.saverow>div:nth-child(2){flex:1;min-width:0}.saverow .saveacts{flex:1 0 100%;justify-content:flex-end}}
 .howto{line-height:1.55;font-size:14px}.howto ul{padding-left:18px;margin:4px 0}.howto .gl{font-size:11px}
 .chatbox{position:fixed;left:14px;bottom:200px;width:420px;max-width:80vw}.chatbox input{width:100%;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid #7fd4ff;background:rgba(10,14,24,.9);color:#fff}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid rgba(255,255,255,.4)}
@@ -11417,7 +11418,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.7';
+const GAME_VERSION = '1.8';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -11496,7 +11497,7 @@ Object.assign(UI, {
     info.querySelectorAll('small')[0].textContent = `${meta.char} · Lv ${meta.lv} ${CLASSES[meta.cls]?.name || ''} · ${D.name} · ${meta.loc || ''}${meta.day ? ' · Day ' + meta.day : ''}`;
     info.querySelectorAll('small')[1].textContent = `Saved ${fmtDate(meta.date)} · Played ${fmtTime(meta.playtime)}`;
     row.appendChild(info);
-    for (const a of actions) row.appendChild(a);
+    const ac = h('div', 'saveacts'); for (const a of actions) ac.appendChild(a); row.appendChild(ac);
     return row;
   },
   loadMenu(back) {
@@ -11505,17 +11506,26 @@ Object.assign(UI, {
     if (!ix.length) d.appendChild(h('p', 'dim', 'No saved games yet.'));
     for (const meta of ix) {
       const del = this.btn('🗑', () => { if (!del._armed) { del._armed = true; del.textContent = 'Delete?'; return; } deleteSlot(meta.id); this.loadMenu(back); }, 'small danger');
-      const exp = this.btn('Export', async () => { const data = loadSlot(meta.id); if (!data) return; const code = await RTC.pack({ m: meta, d: data }, 'ISKSAVE'); const t = h('textarea', 'codebox'); t.value = code; t.readOnly = true; t.onclick = () => t.select(); exp.closest('.row').after(t); try { await navigator.clipboard.writeText(code); this.msg('Save code copied — paste it into Import on the other copy of the game.', '#8fe38f'); } catch (e) { t.select(); this.msg('Select the code and copy it.', '#ffd34a'); } }, 'small');
-      d.appendChild(this.saveRow(meta, [this.btn('Load', () => this.loadAndStart(meta.id), 'small gold'), exp, del]));
+      const fil = this.btn('File', () => exportSaveFile([meta]), 'small');
+      const exp = this.btn('Code', async () => { const data = loadSlot(meta.id); if (!data) return; const code = await RTC.pack({ m: meta, d: data }, 'ISKSAVE'); const t = h('textarea', 'codebox'); t.value = code; t.readOnly = true; t.onclick = () => t.select(); exp.closest('.row').after(t); try { await navigator.clipboard.writeText(code); this.msg('Save code copied — paste it into Import on the other copy of the game.', '#8fe38f'); } catch (e) { t.select(); this.msg('Select the code and copy it.', '#ffd34a'); } }, 'small');
+      d.appendChild(this.saveRow(meta, [this.btn('Load', () => this.loadAndStart(meta.id), 'small gold'), fil, exp, del]));
     }
-    d.appendChild(h('h3', '', '📥 Import a save'));
-    d.appendChild(h('p', 'dim', 'Move a character between the claude.ai page and the downloaded game file (or another browser): press Export on a save there, then paste the code here.'));
+    d.appendChild(h('h3', '', '📤 Save files'));
+    d.appendChild(h('p', 'dim', 'Keep a backup, or move characters to another phone, computer or browser: export saves as a file, then import that file on the other device. Press <b>File</b> on a save above to export just that one.'));
+    const fb = h('div', 'acts col menu'); d.appendChild(fb);
+    if (ix.length) fb.appendChild(this.btn(`📤 Export all saves<small>${ix.length} save(s) in one file</small>`, () => exportSaveFile(ix), 'menuitem'));
+    const fin = document.createElement('input'); fin.type = 'file'; fin.accept = '.json,.rbsave,.txt,application/json,text/plain'; fin.multiple = true; fin.style.display = 'none';
+    fin.onchange = async () => { const fs = [...fin.files]; fin.value = ''; let n = 0, bad = 0;
+      for (const f of fs) { try { n += await importSaveText(await f.text()); } catch (e) { bad++; } }
+      if (n) { this.msg(`📥 Imported ${n} save(s).`, '#8fe38f'); this.loadMenu(back); } else this.msg(bad ? 'That file isn\'t a Reborn save file.' : 'No saves found in that file.', '#ff9a9a'); };
+    d.appendChild(fin);
+    fb.appendChild(this.btn('📥 Import save file<small>Choose a .json save file exported from the game</small>', () => fin.click(), 'menuitem'));
+    d.appendChild(h('h3', '', '📋 Save codes'));
+    d.appendChild(h('p', 'dim', 'Or copy a save as text: press Code on a save, then paste the code here on the other copy of the game.'));
     const imp = h('textarea', 'codebox'); imp.placeholder = 'Paste a save code'; imp.dataset.nav = 1; d.appendChild(imp);
-    d.appendChild(this.btn('Import save', async () => {
-      try { const o = await RTC.unpackRaw(imp.value, 'ISKSAVE'); if (!o || !o.m || !o.d || !o.d.P) throw new Error('That save code is incomplete.');
-        const id = newSlotId(), meta = Object.assign({}, o.m, { id, auto: false, name: String(o.m.name || 'Imported save').slice(0, 60) + ' (imported)' });
-        localStorage.setItem(SAVE_PREFIX + id, JSON.stringify(o.d)); writeIndex([meta, ...saveIndex()]); this.msg('Save imported.', '#8fe38f'); this.loadMenu(back);
-      } catch (e) { this.msg(e.message || 'Could not import that code.', '#ff9a9a'); }
+    d.appendChild(this.btn('Import code', async () => {
+      try { const n = await importSaveText(imp.value); if (!n) throw new Error('That save code is incomplete.'); this.msg('Save imported.', '#8fe38f'); this.loadMenu(back); }
+      catch (e) { this.msg(e.message || 'Could not import that code.', '#ff9a9a'); }
     }, 'gold'));
     this.sub('📂 Load Game', d, { pause: true, id: 'load', wide: true }, back);
   },
@@ -11801,6 +11811,48 @@ function toggleFullscreen() {
   if (!rq || (typeof IS_IOS !== 'undefined' && IS_IOS)) { UI.closeAll(); return showIOSTip(true); }
   try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } } catch (e) { }
   UI.closeAll();
+}
+
+// ---- save files: export saves to a .json file and read them back ----
+function saveFileName(ix) {
+  const one = ix.length === 1 ? ix[0] : null, d = new Date(), pad2 = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const nm = one ? `${one.char || one.name || 'save'} Lv${one.lv || ''}`.replace(/[^\p{L}\p{N} _.-]+/gu, '').trim().replace(/\s+/g, ' ') : 'all saves';
+  return `Reborn ${nm} ${stamp}.json`;
+}
+async function exportSaveFile(ix) {
+  const saves = []; for (const meta of ix) { const data = loadSlot(meta.id); if (data) saves.push({ m: meta, d: data }); }
+  if (!saves.length) return UI.msg('Nothing to export.', '#ff9a9a');
+  const text = JSON.stringify({ format: 'reborn-save', v: 1, game: GAME_VERSION, exported: Date.now(), saves }), name = saveFileName(ix);
+  const ok = () => UI.msg(`📤 Exported ${saves.length} save(s) as “${name}”.`, '#8fe38f');
+  // inside claude.ai the page may only hand files over through the platform's downloads capability
+  if (window.claude && typeof window.claude.use === 'function') {
+    try { const dl = await window.claude.use('downloads'); if (dl) { try { await dl.save({ filename: name, data: text }); ok(); } catch (e) { UI.msg(e && e.code === 'declined' ? 'Export cancelled.' : 'Could not save the file here — use Code instead.', '#ffd34a'); } return; } } catch (e) { }
+  }
+  const blob = new Blob([text], { type: 'application/json' });
+  // iPhone/iPad (especially Home Screen apps): the share sheet's "Save to Files" is the reliable route
+  if (typeof IS_IOS !== 'undefined' && IS_IOS && navigator.canShare) {
+    try { const f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); ok(); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return UI.msg('Export cancelled.', '#ffd34a'); }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000); ok();
+}
+// accepts a save file (one or many saves) or an old pasted save code; returns how many saves were added
+async function importSaveText(text) {
+  text = String(text || '').trim(); if (!text) return 0;
+  let list;
+  if (text[0] === '{') { const o = JSON.parse(text); if (o.format !== 'reborn-save' || !Array.isArray(o.saves)) throw new Error('Not a save file'); list = o.saves; }
+  else { const o = await RTC.unpackRaw(text, 'ISKSAVE'); list = [o]; }
+  let n = 0; const ix = saveIndex(), added = [];
+  for (const o of list) {
+    if (!o || !o.m || !o.d || !o.d.P) continue;
+    const id = newSlotId() + n, meta = Object.assign({}, o.m, { id, auto: false, name: String(o.m.name || 'Imported save').replace(/ \(imported\)$/, '').slice(0, 60) + ' (imported)' });
+    try { localStorage.setItem(SAVE_PREFIX + id, JSON.stringify(o.d)); } catch (e) { throw new Error('Not enough storage space for this save.'); }
+    added.push(meta); n++;
+  }
+  if (n) writeIndex([...added, ...ix]);
+  return n;
 }
 
 // ============================================================================

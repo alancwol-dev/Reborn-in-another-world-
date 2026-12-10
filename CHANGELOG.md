@@ -2,6 +2,19 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.8 — 10 December 2026
+
+### Added
+- **Save files.** Export saves to a file and import them on another phone, computer or browser, or keep them as a backup. Everything is in **Load Game**:
+  - **File** on any save exports just that save; **📤 Export all saves** puts every save in one file.
+  - **📥 Import save file** reads one or more save files and adds them to your saves, marked "(imported)". Nothing is overwritten.
+  - On iPhone/iPad the share sheet opens, so choose **Save to Files**. On a computer the file goes to your Downloads folder. On the claude.ai page you'll be asked to confirm the download.
+  - Files are plain `.json`, named after the character, level and date.
+- The old copy-and-paste save codes still work (the **Code** button), and old codes can still be imported.
+
+### Fixed
+- Save list buttons no longer squash the save details on narrow phone screens.
+
 ## v1.7 — 10 December 2026
 
 ### Changed
