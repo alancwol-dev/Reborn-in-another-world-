@@ -25,6 +25,7 @@ addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; if (e
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => { G.camZoom = clamp(G.camZoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.55, isTPS() ? 1.5 : 1.6); e.preventDefault(); }, { passive: false });
 addEventListener('resize', () => R.resize());
+const PADDIAG = { ev: 0 }; addEventListener('gamepadconnected', () => PADDIAG.ev++);
 addEventListener('gamepadconnected', () => { pad.connected = true; UI.msg && P && UI.msg('Controller connected 🎮', '#8fe38f'); });
 addEventListener('beforeunload', () => { if (G.started) saveGame(); });
 

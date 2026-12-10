@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.6';
+const GAME_VERSION = '1.7';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -169,7 +169,8 @@ Object.assign(UI, {
     if (back) this._ctlBack = back; back = this._ctlBack;
     const t = detectPadType();
     const d = h('div', 'list ctlwrap');
-    if (typeof IS_IOS !== 'undefined' && IS_IOS && IS_STANDALONE() && !pad.connected) d.appendChild(h('p', 'warn', '🎮 No controller detected. On iPhone/iPad Home Screen apps, switch the controller off and back on while the game is open, then press a button. If it still isn\'t seen, play from Safari instead — controllers work reliably there.'));
+    if (typeof IS_IOS !== 'undefined' && IS_IOS && IS_STANDALONE() && !pad.connected) d.appendChild(h('p', 'warn', '🎮 No controller detected. On iPhone/iPad Home Screen apps, switch the controller off and back on while the game is open, tap the screen once, then press a controller button. If it still isn\'t seen, iOS isn\'t passing it to Home Screen apps on your device — play from Safari instead (tap ••• in the address bar → Hide Toolbar for a bigger view).'));
+    if (typeof IS_IOS !== 'undefined' && IS_IOS && !pad.connected) { let n = -1; try { n = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean).length : -1; } catch (e) { } d.appendChild(h('p', 'dim', `Controller check: ${n < 0 ? 'this browser mode offers no controller support' : `controller support present · ${n} seen · ${PADDIAG.ev} connect event(s)`} · ${IS_STANDALONE() ? 'Home Screen app' : 'Safari'}`)); }
     d.appendChild(h('p', 'dim', `Click a binding, then press the new key or controller button (Esc cancels a keyboard rebind). Showing ${t === 'ps' ? 'PlayStation' : 'Xbox'} button names — change this in Settings. Menus always use the stick/D-pad, ${PAD_GLYPHS[t][0]} to confirm and ${PAD_GLYPHS[t][1]} to go back. Mouse: left click attacks, wheel zooms, middle-drag rotates.`));
     const tbl = h('div', 'ctlgrid');
     tbl.innerHTML = `<div class="ch">Action</div><div class="ch">Keyboard</div><div class="ch">${t === 'ps' ? 'PlayStation' : 'Xbox'}</div>`;

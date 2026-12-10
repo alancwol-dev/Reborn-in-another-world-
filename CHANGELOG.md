@@ -2,6 +2,12 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.7 — 10 December 2026
+
+### Changed
+- **Menu → Controls** on iPhone/iPad now shows a controller check while no controller is detected: whether controller support is available in the current mode, how many controllers iOS is reporting, and whether you're in Safari or the Home Screen app.
+- Clearer steps when a controller isn't seen in the Home Screen app, including how to play from Safari with the toolbar hidden.
+
 ## v1.6 — 10 December 2026
 
 ### Fixed
