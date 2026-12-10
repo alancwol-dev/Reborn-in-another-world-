@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reborn in Another World wiki</title>
+<meta name="claude:search" content="A player wiki for the isekai action RPG Reborn in Another World. Browse guides to classes, skills, combat, dungeons, raids, crafting, homes and co-op, and search databases of every monster, item, skill and achievement. Looks like an illustrated fantasy compendium with a night landscape header and a sidebar of chapters.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a well-kept adventurer's compendium — confident, friendly, exact.
+   IDEA: the Adventurers' Guild handbook you'd find on an inn table in Elderwood.
+   PICTURE: a night landscape — moon, peaks, walled city, glowing dungeon mouth.
+   COLOUR+TYPE: deep teal night, parchment-white pages, guild gold; Eclipse violet. Cinzel + Source Sans 3.
+   LAYOUT: illustrated header with search, chapter sidebar, one reading column with wide tables. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0d1618);--card:light-dark(#ffffff,#132225);--ink:light-dark(#18221f,#e5ece8);--mute:light-dark(#5b6a66,#93a6a1);--line:light-dark(#dde3dc,#22363a);--night:#0f2f33;--gold:light-dark(#b07a0c,#f2c14e);--violet:light-dark(#6a32b0,#c48bff);--red:light-dark(#b3361f,#ff8a6a);--green:light-dark(#2f7a3a,#7fd48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;text-wrap:balance;margin:1.4em 0 .5em}h1{font-size:clamp(30px,4.4vw,48px);margin:0}h2{font-size:28px}h3{font-size:20px}
+a{color:var(--gold)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--night);color:#f1ead8;overflow:hidden;min-height:300px;display:grid;align-items:end}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:clamp(28px,5vw,56px) max(5vw,16px) 28px;max-width:1240px;width:100%;margin:0 auto}
+.hero p{max-width:60ch;margin:.6em 0 1.1em;color:#d7dccf;font-size:17px}
+.sbox{display:flex;gap:8px;max-width:560px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}.play{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:#f2c14e;color:#1a1405;font-weight:700;text-decoration:none}.play:hover{background:#ffd56b}.ver{color:#c9d3cc;font-size:15px}
+.sbox input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid #ffffff40;background:#0a1f22e6;color:#fff;min-height:46px}
+.sbox input:focus{outline:2px solid #f2c14e;outline-offset:1px}
+.sbox input::placeholder{color:#a9bbb6}
+</style>
+<header class="hero">
+<svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#f6e7b0"/><stop offset="1" stop-color="#f6e7b0" stop-opacity="0"/></radialGradient>
+<radialGradient id="portal" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#e3b4ff"/><stop offset=".5" stop-color="#8a3ad0" stop-opacity=".8"/><stop offset="1" stop-color="#8a3ad0" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2428"/><stop offset="1" stop-color="#1b4a4c"/></linearGradient>
+<linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5d5c"/><stop offset="1" stop-color="#1a3f41"/></linearGradient>
+<linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#153335"/><stop offset="1" stop-color="#0c2023"/></linearGradient></defs>
+<rect width="1200" height="320" fill="url(#sky)"/>
+<g fill="#fff" opacity=".7"><circle cx="90" cy="40" r="1.2"/><circle cx="240" cy="80" r="1"/><circle cx="420" cy="30" r="1.4"/><circle cx="560" cy="64" r="1"/><circle cx="700" cy="22" r="1.2"/><circle cx="1110" cy="50" r="1.3"/><circle cx="1010" cy="110" r="1"/><circle cx="330" cy="120" r=".9"/><circle cx="640" cy="130" r=".9"/></g>
+<circle cx="930" cy="78" r="70" fill="url(#moon)"/><circle cx="930" cy="78" r="30" fill="#fbf1cc"/>
+<path d="M0 230 L120 150 L200 200 L300 120 L420 210 L520 160 L640 220 L760 140 L880 205 L1000 130 L1120 190 L1200 160 L1200 320 L0 320Z" fill="url(#far)"/>
+<path d="M300 120 L330 140 L310 145 Z M760 140 L790 160 L770 163 Z M1000 130 L1030 150 L1012 152Z" fill="#e8f2ef" opacity=".55"/>
+<g transform="translate(700 200)" fill="#0f2a2c"><rect x="0" y="20" width="220" height="60"/><rect x="-10" y="-10" width="34" height="90"/><rect x="196" y="-6" width="34" height="86"/><rect x="90" y="-34" width="40" height="114"/><path d="M-14 -10 L7 -40 L28 -10Z M192 -6 L213 -34 L234 -6Z M86 -34 L110 -70 L134 -34Z"/><rect x="0" y="12" width="220" height="10"/>
+<g fill="#f2c14e" opacity=".85"><rect x="102" y="-12" width="6" height="9"/><rect x="5" y="15" width="5" height="7"/><rect x="208" y="20" width="5" height="7"/><rect x="40" y="40" width="5" height="6"/><rect x="150" y="44" width="5" height="6"/></g>
+<path d="M110 -70 L110 -92 L132 -86 L110 -80" fill="#c0392b"/></g>
+<path d="M0 260 C140 230 260 250 380 240 C520 228 600 262 760 252 C900 244 1040 262 1200 246 L1200 320 L0 320Z" fill="url(#near)"/>
+<g transform="translate(600 246)"><ellipse cx="0" cy="6" rx="70" ry="40" fill="url(#portal)"/><path d="M-30 18 Q-30 -26 0 -28 Q30 -26 30 18Z" fill="#160a24"/><path d="M-30 18 Q-30 -26 0 -28 Q30 -26 30 18" fill="none" stroke="#5a4a5a" stroke-width="7"/><path d="M-20 18 Q-20 -14 0 -16 Q20 -14 20 18Z" fill="#a565e8" opacity=".55"/></g>
+<g fill="#0a1a1c"><path d="M60 270 l14 -46 l14 46Z M84 272 l12 -38 l12 38Z M1080 268 l14 -48 l14 48Z M1110 272 l11 -36 l11 36Z M520 276 l12 -40 l12 40Z"/></g>
+</svg>
+<div class="in">
+<h1>Reborn in Another World</h1>
+<p>The player's handbook: every class, skill, monster, item and system in the game, in one place. Start with the guides, or search for anything.</p>
+<p class="acts"><a class="play" href="play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.0</b></span></p>
+<form class="sbox" id="sform" role="search"><input id="q" type="search" placeholder="Search monsters, items, skills, guides…" autocomplete="off" aria-label="Search the wiki"></form>
+</div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+nav.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:15px;padding-right:6px}
+nav.side h4{font:600 13px "Source Sans 3",sans-serif;color:var(--mute);margin:18px 0 4px}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;min-height:34px}
+nav.side a:hover{background:var(--line)}nav.side a.on{background:var(--night);color:#f2c14e;font-weight:600}
+main{max-width:100%}
+main>section>p,main>section>ul,main>section>ol{max-width:72ch}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav.side{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;border-bottom:1px solid var(--line)}nav.side h4{display:none}nav.side a{flex:none;white-space:nowrap;background:var(--card);border:1px solid var(--line)}}
+.crumb{color:var(--mute);font-size:14px;margin:0 0 4px}
+.lead{font-size:18px;color:var(--mute);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);display:block}
+a.card:hover{border-color:var(--gold)}
+.card b{display:block;font-size:17px}.card small{color:var(--mute);display:block;margin-top:2px}
+.ic{font-size:26px;line-height:1;display:block;margin-bottom:6px}
+.tip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:14px 0;max-width:72ch}
+.tip.v{border-left-color:var(--violet)}.tip.r{border-left-color:var(--red)}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;background:var(--card);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mute);background:light-dark(#eef1ec,#10201f);cursor:default;white-space:nowrap}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:light-dark(#f6f3e6,#172a2c)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.filt input,.filt select{font:inherit;font-size:16px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.filt input{flex:1 1 220px}
+.filt input:focus,.filt select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;border:1px solid var(--line);background:var(--card);margin:1px 2px;white-space:nowrap}
+.el-fire{color:#d9481f}.el-water{color:#1f7bd9}.el-earth{color:#8a6a2a}.el-wind{color:#2a9a6a}.el-light{color:#b8900a}.el-dark{color:#7a3fc0}
+.muted{color:var(--mute)}.gold{color:var(--gold)}.vio{color:var(--violet)}
+.cnt{color:var(--mute);font-size:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.kv small{display:block;color:var(--mute);font-size:13px}.kv b{font-size:18px}
+button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+#load{color:var(--mute);padding:30px 0}
+</style>
+<div class="wrap">
+<nav class="side" id="nav" aria-label="Wiki chapters"></nav>
+<main id="main"><p id="load">Loading the compendium…</p></main>
+</div>
+
+<!-- ===================== GUIDE TEXT ===================== -->
+<template id="t-home">
+<p class="lead">You woke up in an unfamiliar forest, in another world. This wiki explains how that world works — from your first slime to the Night Jester beneath the hundredth floor.</p>
+<div class="grid" data-gen="homecards"></div>
+<h2>Your first hour</h2>
+<ol>
+<li><b>Make a character.</b> Pick a race and look, then a class (Fighter, Archer, Mage, Beastmaster or Summoner), then two starting skills from that class's pool, then a difficulty.</li>
+<li><b>Follow the story.</b> The first quest sends you to the Adventurers' Guild in Elderwood. The story chain teaches each system and pays gold and XP — see <a href="#guild">Guild, quests &amp; story</a>.</li>
+<li><b>Fight near town first.</b> Monster level rises the further you travel from the centre of the map. Slimes, rabbits and wolves near Elderwood are the gentlest.</li>
+<li><b>Spend stat points.</b> Each level gives 3 points to put into VIT, STR, AGI or INT from the Character screen (C).</li>
+<li><b>Rest and save at inns.</b> Inns heal you, revive beasts and set your respawn point. The game also autosaves.</li>
+</ol>
+<div class="tip">New to action RPGs? Choose <b>Story</b> difficulty: monsters have 70% health and deal 65% damage, and drops are more generous. Difficulty is chosen once, when you create the character.</div>
+<h2>Difficulty</h2>
+<div data-gen="difficulty"></div>
+</template>
+
+<template id="t-controls">
+<p class="lead">Every action can be rebound in Settings → Controls, for keyboard, Xbox and PlayStation controllers. Touch screens get on-screen buttons.</p>
+<div data-gen="controls"></div>
+<div class="tip">Two camera modes: classic top-down, and over-the-shoulder (V). In over-the-shoulder mode you can lock on to a target with Tab.</div>
+</template>
+
+<template id="t-character">
+<p class="lead">Your character grows in five ways: levels, stat points, skill levels, talents, and at level 70 a prestige class and two ultimates.</p>
+<h2>Stats</h2>
+<table class="stack"><thead><tr><th>Stat</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>VIT</b> Vitality</td><td>+12 max HP per point, +0.5 defence, +0.08 HP regen per second.</td></tr>
+<tr><td><b>STR</b> Strength</td><td>Main attack stat for Fighters (×2 per point) and Beastmasters (×1.5); half value for Archers.</td></tr>
+<tr><td><b>AGI</b> Agility</td><td>+0.4% critical chance (max 60%), faster movement and attacks. Main stat for Archers (×1.6).</td></tr>
+<tr><td><b>INT</b> Intellect</td><td>+8 max MP and +0.12 MP regen per point. Main stat for Mages (×2.2) and Summoners; makes Mage heals stronger.</td></tr>
+</tbody></table>
+<p>Max HP is 40 + 12 × VIT + 4 × level. Max MP is 20 + 8 × INT + 2 × level. Every level adds your class's growth stats automatically, plus <b>3 free points</b>.</p>
+<h2>Levelling</h2>
+<p>Experience comes from kills (shared with nearby party members), quests, foraging and fishing. Levelling is deliberately slower in the late game.</p>
+<div data-gen="xptable"></div>
+<h2>Talents</h2>
+<p>You earn 1 talent point every 2 levels (open Talents with O). Each class has three branches; each row of a branch unlocks after 3 points in the row above it. Talents give permanent percentage bonuses such as attack, crit, HP, defence or cooldown reduction.</p>
+<h2>Prestige (level 70)</h2>
+<p>At level 70 you choose one of two advanced classes for your class. The choice is permanent and grants 3 bonus talent points. See each class page for the options.</p>
+<div data-gen="prestige"></div>
+<h2>Ultimates (level 70)</h2>
+<p>Every class unlocks two ultimate skills at level 70, cast with G and X. They are huge, long-cooldown abilities with a cinematic wind-up — listed on each class page.</p>
+<h2>Gear sets (loadouts)</h2>
+<p>In the Character screen you can save up to three loadouts of what you are wearing and swap between them in one click.</p>
+</template>
+
+<template id="t-classes">
+<p class="lead">Five classes, each with its own weapons, starting skill pool, book skills, chain combos, talents, prestige paths and ultimates.</p>
+<div class="grid" data-gen="classcards"></div>
+<h2>How you get skills</h2>
+<ul>
+<li><b>Starting pool</b> — choose 2 of 6 when you create your character.</li>
+<li><b>Skill books</b> (Manuals, Grimoires and Pacts) — drop from monsters, elites and chests, and are sold at Arcane Libraries. Reading one teaches the skill; reading a book you already know gives the skill a level.</li>
+<li><b>Class Trainer</b> — every Arcane Library also stocks four books of your own class that you don't know yet.</li>
+<li><b>Dungeon skills</b> — rare books found deep in dungeons.</li>
+<li><b>Ultimates</b> — two per class, unlocked at level 70.</li>
+</ul>
+<p>You can equip 4 skills at once (keys 1–4), and swap them in the Skills screen (K).</p>
+</template>
+
+<template id="t-skills">
+<p class="lead">Skills level up from 1 to 10 as you use them, and some can be chained into combos.</p>
+<h2>How skills level up</h2>
+<ul>
+<li>Each cast gives 5 skill XP; each enemy it hits gives 1 more (up to 8 per cast).</li>
+<li>Every kill gives 2 XP to all four equipped skills (6 for elites and bosses).</li>
+<li><b>Catch-up:</b> skills far below your character level learn much faster — the bonus is +60% for every 10 character levels above the skill's level.</li>
+<li>Reading a book for a skill you already know grants a full level.</li>
+</ul>
+<div data-gen="skxp"></div>
+<p>Each level adds +12% power, −4% MP cost, −3.5% cooldown and +5% buff duration. <b>Level 5</b> adds a milestone: +1 projectile, +25% area or +1 hit. <b>Level 10</b> adds +25% power and makes status effects 50% stronger.</p>
+<h2>Chain skills ⛓</h2>
+<p>Chain skills have follow-up moves. After casting one, press the same key again within <b>2.6 seconds</b> to unleash stage 2, then again for the finisher. The slot glows and a prompt above the hotbar shows the next move and the time left. Follow-ups cost a little MP, have no cooldown of their own and scale with the starter's level. Using a different skill breaks the chain.</p>
+<div data-gen="chains"></div>
+<h2>All skills</h2>
+<div data-gen="skilltable"></div>
+</template>
+
+<template id="t-combat">
+<p class="lead">Combat is real-time: aim, dodge telegraphs, exploit elements and manage status effects.</p>
+<h2>Damage basics</h2>
+<ul>
+<li>Defence reduces damage by the factor 60 ÷ (60 + defence).</li>
+<li>Critical hits deal ×1.8 damage. Crit chance starts at 5%, +0.4% per AGI.</li>
+<li>Shields (Fighter and Beastmaster) give a chance to block; a blocked hit deals only 25% damage.</li>
+<li>Monsters spot you from further away at night (+30% aggro range).</li>
+</ul>
+<h2>Elements</h2>
+<p>Water beats Fire, Fire beats Wind, Wind beats Earth, Earth beats Water; Light and Dark beat each other. A super-effective hit deals <b>×1.5</b> (orange numbers); hitting a monster with its own element deals <b>×0.75</b> (grey numbers).</p>
+<div data-gen="elements"></div>
+<h2>Status effects</h2>
+<div data-gen="statuses"></div>
+<p>Enemy status attacks can be set to <b>On</b>, <b>Mild</b> (half as often and shorter) or <b>Off</b> in Settings → Enemy status attacks. Each player chooses for themselves.</p>
+<h2>Enemy special moves</h2>
+<p>Every monster has two to four special moves on top of its normal attack, chosen by what kind of creature it is. Area moves are <b>telegraphed</b>: a red circle appears on the ground and fills up — you're only hit if you are still inside when it's full. In co-op each player dodges for themselves.</p>
+<div data-gen="moves"></div>
+<ul>
+<li><b>Enrage:</b> any monster below 35% health becomes enraged — faster attacks, faster movement, more frequent specials.</li>
+<li>Elites use moves more often; very low-level monsters only use their first move.</li>
+<li>Creatures summoned by <i>Call the Brood</i> give almost no XP and drop no loot.</li>
+</ul>
+<h2>Elites and champions</h2>
+<p>Glowing, larger monsters are elites. They are much tougher, carry random affixes, and drop rare materials, books and better gear.</p>
+<div data-gen="elites"></div>
+<h2>World bosses</h2>
+<p>Each region has named bosses in their own lairs (shown with a skull on the map).</p>
+<div data-gen="bosses"></div>
+</template>
+
+<template id="t-bestiary">
+<p class="lead">Every monster in the game. Click a row for drops, moves and where to find it. Stats shown are base values — monsters grow stronger with their level, which rises the further you are from the centre of the world and the deeper you go in dungeons.</p>
+<p class="muted">In game, the Bestiary Codex (L) records what you've met: defeat 10 of a kind to learn its drops, and 50 for mastery (+1% damage against it).</p>
+<div data-gen="bestiary"></div>
+</template>
+
+<template id="t-world">
+<p class="lead">A large open world of sixteen biomes, four great cities, ruins, camps and shrines, with weather, seasons and a day–night cycle.</p>
+<h2>Biomes</h2>
+<p>Each biome has its own monsters, weather and plants. Monster level depends on distance from the world's centre.</p>
+<div data-gen="biomes"></div>
+<h2>Cities</h2>
+<p>Cities have an inn, guild, general store, potion shop, smith, armourer, carpenter, pet shop, stable, estate office and more. The city map (M inside a city) shows a marker for every vendor; pick one to set a waypoint with a beam of light to their door.</p>
+<div data-gen="cities"></div>
+<h2>Places to find</h2>
+<div data-gen="structs"></div>
+<h2>Elemental shrines</h2>
+<p>Touch a shrine for a temporary blessing based on its element.</p>
+<div data-gen="shrines"></div>
+<h2>Weather</h2>
+<p>Weather changes with the biome and the season: rain and storms in forests, sandstorms in deserts, blizzards in the north. Some weather slows you down.</p>
+<div data-gen="weather"></div>
+<h2>Seasons</h2>
+<p>A year has four seasons of <span data-gen="seasondays"></span> days each. Seasons tint the world, change the weather, decide which crops grow outdoors and which fish bite, and choose the featured raid.</p>
+<div data-gen="seasons"></div>
+<h2>Weekly events</h2>
+<p>Events follow a 7-day cycle — one per day.</p>
+<div data-gen="events"></div>
+<h2>Travel</h2>
+<ul>
+<li><b>Waystones</b> stand in every city and at every dungeon entrance. Touch one to link it, then travel to any linked waystone for a small fee.</li>
+<li><b>Mounts</b> (U) — buy them at stables; see <a href="#companions">Companions &amp; mounts</a>.</li>
+<li><b>Treasure maps</b> — the travelling merchant sells them; follow the clue and dig up buried treasure (gold, gems and gear).</li>
+</ul>
+</template>
+
+<template id="t-dungeons">
+<p class="lead">Dungeon entrances are scattered across the world. Each dungeon has 100 floors, getting harder as you go down.</p>
+<ul>
+<li>Every <b>10th floor</b> has a boss. Beating it opens the way down, drops a hoard chest, and lets you start from the next floor at the entrance next time.</li>
+<li>Some floors are <b>sanctuaries</b>: no monsters, a healing spring that fully restores you and your beasts, and a reward chest.</li>
+<li>Each dungeon has a theme with its own creatures, drawn in five depth tiers (floors 1–20, 21–40 and so on).</li>
+<li>Dungeons drop <b>dungeon set gear</b> (2- and 4-piece bonuses), dungeon-only skill books and forge materials.</li>
+</ul>
+<h2>Dungeon themes and sets</h2>
+<div data-gen="dunsets"></div>
+<h2>Beyond floor 100: the Final Act</h2>
+<div class="tip v">After beating the floor-100 boss in any dungeon, a glowing jester's card appears where it fell. Turn it over to challenge <b>The Grinning Abyss</b> — far stronger than any guardian or raid boss: about 2.6× a raid boss's health, 60% harder hits, faster mechanics, shields and enrage. If you fall you're revived at the stage entrance. Defeat it for a big gold reward, three radiant gems, arcane dust and star metal — and <b>Ignis the Night Jester</b> appears on the stage. In co-op only the host can start it, and everyone in the dungeon is pulled in.</div>
+<p>See <a href="#ignis">Ignis &amp; Eclipse gear</a> for what he sells.</p>
+</template>
+
+<template id="t-raids">
+<p class="lead">Raids are giant boss fights for one to several players, entered through the Raid Gate at any waystone.</p>
+<ul>
+<li>Walk into the arena to wake the boss. It calls in adds, shields itself and enrages over time.</li>
+<li>The <b>first clear each week</b> gives full rewards; later clears give reduced rewards.</li>
+<li>Each season one raid is <b>featured</b>: +50% gold and better odds of raid gear.</li>
+<li>Raid gear is Mythic grade with sockets, named after the raid.</li>
+</ul>
+<h2>Mechanics</h2>
+<table class="stack"><thead><tr><th>Mechanic</th><th>What to do</th></tr></thead><tbody>
+<tr><td>🎯 Mark</td><td>A red circle follows each player. Move out of it before it fills.</td></tr>
+<tr><td>☄️ Barrage</td><td>Many circles rain across the arena. Find a gap.</td></tr>
+<tr><td>💥 Nova</td><td>A huge circle around the boss. Get away from it.</td></tr>
+<tr><td>🌀 Storm</td><td>A green ring around the boss: get <b>inside</b> it — everything outside is hit.</td></tr>
+</tbody></table>
+<h2>Raid bosses</h2>
+<div data-gen="raids"></div>
+</template>
+
+<template id="t-ignis">
+<p class="lead">Ignis the Night Jester is the only source of <b class="vio">Eclipse grade</b> gear — the tier above Mythic. He appears only after you defeat the Final Act beyond floor 100 of a dungeon, and vanishes when you leave.</p>
+<h2>What he sells</h2>
+<ul>
+<li><b>Weapons:</b> one Eclipse weapon of every type for your class, plus two <b>relic weapons</b> per class with 4 sockets and 6% lifesteal. Eclipse weapons have 3 sockets and 4% lifesteal.</li>
+<li><b>Armour:</b> your class's themed Eclipse line plus the Harlequin line.</li>
+<li>Use the class buttons in his shop to browse another class's gear — for an alt or to trade to a friend.</li>
+<li><b>Beasts &amp; mounts:</b> three caged Eclipse beasts (Beastmaster), the Eclipse Sigil, the Eclipse Pact and the Harlequin Marionette pact (Summoner), three Eclipse mounts and five Eclipse companions (any class).</li>
+</ul>
+<h2>Eclipse set bonus</h2>
+<table class="stack"><thead><tr><th>Pieces worn</th><th>Bonus</th></tr></thead><tbody>
+<tr><td>2</td><td>+8% attack</td></tr><tr><td>3</td><td>+12% defence, +6% max HP</td></tr><tr><td>4</td><td>+5% crit, +3% lifesteal</td></tr><tr><td>Full set (5, or 6 with a shield)</td><td>+10% attack and move speed</td></tr>
+</tbody></table>
+<h2>Class lines and relics</h2>
+<div data-gen="eclipse"></div>
+<h2>Eclipse mounts and companions</h2>
+<div data-gen="eclipsepets"></div>
+</template>
+
+<template id="t-gear">
+<p class="lead">Weapons, armour, rings, gems and how to improve them.</p>
+<h2>Gear tiers</h2>
+<p>Gear comes in tiers. Raid gear is <b>Mythic</b>; Ignis's gear is <b class="vio">Eclipse</b>, above Mythic.</p>
+<div data-gen="tiers"></div>
+<h2>Weapon types</h2>
+<p>Each class can use several weapon types. Archers, Mages and Summoners can't use shields; Fighters and Beastmasters can when holding a one-handed weapon.</p>
+<div data-gen="weapons"></div>
+<h2>Storage rings</h2>
+<p>Your bag starts with <span data-gen="basebag"></span> slots. Storage rings (ring slot) add more; buy them from armourers. The bag can be filtered by loot type (gear, materials, potions &amp; food, books, other), sorted by type, rarity, name, value or amount, and tidied in one click.</p>
+<div data-gen="rings"></div>
+<h2>Gems, sockets and enchanting</h2>
+<ul>
+<li>Gear can have up to 3 sockets (◇; relics 4). Socket gems for permanent stats; removing a gem costs gold but returns it.</li>
+<li>Combine three gems of the same kind into one of the next grade (Chipped → Flawless → Radiant).</li>
+<li><b>Salvage</b> unwanted gear into Arcane Dust (gems inside are returned).</li>
+<li><b>Enchant</b> gear with Arcane Dust and gold — up to 3 times per item. You can also reroll bonuses or add a socket.</li>
+</ul>
+<div data-gen="gems"></div>
+</template>
+
+<template id="t-crafting">
+<p class="lead">Five crafting skills level up as you use them: Farming, Fishing, Cooking, Alchemy and Smithing.</p>
+<h2>Cooking</h2>
+<p>Cook anywhere from the bag (🍳 Cooking &amp; Alchemy). Higher Cooking makes better dishes — Tasty, Gourmet and Masterwork food heals more and gives a stronger <b>Well Fed</b> buff (one at a time).</p>
+<div data-gen="recipes"></div>
+<h2>Alchemy</h2>
+<div data-gen="brews"></div>
+<h2>Smelting &amp; tanning</h2>
+<div data-gen="smelt"></div>
+<h2>Smithing</h2>
+<p>Smith your own weapons and armour from ingots. Higher Smithing unlocks higher tiers.</p>
+<div data-gen="smith"></div>
+<h2>Forging late-game gear</h2>
+<p>Smiths and armourers in later towns forge Adamantite, Celestial and Abyssal equipment.</p>
+<div data-gen="forge"></div>
+<h2>Wildcraft</h2>
+<p>The witch's workshop turns wild beast parts into trophy gear whose tier rises with your level.</p>
+<div data-gen="wildcraft"></div>
+</template>
+
+<template id="t-beasts">
+<p class="lead">Beastmasters fight alongside up to three contracted monsters; Summoners call spirits for a short time.</p>
+<h2>Contracts (Beastmaster)</h2>
+<ol><li>Weaken a monster below about 40% health (stunning it helps).</li><li>Press F next to it to attempt a contract. The chance rises the weaker it is and the higher your level compared to it.</li><li>Your beast shares your XP, levels up and learns one elemental beast skill. Release one in the Beasts menu (B) to make room.</li></ol>
+<p>Beast Tomes teach extra beast skills. Beasts that faint recover after a while, or instantly at an inn.</p>
+<h2>Evolution</h2>
+<p>Read an <b>Evolution Codex</b> to learn the next stage for a species, then evolve your beast once it reaches the level and you have the materials. The final stage is <b>Mythic</b>, and Ignis's <b>Eclipse Sigil</b> ascends a Mythic beast to Eclipse.</p>
+<div data-gen="evo"></div>
+<h2>Beast skills</h2>
+<div data-gen="beastskills"></div>
+<h2>Summoner spirits</h2>
+<p>Summons last a set time and scale with INT and the skill's level. The Eclipse Pact permanently makes all summons stronger (+35% damage and health, last 25% longer).</p>
+<div data-gen="spirits"></div>
+</template>
+
+<template id="t-companions">
+<p class="lead">Companions are pets that never fight and can't be hurt. They follow you, fetch loot bags dropped by enemies, and live in your home. Mounts carry you faster.</p>
+<ul>
+<li>You can own up to 12 companions; one follows you at a time.</li>
+<li>Pet them and feed them treats to raise happiness. At full happiness they give a small XP bonus.</li>
+<li>Fetch range depends on your class.</li>
+<li><b>Selling:</b> sell a companion from the companions list, its own page, or the Pet Shop. Ordinary companions sell for half their price; Eclipse companions for 7,500g.</li>
+</ul>
+<div data-gen="fetch"></div>
+<h2>Companions</h2>
+<div data-gen="comps"></div>
+<h2>Mounts</h2>
+<p>Buy mounts at stables (each city sells different ones), win them in the Coliseum, or buy Eclipse mounts from Ignis. Press U to mount and dismount; taking a hit knocks you off.</p>
+<div data-gen="mounts"></div>
+</template>
+
+<template id="t-home2">
+<p class="lead">Buy a house, decorate it, farm, fish, and build your own Pocket Realm.</p>
+<h2>Houses</h2>
+<p>At level <span data-gen="houselv"></span> and guild rank <span data-gen="houserank"></span>, buy a house at any city's Estate Office. Place furniture in build mode (B at home). Sleeping in your bed heals you for free and sets your respawn point.</p>
+<h2>Storage chests</h2>
+<p>Every home (each house and the Pocket Realm) gets a free chest. Upgrade it at any Carpenter. Chests can be filtered and sorted, and you can sell straight from them.</p>
+<div data-gen="chests"></div>
+<h2>Pocket Realm</h2>
+<p>The Pocket Realm Amulet (armourers, amulet slot) opens a pocket dimension you can enter from anywhere in the world and build freely with floors, walls and decorations. Expand it with gold and materials.</p>
+<div data-gen="realm"></div>
+<h2>Farming</h2>
+<p>Plant seeds in farm plots at home. Crops grow over in-game hours and only outdoors in their seasons — indoors and in the Pocket Realm act as a greenhouse, so anything grows year-round.</p>
+<div data-gen="crops"></div>
+<h2>Fishing</h2>
+<p>With a fishing rod in your bag, face water and press E to cast. What you catch depends on the water and the season; the Master Rod, bait and Fishing level improve rare catches, and Fishing Derby days double them.</p>
+<div data-gen="fish"></div>
+<h2>Foraging</h2>
+<div data-gen="forage"></div>
+<h2>Furniture</h2>
+<div data-gen="furniture"></div>
+</template>
+
+<template id="t-guild">
+<p class="lead">The Adventurers' Guild, the story, townsfolk and the Coliseum.</p>
+<h2>Story</h2>
+<p>The story chain guides you through the world. Each chapter pays gold and XP.</p>
+<div data-gen="story"></div>
+<h2>Guild ranks</h2>
+<p>Guild quests (hunting, gathering, delivery and more) earn guild points. Rank D is needed to buy a house.</p>
+<div data-gen="guild"></div>
+<h2>Townsfolk</h2>
+<p>Talk to people in towns. Give one gift per day to raise their friendship (hearts); each has favourite gifts and rewards good friends.</p>
+<h2>Market stall</h2>
+<p>Rent a stall at a General Store and let shoppers buy your goods while you adventure. Price near an item's value and it sells quickly. Collect your takings at any General Store.</p>
+<h2>Coliseum</h2>
+<p>Fight endless waves of monsters. Each cleared wave earns Coliseum tokens and gold, and every 5th wave brings a champion. Your best wave each week sets your rank; claim its reward the following week.</p>
+<div data-gen="arena"></div>
+</template>
+
+<template id="t-coop">
+<p class="lead">Play together online. From Multiplayer, host a session and share the 5-letter code, or join a friend's.</p>
+<ul>
+<li>Everyone keeps their own character and loot. Kills nearby give everyone XP.</li>
+<li><b>Chat</b> with Enter.</li>
+<li><b>Trade:</b> offer up to 4 things for a gold price, or as a gift.</li>
+<li><b>Party chest:</b> 24 shared slots, kept safe by the host.</li>
+<li><b>Party bounties:</b> co-op goals that pay everyone.</li>
+<li><b>Duels:</b> challenge a friend to a friendly PvP duel.</li>
+<li><b>Dungeons and raids:</b> guests follow the host's dungeon and floor. In raids and the Final Act every player dodges telegraphs for themselves.</li>
+</ul>
+<div class="tip">The host's world is the shared world. If the connection drops, everyone keeps what they earned.</div>
+</template>
+
+<template id="t-items">
+<p class="lead">Every stackable item: materials, potions, food, seeds, gems and more. Gear (weapons and armour) is generated with random tiers and bonuses, so it isn't listed here — see <a href="#gear">Gear &amp; rings</a>.</p>
+<div data-gen="items"></div>
+</template>
+
+<template id="t-ach">
+<p class="lead">All achievements and their gold rewards. Open them in game with H.</p>
+<div data-gen="ach"></div>
+</template>
+
+<template id="t-faq">
+<h2>Frequently asked</h2>
+<h3>My bag is full all the time.</h3><p>Buy a storage ring from an armourer (up to +1,000 slots with the Bottomless Ring), use Tidy bag to merge stacks, and store things in your home chest.</p>
+<h3>My skills are low level compared to me.</h3><p>Keep them equipped: every kill trains all four slots, and skills far below your level learn much faster. Re-reading a skill book also gives a level.</p>
+<h3>I keep getting frozen.</h3><p>Three Chill stacks freeze you. Carry Warming Tonics — they work while frozen and block cold for 30 seconds — and mash attack to break out sooner. You can't be frozen again for a few seconds afterwards.</p>
+<h3>Where do I find Eclipse gear?</h3><p>Only from Ignis the Night Jester, who appears after you beat the Final Act beneath floor 100 of any dungeon.</p>
+<h3>Can I change difficulty later?</h3><p>No — it's chosen when you create a character.</p>
+<h3>The game feels slow on my device.</h3><p>Lower the graphics preset in Settings. If the game ever crashes, it automatically starts one preset lower next time.</p>
+</template>
+
+<script>
+{
+const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-GB',{maximumFractionDigits:2}):esc(n);
+const hid=k=>k.replace(/_/g,'-');
+let D=null;
+const CH=[
+ ['Start here',[['home','Home'],['controls','Controls'],['faq','FAQ']]],
+ ['Your character',[['character','Stats & levelling'],['classes','Classes'],['skills','Skills & chains']]],
+ ['Fighting',[['combat','Combat & status'],['bestiary','Bestiary'],['dungeons','Dungeons'],['raids','Raids'],['ignis','Ignis & Eclipse gear']]],
+ ['The world',[['world','World & travel'],['guild','Guild, quests & story']]],
+ ['Gear & making',[['gear','Gear & rings'],['crafting','Crafting'],['items','Item database']]],
+ ['Life',[['beasts','Beasts & summons'],['companions','Companions & mounts'],['home2','Home, farming & fishing']]],
+ ['Together',[['coop','Multiplayer']]],
+ ['Records',[['ach','Achievements']]],
+];
+const TITLES={};CH.forEach(([,l])=>l.forEach(([k,t])=>TITLES[k]=t));TITLES.home='Welcome, traveller';
+nav.innerHTML=CH.map(([g,l])=>`<h4>${esc(g)}</h4>`+l.map(([k,t])=>`<a href="#${k}" data-k="${k}">${esc(t)}</a>`).join('')).join('');
+const ELN={fire:'Fire',water:'Water',earth:'Earth',wind:'Wind',light:'Light',dark:'Dark'};
+const el=e=>e&&ELN[e]?`<span class="chip el-${e}">${D.EL[e]?.icon||''} ${ELN[e]}</span>`:'<span class="muted">—</span>';
+const it=id=>{const I=D.items[id];return I?`<a href="#item-${hid(id)}">${I.icon||''} ${esc(I.name)}</a>`:esc(id)};
+const mats=o=>Object.entries(o||{}).map(([k,n])=>`${n}× ${it(k)}`).join(', ')||'—';
+const mon=id=>{const M=D.monsters[id];return M?`<a href="#mon-${hid(id)}">${esc(M.n)}</a>`:esc(id)};
+const sk=id=>{const S=D.skills[id];return S?`<a href="#skill-${hid(id)}">${S.icon||''} ${esc(S.name)}</a>`:esc(id)};
+const pct=v=>Math.round(v*100)+'%';
+// simple table
+function table(cols,rows,o={}){return `<div class="scroll"><table class="${o.stack===false?'':'stack'}"><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${r._href?` class="click" data-href="${r._href}"`:''}>${cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):fmt(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+// filterable, sortable table
+function dbtable(host,{cols,rows,filters=[],text,per=60,initial}){
+  let q=initial||'',sortK=null,dir=1,lim=per,fv={};
+  host.innerHTML=`<div class="filt"><input type="search" placeholder="Filter…" aria-label="Filter" value="${esc(q)}">${filters.map((f,i)=>`<select data-i="${i}" aria-label="${esc(f.l)}"><option value="">${esc(f.l)}: all</option>${f.opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`).join('')}<span class="cnt"></span></div><div class="tb"></div><div class="mo"></div>`;
+  const draw=()=>{
+    let rs=rows.filter(r=>(!q||text(r).toLowerCase().includes(q.toLowerCase()))&&filters.every((f,i)=>!fv[i]||f.test(r,fv[i])));
+    if(sortK!=null){const c=cols[sortK];rs=rs.slice().sort((a,b)=>{const x=c.s?c.s(a):a[c.k],y=c.s?c.s(b):b[c.k];return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??'')))*dir})}
+    host.querySelector('.cnt').textContent=`${rs.length} of ${rows.length}`;
+    host.querySelector('.tb').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${cols.map((c,i)=>`<th class="s ${c.n?'n':''}" data-i="${i}">${esc(c.l)}${sortK===i?(dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${rs.slice(0,lim).map(r=>`<tr class="click" data-href="${r._href}">${cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):fmt(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    host.querySelector('.mo').innerHTML=rs.length>lim?`<button class="more">Show ${Math.min(per,rs.length-lim)} more</button>`:'';
+  };
+  host.addEventListener('input',e=>{if(e.target.matches('input')){q=e.target.value;lim=per;draw()}});
+  host.addEventListener('change',e=>{if(e.target.matches('select')){fv[e.target.dataset.i]=e.target.value;lim=per;draw()}});
+  host.addEventListener('click',e=>{const th=e.target.closest('th.s');if(th){const i=+th.dataset.i;dir=sortK===i?-dir:(cols[i].n?-1:1);sortK=i;draw();return}if(e.target.closest('button.more')){lim+=per;draw()}});
+  draw();
+}
+const KIND={melee:'Melee',proj:'Projectile',ground:'Ground area',nova:'Around you',buff:'Buff',petbuff:'Beast buff',heal:'Heal',dash:'Dash',summon:'Summon',sumbuff:'Summon buff',sacrifice:'Sacrifice',wildhunt:'Wild Hunt'};
+const EFFN={burn:'Burn',poison:'Poison',slow:'Slow',stun:'Stun',weaken:'Weaken',knock:'Knockback',drain:'Lifesteal',bleed:'Bleed',chill:'Chill',freeze:'Freeze'};
+const effs=e=>Object.keys(e||{}).map(k=>`<span class="chip">${EFFN[k]||k}</span>`).join('');
+const skSource=S=>S.ult?'Ultimate (Lv 70)':S.jester?'Ignis only':S.dungeon?'Dungeon book':S.book?'Skill book':S.cls==='beast'?'Beast skill':'Starting pool';
+const MVD={pounce:'Leaps at you after a short crouch, hitting hard.',dive:'Swoops down on you from above.',flurry:'Three quick strikes in a row.',slam:'Telegraphed circle around itself; slows.',cleave:'Telegraphed swing in front of it.',shockwave:'A line of telegraphed blasts towards you.',breath:'A cone of telegraphed elemental blasts.',barrage:'Several telegraphed circles land around you.',spit:'Three poisonous globs in a fan.',volley:'A fan of five arrows or bolts.',web:'A sticky shot that slows you heavily.',charge:'Charges in a straight line.',blink:'Teleports behind you and strikes.',mend:'Heals nearby monsters by 15%.',howl:'Nearby monsters hit 30% harder and move faster for 8s.',guard:'Takes less than half damage for 4s.',leech:'A biting attack that heals it.',brood:'Calls two small copies of itself.'};
+const MVN={pounce:'Pounce',dive:'Dive',flurry:'Flurry',slam:'Ground Slam',cleave:'Cleave',shockwave:'Shockwave',breath:'Breath',barrage:'Elemental rain',spit:'Venom / Acid Spit',volley:'Volley',web:'Web Shot',charge:'Charge',blink:'Blink Strike',mend:'Dark Mending',howl:'Howl / Rally Cry',guard:'Guard',leech:'Life Drain',brood:'Call the Brood'};
+const ARCH={dragon:'Drakes & dragons',pack:'Pack hunters',brute:'Brutes',charger:'Chargers',bug:'Bugs & spiders',slime:'Slimes',flyer:'Flyers',serpent:'Serpents',caster:'Casters & spirits',fighter:'Fighters',archer:'Archers',ranged:'Other ranged',melee:'Other melee'};
+const AFN={poison:'☠️ Poison',bleed:'🩸 Bleed',burn:'🔥 Burn',freeze:'❄️ Chill / Freeze',curse:'💀 Curse'};
+const GEN={
+ homecards:()=>CH.flatMap(([,l])=>l).filter(([k])=>k!=='home').map(([k,t])=>`<a class="card" href="#${k}"><b>${esc(t)}</b><small>${esc(({controls:'Keys, controller and camera',faq:'Quick answers',character:'Stats, XP, talents, prestige',classes:'All five classes in depth',skills:'Levelling, chains, every skill',combat:'Elements, statuses, enemy moves',bestiary:`${Object.keys(D.monsters).length} monsters`,dungeons:'100 floors and the Final Act',raids:'Giant bosses and mechanics',ignis:'Eclipse gear above Mythic',world:'Biomes, cities, weather, seasons',guild:'Story, ranks, Coliseum',gear:'Tiers, weapons, rings, gems',crafting:'Cooking, alchemy, smithing',items:`${Object.keys(D.items).length} items`,beasts:'Contracts, evolution, spirits',companions:'Pets and mounts',home2:'Houses, farms, fishing',coop:'Playing online',ach:`${D.ACHIEVEMENTS.length} achievements`})[k]||'')}</small></a>`).join(''),
+ difficulty:()=>table([{l:'Difficulty',f:r=>`<b>${esc(r.name)}</b><br><small class="muted">${esc(r.desc)}</small>`},{l:'Monster HP',n:1,f:r=>pct(r.hp)},{l:'Monster damage',n:1,f:r=>pct(r.dmg)},{l:'Materials',n:1,f:r=>pct(r.mat)},{l:'Books',n:1,f:r=>pct(r.book)},{l:'Gold',n:1,f:r=>pct(r.gold)},{l:'XP',n:1,f:r=>pct(r.xp)}],Object.values(D.DIFFICULTY)),
+ controls:()=>{const K=D.DEFAULT_KB,lab=k=>({' ':'Space',escape:'Esc',shift:'Shift',tab:'Tab',',':',','.':'.','=':'=','-':'-'})[k]||String(k).toUpperCase();return table([{l:'Action',k:'a'},{l:'Default key',f:r=>`<b>${esc(r.k)}</b>`}],D.ACTIONS.filter(([a])=>K[a]!=null).map(([a,t])=>({a:t,k:lab(K[a])})).concat([{a:'Move',k:'WASD / arrows'},{a:'Aim',k:'Mouse'}]))},
+ xptable:()=>table([{l:'Level',k:0,n:1},{l:'XP to next level',n:1,f:r=>fmt(r[1])}],D.extra.xpNeed),
+ skxp:()=>table([{l:'Skill level',n:1,f:r=>r[0]+' → '+(r[0]+1)},{l:'Skill XP needed',n:1,f:r=>fmt(r[1])}],D.extra.skXp),
+ prestige:()=>table([{l:'Class',f:r=>esc(D.CLASSES[r.c].icon+' '+D.CLASSES[r.c].name)},{l:'Advanced class',f:r=>`${r.p[1]} <b>${esc(r.p[0])}</b>`},{l:'Bonus',f:r=>esc(r.p[2])}],Object.entries(D.PRESTIGE).flatMap(([c,l])=>l.map(p=>({c,p})))),
+ classcards:()=>Object.entries(D.CLASSES).map(([k,C])=>`<a class="card" href="#class-${k}"><span class="ic">${C.icon}</span><b>${esc(C.name)}</b><small>${esc(C.desc)}</small></a>`).join(''),
+ chains:()=>table([{l:'Starter',f:r=>sk(r.id)},{l:'Class',f:r=>esc(D.CLASSES[r.S.cls]?.name||'')},{l:'Stage 2',f:r=>`${D.skills[r.S.chain[0]].icon} ${esc(D.skills[r.S.chain[0]].name)}`},{l:'Finisher',f:r=>`${D.skills[r.S.chain[1]].icon} ${esc(D.skills[r.S.chain[1]].name)}`}],Object.entries(D.skills).filter(([,S])=>S.chain).map(([id,S])=>({id,S}))),
+ skilltable:h=>dbtable(h,{rows:Object.entries(D.skills).filter(([,S])=>S.cls!=='chain'&&S.cls!=='pet').map(([id,S])=>({id,...S,_href:'#skill-'+hid(id)})),
+  cols:[{l:'Skill',f:r=>`${r.icon||''} <b>${esc(r.name)}</b>${r.chain?' ⛓':''}`,s:r=>r.name},{l:'Class',f:r=>esc(r.cls==='beast'?'Beast':D.CLASSES[r.cls]?.name||r.cls),s:r=>r.cls},{l:'Type',f:r=>esc(KIND[r.kind]||r.kind),s:r=>r.kind},{l:'MP',k:'mp',n:1},{l:'Cooldown',n:1,f:r=>r.cd!=null?r.cd+'s':'',s:r=>r.cd},{l:'Power',n:1,f:r=>r.pow?'×'+r.pow:'',s:r=>r.pow||0},{l:'Element',f:r=>r.element?el(r.element):'',s:r=>r.element||''},{l:'How to get',f:r=>esc(skSource(r)),s:r=>skSource(r)}],
+  filters:[{l:'Class',opts:Object.entries(D.CLASSES).map(([k,C])=>[k,C.name]).concat([['beast','Beast skills']]),test:(r,v)=>r.cls===v},{l:'Source',opts:['Starting pool','Skill book','Dungeon book','Ultimate (Lv 70)','Ignis only','Beast skill'].map(s=>[s,s]),test:(r,v)=>skSource(r)===v}],
+  text:r=>r.name+' '+r.desc+' '+r.cls}),
+ elements:()=>table([{l:'Attack element',f:r=>el(r[0])},{l:'Strong against (×1.5)',f:r=>el(r[1])},{l:'Same element (×0.75)',f:r=>el(r[0])}],[['water','fire'],['fire','wind'],['wind','earth'],['earth','water'],['light','dark'],['dark','light']]),
+ statuses:()=>table([{l:'Effect',f:r=>`<b>${r[0]}</b>`},{l:'What it does',k:1},{l:'Caused by',k:2},{l:'Cure',f:r=>r[3]}],[
+  ['☠️ Poison','Damage over time for about 5s.','Spiders, snakes, scorpions, slimes, swamp creatures',`${it('antidote')}, ${it('purifying_salts')}`],
+  ['🩸 Bleed','Damage over time; stacks up to 5 times, each stack adds more.','Wolves, bears, bandits, big cats, sharks, vampires',`${it('bandage')}, ${it('antidote')}`],
+  ['🔥 Burn','Damage over time.','Fire creatures, drakes, imps, fire spells',`${it('antidote')}`],
+  ['❄️ Chill','Slows you. Three Chill stacks freeze you.','Frost creatures, yetis, water monsters',`${it('warming_tonic')}, ${it('antidote')}`],
+  ['🧊 Freeze','Can’t move, attack or use skills for about 1.5s. Mash attack to break free faster; potions still work. A few seconds of freeze immunity afterwards.','Three Chills, or rarely a direct freeze',`${it('warming_tonic')} (works while frozen)`],
+  ['💀 Curse','Your attacks deal less damage.','Ghosts, skeletons, cultists, shadow creatures',`${it('purifying_salts')}, ${it('antidote')}`],
+  ['🐌 Slow','Move more slowly.','Water attacks, webs, slams',`${it('antidote')}, ${it('warming_tonic')}`],
+  ['All','—','—',`${it('panacea')} cures everything and grants 45s immunity`]]),
+ moves:()=>table([{l:'Creature type',f:r=>`<b>${esc(ARCH[r[0]]||r[0])}</b>`},{l:'Special moves',f:r=>r[1].map(m=>`<span class="chip" title="${esc(MVD[m]||'')}">${esc(MVN[m]||m)}</span>`).join(' ')}],Object.entries(D.MOVESETS))+table([{l:'Move',f:r=>`<b>${esc(MVN[r[0]])}</b>`},{l:'What happens',f:r=>esc(r[1])}],Object.entries(MVD)),
+ elites:()=>table([{l:'Rank',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Health',n:1,f:r=>'×'+r.hp},{l:'Attack',n:1,f:r=>'×'+r.atk},{l:'XP & gold',n:1,f:r=>'×'+r.xp},{l:'Affixes',n:1,k:'affixes'}],Object.values(D.ELITE_RANKS))+table([{l:'Affix',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Effect',k:'desc'}],Object.values(D.ELITE_AFFIXES)),
+ bosses:()=>table([{l:'Boss',f:r=>`<b>${esc(r.name)}</b>`},{l:'Region',f:r=>esc(D.BIOMES[r.biome]?.name||r.biome)},{l:'Kind',f:r=>mon(r.type)},{l:'Element',f:r=>el(r.element)}],D.BOSSES),
+ bestiary:(h,init)=>{const rows=Object.entries(D.monsters).filter(([,M])=>!M.spirit).map(([id,M])=>({id,...M,_href:'#mon-'+hid(id)}));dbtable(h,{rows,initial:init,
+  cols:[{l:'Monster',f:r=>`<b>${esc(r.n)}</b>${r.pass?' <small class="muted">passive</small>':''}`,s:r=>r.n},{l:'HP',k:'hp',n:1},{l:'Attack',k:'atk',n:1},{l:'Defence',k:'def',n:1},{l:'XP',k:'xp',n:1},{l:'Element',f:r=>el(r.el),s:r=>r.el||''},{l:'Type',f:r=>esc(ARCH[r.arch]||''),s:r=>r.arch||''},{l:'Inflicts',f:r=>r.af.map(a=>AFN[a]?.split(' ')[0]).join(' '),s:r=>r.af.join()},{l:'Found in',f:r=>esc((r.where[0]||'')+(r.where.length>1?` +${r.where.length-1}`:'')),s:r=>r.where[0]||''}],
+  filters:[{l:'Type',opts:Object.entries(ARCH),test:(r,v)=>r.arch===v},{l:'Element',opts:Object.entries(ELN),test:(r,v)=>r.el===v},{l:'Where',opts:[['world','Overworld'],['dun','Dungeons'],['boss','Bosses']],test:(r,v)=>v==='dun'?r.where.some(w=>/dungeon/.test(w)):v==='boss'?r.where.some(w=>/boss/i.test(w)):r.where.some(w=>!/dungeon|boss/i.test(w))}],
+  text:r=>r.n+' '+r.where.join(' ')+' '+r.drops.map(d=>D.items[d[0]]?.name||'').join(' ')})},
+ biomes:()=>table([{l:'Biome',f:r=>`${r.b.icon||''} <b>${esc(r.b.name)}</b>`},{l:'Weather',f:r=>(D.BIOME_WEATHER[r.k]||[]).map(w=>`${D.WEATHER[w[0]]?.icon||''} ${esc(D.WEATHER[w[0]]?.name||w[0])}`).join(', ')},{l:'Common monsters',f:r=>(D.SPAWN[r.k]||[]).slice(0,8).map(mon).join(', ')}],Object.entries(D.BIOMES).map(([k,b])=>({k,b}))),
+ cities:()=>table([{l:'City',f:r=>`<b>${esc(r.name)}</b>`},{l:'Biome',f:r=>esc(D.BIOMES[r.biome]?.name||r.biome)},{l:'House price',n:1,f:r=>fmt(r.housePrice)+'g'},{l:'Shop gear tiers',f:r=>r.tiers.map(t=>esc(D.TIERS[t]?.name)).join(', ')},{l:'Stable mounts',f:r=>Object.values(D.MOUNTS).filter(m=>m.city===r.id).map(m=>m.icon+' '+esc(m.name)).join(', ')||'—'},{l:'Pet shop',f:r=>Object.values(D.COMPANIONS).filter(m=>m.city===r.id).map(m=>m.icon).join(' ')||'—'}],D.CITIES),
+ structs:()=>`<div class="grid">${Object.values(D.STRUCT_DEF).map(s=>`<div class="card"><span class="ic">${s.icon}</span><b>${esc(s.name)}</b></div>`).join('')}</div>`,
+ shrines:()=>table([{l:'Shrine',f:r=>el(r[0])},{l:'Blessing',f:r=>esc(r[1][1])}],Object.entries(D.SHRINE_BUFFS)),
+ weather:()=>`<p>${Object.values(D.WEATHER).map(w=>`<span class="chip">${w.icon} ${esc(w.name)}</span>`).join(' ')}</p>`,
+ seasondays:()=>String(D.extra.SEASON_DAYS||7),
+ seasons:()=>table([{l:'Season',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Notes',k:'desc'},{l:'Crops in season',f:r=>Object.entries(D.CROP_SEASONS).filter(([,s])=>s.includes(r.i)).map(([c])=>it(D.CROPS[c]?.item||c)).join(', ')},{l:'Seasonal fish',f:r=>it(D.SEASON_FISH[r.i])}],D.SEASONS.map((s,i)=>({...s,i}))),
+ events:()=>table([{l:'Event',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Effect',k:'desc'}],D.WEEK_EVENTS),
+ dunsets:()=>table([{l:'Theme',f:r=>`<b>${esc(D.DUN_THEMES[r.k]?.name||r.k)}</b>`},{l:'Set',f:r=>`<b style="color:${r.s.col}">${esc(r.s.name)}</b>`},{l:'2 pieces',f:r=>esc(r.s.txt[0])},{l:'4 pieces',f:r=>esc(r.s.txt[1])},{l:'Forge materials',f:r=>{const F=D.DUN_FORGE[r.k];return F?`${it(F.alloy)}, ${mats(F.trim)}, rare ${it(F.rare)}`:''}}],Object.entries(D.DUN_SETS).map(([k,s])=>({k,s}))),
+ raids:()=>table([{l:'Raid',f:r=>`${r.icon} <b>${esc(r.name)}</b><br><small class="muted">${esc(r.desc)}</small>`},{l:'Boss',f:r=>mon(r.type)},{l:'Level',n:1,k:'lv'},{l:'Element',f:r=>el(r.el)},{l:'Featured',f:r=>r.season>=0?`${D.SEASONS[r.season].icon} ${esc(D.SEASONS[r.season].name)}`:'Final Act only'},{l:'Gear',f:r=>r.weapon?esc(r.weapon+' / '+r.armor):'—'}],D.RAIDS),
+ eclipse:()=>table([{l:'Class',f:r=>`${D.CLASSES[r.k].icon} ${esc(D.CLASSES[r.k].name)}`},{l:'Line',f:r=>`<b class="vio">${esc(r.L.line)}</b>`},{l:'Pieces',f:r=>['head','body','feet','acc','shield'].filter(s=>r.L[s]).map(s=>`${r.L[s][1]} ${esc(r.L[s][0])}`).join('<br>')},{l:'Relic weapons',f:r=>r.L.relics.map(x=>esc(x[1])).join('<br>')},{l:'Bonus stats',f:r=>r.L.stat.map(s=>s.toUpperCase()).join(', ')}],Object.entries(D.ECLIPSE_LINES).map(([k,L])=>({k,L}))),
+ eclipsepets:()=>table([{l:'Name',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Kind',f:r=>r.speed?'Mount':'Companion'},{l:'Details',f:r=>esc(r.desc)+(r.speed?` Speed ×${r.speed}.`:'')}],Object.values(D.MOUNTS).filter(m=>m.jester).concat(Object.values(D.COMPANIONS).filter(c=>c.jester))),
+ tiers:()=>table([{l:'#',n:1,f:r=>r.i},{l:'Tier',f:r=>`<b>${esc(r.name)}</b>`},{l:'Power',n:1,f:r=>'×'+r.mul},{l:'From level',n:1,k:'lv'}],D.TIERS.map((t,i)=>({...t,i})).concat([{i:'',name:'Mythic (raid gear)',mul:'1.3 × top',lv:''},{i:'',name:'Eclipse (Ignis)',mul:'1.6 × top',lv:''}])),
+ weapons:()=>table([{l:'Class',f:r=>`${D.CLASSES[r[0]].icon} <b>${esc(D.CLASSES[r[0]].name)}</b>`},{l:'Weapon types',f:r=>r[1].map(w=>`<span class="chip">${D.WEAPON_DEFS[w]?.icon||''} ${esc(D.WEAPON_DEFS[w]?.label||w)}</span>`).join(' ')},{l:'Shield',f:r=>D.CLASS_SHIELD[r[0]]?'Yes':'No'}],Object.entries(D.CLASS_WEAPONS)),
+ basebag:()=>String(D.extra.BASE_BAG),
+ rings:()=>table([{l:'Ring',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Bag slots',n:1,f:r=>r.slots?'+'+fmt(r.slots):'—'},{l:'Price',n:1,f:r=>fmt(r.price)+'g'},{l:'Notes',k:'desc'}],Object.values(D.RINGS)),
+ gems:()=>table([{l:'Gem',f:r=>`${r[1][1]} <b>${esc(r[1][0])}</b>`},{l:'Stat',f:r=>esc(String(r[1][2]).toUpperCase())}],Object.entries(D.GEM_KINDS)),
+ recipes:()=>table([{l:'Dish',f:r=>(r.n>1?r.n+'× ':'')+it(r.out)},{l:'Ingredients',f:r=>mats(r.need)},{l:'Effect',f:r=>esc(D.items[r.out]?.desc||'')}],D.RECIPES),
+ brews:()=>table([{l:'Brew',f:r=>(r.n>1?r.n+'× ':'')+it(r.out)},{l:'Ingredients',f:r=>mats(r.need)},{l:'Alchemy level',n:1,k:'lv'},{l:'Effect',f:r=>esc(D.items[r.out]?.desc||'')}],D.BREWS),
+ smelt:()=>table([{l:'Makes',f:r=>(r.n>1?r.n+'× ':'')+it(r.out)},{l:'From',f:r=>mats(r.need)},{l:'Level',n:1,k:'lv'}],D.SMELT),
+ smith:()=>table([{l:'Tier',f:r=>esc(D.TIERS[r.tier]?.name)},{l:'Smithing level',n:1,k:'lv'},{l:'Main material',f:r=>it(r.mat)},{l:'Extra',f:r=>mats(r.extra)}],D.SMITH_TIERS),
+ forge:()=>table([{l:'Tier',f:r=>`<b>${esc(D.TIERS[r.tier]?.name)}</b>`},{l:'Materials',f:r=>mats(r.mats)},{l:'Gold',n:1,f:r=>fmt(r.gold)+'g'}],D.FORGE),
+ wildcraft:()=>table([{l:'Item',f:r=>`<b>${esc(r.name)}</b><br><small class="muted">${esc(r.desc)}</small>`},{l:'Slot',k:'slot'},{l:'Needs',f:r=>mats(r.need)},{l:'Bonus',f:r=>Object.entries(r.bonus||{}).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(', ')}],D.WILDCRAFT),
+ evo:()=>table([{l:'Species',f:r=>mon(r.k)},{l:'Evolution stages',f:r=>r.c.map(s=>`<b>${esc(s.to)}</b> <small class="muted">Lv ${s.lv}: ${mats(s.mats)}</small>`).join('<br>')},{l:'Mythic form',f:r=>D.MYTHIC[r.k]?`<b class="gold">${esc(D.MYTHIC[r.k][0])}</b><br><small class="muted">${mats(D.MYTHIC[r.k][1])}</small>`:'—'}],Object.entries(D.EVO_CHAIN).map(([k,c])=>({k,c}))),
+ beastskills:()=>table([{l:'Skill',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Element',f:r=>el(r.element)},{l:'Type',f:r=>esc(KIND[r.kind]||r.kind)},{l:'Effect',k:'desc'}],Object.values(D.skills).filter(S=>S.cls==='beast'&&!S.dungeon)),
+ spirits:()=>table([{l:'Summon skill',f:r=>sk(r.id)},{l:'Spirit',f:r=>esc(D.monsters[r.S.sum]?.n||r.S.sum)},{l:'Count',n:1,f:r=>r.S.n||1},{l:'Lasts',n:1,f:r=>r.S.dur+'s'},{l:'Notes',f:r=>esc(r.S.desc)}],Object.entries(D.skills).filter(([,S])=>S.kind==='summon'&&S.cls==='summoner').map(([id,S])=>({id,S}))),
+ fetch:()=>table([{l:'Class',f:r=>esc(D.CLASSES[r[0]]?.name||r[0])},{l:'Base fetch range',n:1,f:r=>r[1]+' m'}],Object.entries(D.CLASS_FETCH)),
+ comps:()=>table([{l:'Companion',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Where',f:r=>r.jester?'<span class="vio">Ignis</span>':esc(D.CITIES.find(c=>c.id===r.city)?.name||'—')},{l:'Price',n:1,f:r=>r.price?fmt(r.price)+'g':'—'},{l:'Perks',f:r=>esc(r.desc)}],Object.values(D.COMPANIONS)),
+ mounts:()=>table([{l:'Mount',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Speed',n:1,f:r=>'×'+r.speed},{l:'Where',f:r=>r.jester?'<span class="vio">Ignis</span>':r.tokens?`Coliseum (${r.tokens} tokens)`:esc(D.CITIES.find(c=>c.id===r.city)?.name||'—')},{l:'Price',n:1,f:r=>r.price?fmt(r.price)+'g':'—'},{l:'Notes',f:r=>esc(r.desc)+(r.fly?' Flies.':'')}],Object.values(D.MOUNTS)),
+ houselv:()=>String(D.extra.HOUSE_REQ?.level??8), houserank:()=>esc(D.extra.HOUSE_REQ?.rank??'D'),
+ chests:()=>table([{l:'Chest level',n:1,f:r=>r.i+1},{l:'Slots',n:1,f:r=>fmt(r.c)},{l:'Upgrade cost',n:1,f:r=>r.i?fmt(D.CHEST_COST[r.i])+'g':'Free'}],D.CHEST_CAPS.map((c,i)=>({c,i}))),
+ realm:()=>table([{l:'Realm level',n:1,f:r=>r.i+1},{l:'Size',n:1,f:r=>r.r},{l:'Cost',f:r=>r.i?`${fmt(r.gold)}g ${Object.keys(r.cost||{}).length?'+ '+mats(r.cost):''}`:'Free'}],D.REALM_LEVELS.map((x,i)=>({...x,i}))),
+ crops:()=>table([{l:'Crop',f:r=>it(r.item)},{l:'Seed',f:r=>it(r.seed)},{l:'Grows in',n:1,f:r=>r.hours+' h'},{l:'Yield',n:1,f:r=>r.n.join('–')},{l:'Farming level',n:1,k:'lv'},{l:'Seasons',f:r=>(D.CROP_SEASONS[r.k]||[]).map(i=>D.SEASONS[i].icon).join(' ')}],Object.entries(D.CROPS).map(([k,c])=>({k,...c}))),
+ fish:()=>table([{l:'Water',f:r=>`<b>${esc(r[0])}</b>`},{l:'Catches (rarest last)',f:r=>r[1].slice().sort((a,b)=>b[1]-a[1]).map(f=>it(f[0])).join(', ')}],Object.entries(D.FISH_TABLE)),
+ forage:()=>table([{l:'Plant',f:r=>it(r.item)},{l:'Yield',n:1,f:r=>r.n.join('–')},{l:'Regrows',n:1,f:r=>r.respawn+'s'}],Object.values(D.FORAGE)),
+ furniture:h=>dbtable(h,{rows:Object.entries(D.FURNITURE).map(([id,F])=>({id,...F,_href:''})),per:40,cols:[{l:'Furniture',f:r=>`${r.icon} <b>${esc(r.name)}</b>`,s:r=>r.name},{l:'Price',n:1,f:r=>fmt(r.price)+'g',s:r=>r.price},{l:'Materials',f:r=>mats(r.mats)},{l:'Notes',f:r=>esc(r.desc||'')}],text:r=>r.name+' '+(r.desc||'')}),
+ story:()=>table([{l:'#',n:1,f:r=>r.i+1},{l:'Chapter',f:r=>`<b>${esc(r.title)}</b>`},{l:'Goal',k:'desc'},{l:'Reward',n:1,f:r=>`${fmt(r.gold)}g, ${fmt(r.xp)} XP`}],D.STORY.map((s,i)=>({...s,i}))),
+ guild:()=>table([{l:'Rank',f:r=>`<b>${esc(r.r)}</b>`},{l:'Guild points',n:1,k:'pts'}],D.GUILD_RANKS),
+ arena:()=>table([{l:'Rank',f:r=>`${r[2]} <b>${esc(r[1])}</b>`},{l:'Best wave',n:1,f:r=>r[0]},{l:'Weekly reward',n:1,f:r=>r[3]+' tokens'}],D.ARENA_RANKS),
+ items:(h,init)=>{const cats=[...new Set(Object.values(D.items).map(i=>i.cat))];dbtable(h,{rows:Object.entries(D.items).map(([id,I])=>({id,...I,_href:'#item-'+hid(id)})),initial:init,
+  cols:[{l:'Item',f:r=>`${r.icon||''} <b>${esc(r.name)}</b>`,s:r=>r.name},{l:'Category',k:'cat'},{l:'Sell value',n:1,f:r=>r.value!=null?fmt(r.value)+'g':'',s:r=>r.value||0},{l:'Shop price',n:1,f:r=>r.buy?fmt(r.buy)+'g':'',s:r=>r.buy||0},{l:'Description',f:r=>esc(r.desc||'')}],
+  filters:[{l:'Category',opts:cats.map(c=>[c,c]),test:(r,v)=>r.cat===v}],text:r=>r.name+' '+(r.desc||'')})},
+ ach:h=>{const cats=[...new Set(D.ACHIEVEMENTS.map(a=>a.cat))];dbtable(h,{rows:D.ACHIEVEMENTS.map(a=>({...a,_href:''})),per:80,cols:[{l:'Achievement',f:r=>`${r.icon} <b>${esc(r.name)}</b>`,s:r=>r.name},{l:'Goal',k:'desc'},{l:'Category',k:'cat'},{l:'Reward',n:1,f:r=>fmt(r.gold)+'g',s:r=>r.gold}],filters:[{l:'Category',opts:cats.map(c=>[c,c]),test:(r,v)=>r.cat===v}],text:r=>r.name+' '+r.desc})},
+};
+// ---------- detail pages ----------
+function classPage(k){const C=D.CLASSES[k];if(!C)return null;const S=Object.entries(D.skills).filter(([,s])=>s.cls===k);
+ const grp=(t,f)=>{const l=S.filter(([,s])=>f(s));return l.length?`<h3>${t}</h3>`+table([{l:'Skill',f:r=>`${sk(r[0])}${r[1].chain?' ⛓':''}`},{l:'Type',f:r=>esc(KIND[r[1].kind]||r[1].kind)},{l:'MP',n:1,f:r=>r[1].mp??''},{l:'Cooldown',n:1,f:r=>r[1].cd+'s'},{l:'Effect',f:r=>esc(r[1].desc)}],l):''};
+ const T=D.TALENTS[k]||[];const L=D.ECLIPSE_LINES[k];
+ return `<p class="crumb"><a href="#classes">Classes</a></p><h1>${C.icon} ${esc(C.name)}</h1><p class="lead">${esc(C.desc)}</p>
+ <div class="kv"><div><small>Attack style</small><b>${esc(C.attack)}</b></div><div><small>Range</small><b>${C.range} m</b></div><div><small>Starting stats</small><b>${Object.entries(C.base).map(([s,v])=>`${s.toUpperCase()} ${v}`).join(' · ')}</b></div><div><small>Growth per level</small><b>${Object.entries(C.grow).map(([s,v])=>`${s.toUpperCase()} +${v}`).join(' · ')}</b></div><div><small>Shield</small><b>${D.CLASS_SHIELD[k]?'Yes':'No'}</b></div><div><small>Companion fetch range</small><b>${D.CLASS_FETCH[k]} m</b></div></div>
+ <h2>Weapons</h2><p>${(D.CLASS_WEAPONS[k]||[]).map(w=>`<span class="chip">${D.WEAPON_DEFS[w]?.icon||''} ${esc(D.WEAPON_DEFS[w]?.label||w)}</span>`).join(' ')}</p>
+ <h2>Skills</h2>${(()=>{const l=C.pool.map(id=>[id,D.skills[id]]).filter(x=>x[1]);return '<h3>Starting pool (pick 2)</h3>'+table([{l:'Skill',f:r=>`${sk(r[0])}${r[1].chain?' ⛓':''}`},{l:'Type',f:r=>esc(KIND[r[1].kind]||r[1].kind)},{l:'MP',n:1,f:r=>r[1].mp??''},{l:'Cooldown',n:1,f:r=>r[1].cd+'s'},{l:'Effect',f:r=>esc(r[1].desc)}],l)})()}
+ ${grp('Skill books',s=>s.book&&!C.pool.includes(s.name))}${grp('Dungeon books',s=>s.dungeon)}${grp('Ignis only',s=>s.jester)}${grp('Ultimates (level 70)',s=>s.ult)}
+ <h2>Talents</h2>${T.map(([bn,l])=>`<h3>${esc(bn)}</h3>`+table([{l:'Talent',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Per rank',f:r=>Object.entries(r.eff).map(([s,v])=>`+${v<1?Math.round(v*1000)/10+'%':v} ${s}`).join(', ')},{l:'Max ranks',n:1,k:'max'}],l)).join('')}
+ <h2>Prestige paths (level 70)</h2>${table([{l:'Path',f:r=>`${r[1]} <b>${esc(r[0])}</b>`},{l:'Bonus',f:r=>esc(r[2])}],D.PRESTIGE[k]||[])}
+ ${L?`<h2>Eclipse gear</h2><p><b class="vio">${esc(L.line)}</b> line: ${['head','body','feet','acc','shield'].filter(s=>L[s]).map(s=>L[s][1]+' '+esc(L[s][0])).join(', ')}. Relics: ${L.relics.map(x=>esc(x[1])).join(' and ')}.</p>`:''}`}
+function skillPage(id){const S=D.skills[id];if(!S)return null;const st=S.chainOf?D.skills[S.chainOf]:null;
+ return `<p class="crumb"><a href="#skills">Skills</a>${D.CLASSES[S.cls]?` · <a href="#class-${S.cls}">${esc(D.CLASSES[S.cls].name)}</a>`:''}</p><h1>${S.icon||''} ${esc(S.name)}</h1><p class="lead">${esc(S.desc||'')}</p>
+ <div class="kv"><div><small>Class</small><b>${esc(D.CLASSES[S.cls]?.name||(S.cls==='beast'?'Beast':S.cls==='chain'?'Chain follow-up':S.cls))}</b></div><div><small>Type</small><b>${esc(KIND[S.kind]||S.kind)}</b></div>${S.mp!=null?`<div><small>MP</small><b>${S.mp}</b></div>`:''}<div><small>Cooldown</small><b>${S.cd}s</b></div>${S.pow?`<div><small>Power</small><b>×${S.pow}</b></div>`:''}${S.r?`<div><small>Radius</small><b>${S.r} m</b></div>`:''}${S.hits?`<div><small>Hits</small><b>${S.hits}</b></div>`:''}${S.n&&S.kind!=='summon'?`<div><small>Projectiles</small><b>${S.n}</b></div>`:''}${S.dur?`<div><small>Duration</small><b>${S.dur}s</b></div>`:''}<div><small>Element</small><b>${S.element?ELN[S.element]:'None'}</b></div><div><small>How to get</small><b>${esc(st?'Chain follow-up':skSource(S))}</b></div></div>
+ ${S.eff?`<p>Effects: ${effs(S.eff)}</p>`:''}${S.buff?`<p>Buff: ${Object.entries(S.buff).map(([k,v])=>`+${Math.round(v*100)}% ${k}`).join(', ')}</p>`:''}
+ ${S.chain?`<h2>Chain</h2><p>${sk(id)} → ${sk(S.chain[0])} → ${sk(S.chain[1])}. Press the same key again within 2.6s after each.</p>`:''}${st?`<p>Follow-up of ${sk(S.chainOf)}.</p>`:''}`}
+function monPage(id){const M=D.monsters[id];if(!M)return null;const ar=M.arch?D.MOVESETS[M.arch]:[];
+ return `<p class="crumb"><a href="#bestiary">Bestiary</a></p><h1>${esc(M.n)}</h1>
+ <div class="kv"><div><small>Base HP</small><b>${fmt(M.hp)}</b></div><div><small>Base attack</small><b>${fmt(M.atk)}</b></div><div><small>Base defence</small><b>${fmt(M.def)}</b></div><div><small>Speed</small><b>${M.spd}</b></div><div><small>XP</small><b>${M.xp}</b></div><div><small>Element</small><b>${M.el?ELN[M.el]:'Varies'}</b></div><div><small>Behaviour</small><b>${M.pass?'Passive':M.rng?'Ranged':'Melee'}${M.fly?', flies':''}</b></div></div>
+ ${!M.pass&&M.moves.length?`<h2>Special moves</h2><p class="muted">${esc(ARCH[M.arch]||'')}</p>${table([{l:'Move',f:r=>`<b>${esc(MVN[r]||r)}</b>`},{l:'What happens',f:r=>esc(MVD[r]||'')}],M.moves)}`:''}
+ ${M.af.length?`<h2>Status attacks</h2><p>${M.af.map(a=>`<span class="chip">${AFN[a]}</span>`).join(' ')} — about 13% of its hits (more for elites and bosses).</p>`:''}
+ <h2>Drops</h2>${M.drops.length?table([{l:'Item',f:r=>it(r[0])},{l:'Chance',n:1,f:r=>pct(r[1])}],M.drops):'<p class="muted">No item drops.</p>'}
+ <h2>Where to find it</h2>${M.where.length?`<ul>${M.where.map(w=>`<li>${esc(w.replace('Raid boss: The Grinning Abyss','The Final Act, beyond floor 100'))}</li>`).join('')}</ul>`:'<p class="muted">Summoned or special encounters only.</p>'}`}
+function itemPage(id){const I=D.items[id];if(!I)return null;
+ const from=Object.entries(D.monsters).filter(([,M])=>M.drops.some(d=>d[0]===id)).map(([k,M])=>({k,c:M.drops.find(d=>d[0]===id)[1]}));
+ const made=[['Cooking',D.RECIPES],['Alchemy',D.BREWS],['Smelting',D.SMELT]].flatMap(([t,l])=>l.filter(r=>r.out===id).map(r=>`${t}: ${mats(r.need)}`));
+ const used=[['Cooking',D.RECIPES],['Alchemy',D.BREWS],['Smelting',D.SMELT]].flatMap(([t,l])=>l.filter(r=>r.need&&r.need[id]).map(r=>`${t}: ${it(r.out)}`));
+ return `<p class="crumb"><a href="#items">Items</a></p><h1>${I.icon||''} ${esc(I.name)}</h1><p class="lead">${esc(I.desc||'')}</p>
+ <div class="kv"><div><small>Category</small><b>${esc(I.cat)}</b></div><div><small>Sell value</small><b>${fmt(I.value)}g</b></div>${I.buy?`<div><small>Shop price</small><b>${fmt(I.buy)}g</b></div>`:''}${I.heal?`<div><small>Heals</small><b>${I.heal} HP</b></div>`:''}${I.mana?`<div><small>Restores</small><b>${I.mana} MP</b></div>`:''}</div>
+ ${made.length?`<h2>How to make it</h2><ul>${made.map(m=>`<li>${m}</li>`).join('')}</ul>`:''}
+ ${from.length?`<h2>Dropped by</h2>${table([{l:'Monster',f:r=>mon(r.k)},{l:'Chance',n:1,f:r=>pct(r.c)}],from.sort((a,b)=>b.c-a.c))}`:''}
+ ${used.length?`<h2>Used in</h2><ul>${used.map(m=>`<li>${m}</li>`).join('')}</ul>`:''}`}
+// ---------- search ----------
+let IDX=null;
+function buildIdx(){IDX=[];for(const [k,t] of Object.entries(TITLES)){const tp=document.getElementById('t-'+k);IDX.push({t,h:'#'+k,k:'Guide',x:(t+' '+(tp?tp.content.textContent:'')).toLowerCase()})}
+ for(const [k,C] of Object.entries(D.CLASSES))IDX.push({t:C.icon+' '+C.name,h:'#class-'+k,k:'Class',x:(C.name+' '+C.desc).toLowerCase()});
+ for(const [k,M] of Object.entries(D.monsters))if(!M.spirit)IDX.push({t:M.n,h:'#mon-'+hid(k),k:'Monster',x:M.n.toLowerCase()});
+ for(const [k,I] of Object.entries(D.items))IDX.push({t:(I.icon||'')+' '+I.name,h:'#item-'+hid(k),k:'Item',x:(I.name+' '+(I.desc||'')).toLowerCase()});
+ for(const [k,S] of Object.entries(D.skills))if(S.cls!=='pet')IDX.push({t:(S.icon||'')+' '+S.name,h:'#skill-'+hid(k),k:'Skill',x:(S.name+' '+(S.desc||'')).toLowerCase()});
+ for(const A of D.ACHIEVEMENTS)IDX.push({t:A.icon+' '+A.name,h:'#ach',k:'Achievement',x:(A.name+' '+A.desc).toLowerCase()});}
+let lastQ='';
+function searchPage(q){if(!IDX)buildIdx();const w=q.toLowerCase().trim();if(!w)return '<p class="muted">Type something to search.</p>';
+ const r=IDX.map(e=>({e,s:e.t.toLowerCase().includes(w)?(e.t.toLowerCase().replace(/^[^a-z]+/,'').startsWith(w)?3:2):e.x.includes(w)?1:0})).filter(o=>o.s).sort((a,b)=>b.s-a.s);
+ return `<h1>Search</h1><p class="lead">${r.length} result${r.length===1?'':'s'} for “${esc(q)}”</p>${r.length?table([{l:'Result',f:o=>`<a href="${o.e.h}"><b>${esc(o.e.t)}</b></a>`},{l:'Kind',f:o=>esc(o.e.k)}],r.slice(0,120).map(o=>({...o,_href:o.e.h}))):'<p>Nothing matched — try a shorter word.</p>'}`}
+$('#sform').addEventListener('submit',e=>{e.preventDefault();lastQ=$('#q').value;if(location.hash==='#search')route();else location.hash='search'});
+// ---------- router ----------
+const unh=(obj,s)=>Object.keys(obj).find(k=>hid(k)===s);
+function route(){
+ const h=(location.hash||'#home').slice(1)||'home';let html=null,k=h;
+ if(h==='search')html=searchPage(lastQ||$('#q').value);
+ else if(h.startsWith('class-'))html=classPage(h.slice(6)),k='classes';
+ else if(h.startsWith('skill-'))html=skillPage(unh(D.skills,h.slice(6))),k='skills';
+ else if(h.startsWith('mon-'))html=monPage(unh(D.monsters,h.slice(4))),k='bestiary';
+ else if(h.startsWith('item-'))html=itemPage(unh(D.items,h.slice(5))),k='items';
+ let tp=null;
+ if(html==null){k=TITLES[h]?h:'home';tp=document.getElementById('t-'+k);html=`<h1>${esc(TITLES[k])}</h1>`+tp.innerHTML}
+ main.innerHTML=`<section>${html}</section>`;
+ for(const g of main.querySelectorAll('[data-gen]')){const f=GEN[g.dataset.gen];if(!f)continue;try{const o=f(g);if(typeof o==='string')g.innerHTML=o}catch(err){g.innerHTML='<p class="muted">Couldn’t show this table.</p>';console.error(err)}}
+ for(const a of nav.querySelectorAll('a'))a.classList.toggle('on',a.dataset.k===k);
+ if(!h.startsWith('search'))window.scrollTo({top:Math.min(window.scrollY,document.querySelector('.wrap').offsetTop)});
+}
+main.addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr&&tr.dataset.href&&!e.target.closest('a'))location.hash=tr.dataset.href.slice(1)});
+window.addEventListener('hashchange',route);
+fetch('wiki_data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;route()}).catch(err=>{main.innerHTML='<p>Sorry — the wiki data couldn’t be loaded. Try reloading the page.</p>';console.error(err)});
+}
+</script>
+</body>
+</html>

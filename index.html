@@ -32,6 +32,7 @@ a{color:var(--gold)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html
 .hero .in{position:relative;padding:clamp(28px,5vw,56px) max(5vw,16px) 28px;max-width:1240px;width:100%;margin:0 auto}
 .hero p{max-width:60ch;margin:.6em 0 1.1em;color:#d7dccf;font-size:17px}
 .sbox{display:flex;gap:8px;max-width:560px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}.play{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:#f2c14e;color:#1a1405;font-weight:700;text-decoration:none}.play:hover{background:#ffd56b}.ver{color:#c9d3cc;font-size:15px}
 .sbox input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid #ffffff40;background:#0a1f22e6;color:#fff;min-height:46px}
 .sbox input:focus{outline:2px solid #f2c14e;outline-offset:1px}
 .sbox input::placeholder{color:#a9bbb6}
@@ -58,6 +59,7 @@ a{color:var(--gold)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html
 <div class="in">
 <h1>Reborn in Another World</h1>
 <p>The player's handbook: every class, skill, monster, item and system in the game, in one place. Start with the guides, or search for anything.</p>
+<p class="acts"><a class="play" href="play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.0</b></span></p>
 <form class="sbox" id="sform" role="search"><input id="q" type="search" placeholder="Search monsters, items, skills, guides…" autocomplete="off" aria-label="Search the wiki"></form>
 </div>
 </header>

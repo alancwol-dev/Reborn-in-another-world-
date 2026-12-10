@@ -1,7 +1,26 @@
-# Reborn in Another World — Wiki
+# Reborn in Another World
 
-The player's handbook for **Reborn in Another World**, an isekai action RPG: classes, skills and chain combos, combat and status effects, a full bestiary, items, crafting, dungeons, raids, Ignis the Night Jester and Eclipse gear, homes, farming, fishing and co-op.
+An isekai action RPG that runs in your web browser — five classes, a large open world, dungeons with 100 floors, raids, crafting, homes and online co-op.
 
-**Read it here:** https://alancwol-dev.github.io/Reborn-in-another-world-/
+- **▶ Play:** https://alancwol-dev.github.io/Reborn-in-another-world-/play/
+- **📚 Wiki:** https://alancwol-dev.github.io/Reborn-in-another-world-/
+- **What's new:** [CHANGELOG.md](CHANGELOG.md)
 
-The whole wiki is a single `index.html` with the game data built in.
+Current version: **v1.0**
+
+## Saves
+
+Saves are kept in your browser. A save made on another website (for example the original claude.ai link) doesn't carry over by itself: use **Load Game → Export** there, then **Load Game → Import** here.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `play/index.html` | The built game (one file) |
+| `index.html` | The wiki (one file, data built in) |
+| `source/game/src/` | Game source, one file per system, combined in filename order |
+| `source/game/build.py` | Builds the game into `source/game/dist/index.html` |
+| `source/wiki/` | Wiki page and the scripts that pull its data from the game |
+| `source/release.sh` | Builds a new version of both: `sh source/release.sh 1.1` |
+
+Each release is tagged (`v1.0`, `v1.1`, …), so every earlier version stays available.

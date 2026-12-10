@@ -1,0 +1,5 @@
+source/game/dist/
+source/wiki/data.json
+source/wiki/wiki_data.json
+source/wiki/standalone/
+__pycache__/
