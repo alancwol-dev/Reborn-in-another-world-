@@ -6,8 +6,9 @@ VER="$1"; [ -n "$VER" ] || { echo "usage: sh source/release.sh <version>"; exit 
 sed -i "s/const GAME_VERSION = '[^']*';/const GAME_VERSION = '$VER';/" source/game/src/06b_menus.js
 python3 source/game/build.py
 cp source/game/dist/index.html play/index.html
+mkdir -p "versions/v$VER" && cp play/index.html "versions/v$VER/index.html"
 python3 source/wiki/extract.py play/index.html
 python3 source/wiki/trim.py
 python3 source/wiki/standalone.py "$VER"
 cp source/wiki/standalone/index.html index.html
-echo "Built v$VER — now update CHANGELOG.md, commit, and tag v$VER"
+echo "Built v$VER — now update CHANGELOG.md, and commit"

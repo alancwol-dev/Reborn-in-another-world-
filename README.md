@@ -22,5 +22,6 @@ Saves are kept in your browser. A save made on another website (for example the 
 | `source/game/build.py` | Builds the game into `source/game/dist/index.html` |
 | `source/wiki/` | Wiki page and the scripts that pull its data from the game |
 | `source/release.sh` | Builds a new version of both: `sh source/release.sh 1.1` |
+| `versions/vX.Y/` | A frozen copy of every released version, playable at `…/versions/vX.Y/` |
 
-Each release is tagged (`v1.0`, `v1.1`, …), so every earlier version stays available.
+Every release is also kept in `versions/` — for example v1.0 stays playable at https://alancwol-dev.github.io/Reborn-in-another-world-/versions/v1.0/ — and the full history is in the commits.
