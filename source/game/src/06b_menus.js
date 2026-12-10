@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.4';
+const GAME_VERSION = '1.5';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -60,6 +60,7 @@ Object.assign(UI, {
     d.appendChild(this.btn('📂 Load Game', () => this.loadMenu(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn(`🌐 Multiplayer<small>${NET.online() ? `In session ${NET.code} (${NET.isHost() ? 'host' : 'guest'}) · ${Object.keys(NET.remote).length} other player(s)` : 'Host or join co-op'}</small>`, () => this.mpMenu(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn(`🏆 Achievements<small>${Object.keys(achData().done).length} / ${ACHIEVEMENTS.length} unlocked</small>`, () => this.openMenu('ach'), 'menuitem'));
+    if (!(typeof IS_STANDALONE === 'function' && IS_STANDALONE())) d.appendChild(this.btn(`⛶ Full screen<small>${typeof IS_IOS !== 'undefined' && IS_IOS ? 'On iPhone/iPad: add the game to your Home Screen' : document.fullscreenElement || document.webkitFullscreenElement ? 'Tap to leave full screen' : 'Hide the browser bars'}</small>`, () => toggleFullscreen(), 'menuitem'));
     d.appendChild(this.btn('⚙️ Settings', () => this.settings(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn('🎮 Controls', () => this.controls(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn('📖 How to Play', () => this.howToPlay(() => this.pauseMenu()), 'menuitem small'));
@@ -376,3 +377,11 @@ UI.buildPanel = function () {
   }
   body.appendChild(sec);
 };
+
+// full screen where the browser allows it; on iPhone/iPad explain the Home Screen route instead
+function toggleFullscreen() {
+  const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!rq || (typeof IS_IOS !== 'undefined' && IS_IOS)) { UI.closeAll(); return showIOSTip(true); }
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } } catch (e) { }
+  UI.closeAll();
+}

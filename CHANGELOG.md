@@ -2,6 +2,18 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.5 — 10 December 2026
+
+### Added
+- **Full-screen play on phones.** The game can now be installed as a Home Screen app with its own icon. Opened from the icon it fills the whole screen, including under the notch, with no browser bars.
+  - iPhone/iPad: open the game in Safari → Share → **Add to Home Screen**. A short tip explains this the first time you play in Safari.
+  - Android/desktop: **Menu → ⛶ Full screen** hides the browser bars, or install the app from the browser menu.
+- New game icon.
+
+### Fixed
+- **Touch controls in landscape** no longer cover the top menu buttons and minimap. The skill pad and joystick now scale to the screen's height and width.
+- **Touch controls in portrait** no longer overlap each other on narrow phones.
+
 ## v1.4 — 10 December 2026
 
 ### Changed

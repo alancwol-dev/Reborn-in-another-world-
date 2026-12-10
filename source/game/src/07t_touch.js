@@ -146,6 +146,21 @@ if (TOUCH.isTouchDevice() && matchMedia('(pointer:coarse)').matches) TOUCH.enabl
 function fitUI() {
   const w = innerWidth, h = innerHeight; let s = Math.min(w / 1600, h / 900);
   s = Math.min(Math.min(w, h) < 520 ? 0.72 : 1.6, Math.max(0.6, s));
-  document.documentElement.style.setProperty('--uis', s.toFixed(3));
+  const R = document.documentElement.style; R.setProperty('--uis', s.toFixed(3));
+  // touch pad: must fit between the top button row and the bottom edge
+  const land = w > h, top = land ? 64 : 0, k = Math.max(0.5, Math.min(1.1, (h - top - 16) / 262, land ? w * 0.42 / 262 : (w - 150) / 262));
+  R.setProperty('--tpk', k.toFixed(3)); R.setProperty('--tsk', (land ? Math.max(0.6, Math.min(1.05, h / 420)) : Math.min(0.9, w / 430)).toFixed(3)); R.setProperty('--ttk', (land && h < 430 ? Math.max(0.78, h / 430) : 1).toFixed(3));
 }
+// iPhone/iPad: browsers can't go full screen there, but a Home Screen web app opens with no browser bars
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+function showIOSTip(force) {
+  if (!IS_IOS || IS_STANDALONE() || document.getElementById('iostip')) return;
+  try { if (!force && localStorage.getItem('rbaw_iostip')) return; } catch (e) { }
+  const d = document.createElement('div'); d.id = 'iostip';
+  d.innerHTML = '📲 <b>Play full screen:</b> tap the <b>Share</b> button, then <b>Add to Home Screen</b>, and open the game from its new icon. <button aria-label="Close">✕</button>';
+  d.querySelector('button').onclick = () => { d.remove(); try { localStorage.setItem('rbaw_iostip', '1'); } catch (e) { } };
+  document.body.appendChild(d); setTimeout(() => d.isConnected && d.remove(), 14000);
+}
+setTimeout(() => showIOSTip(false), 2500);
 addEventListener('resize', fitUI); addEventListener('orientationchange', () => setTimeout(fitUI, 250)); fitUI();

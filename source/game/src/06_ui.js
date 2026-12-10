@@ -695,7 +695,7 @@ const UI = {
     const d = h('div', 'acts col');
     d.appendChild(this.btn('▶ Resume', () => this.closeAll(), 'big'));
     d.appendChild(this.btn('💾 Save game', () => { saveGame(); UI.msg('Game saved.', '#8fe38f'); this.closeAll(); }));
-    d.appendChild(this.btn('⛶ Toggle full screen', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } }));
+    d.appendChild(this.btn('⛶ Toggle full screen', () => { const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq || (typeof IS_IOS !== 'undefined' && IS_IOS)) { this.closeAll(); return showIOSTip(true); } try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else rq.call(el); } catch (e) { } }));
     const order = ['low', 'medium', 'high', 'ultra'];
     d.appendChild(this.btn(`🖥️ Graphics: ${GFX_PRESETS[GFX.preset].name} — click to change`, () => {
       const nx = order[(order.indexOf(GFX.preset) + 1) % order.length];

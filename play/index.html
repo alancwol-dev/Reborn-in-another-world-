@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0e1020">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Reborn"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0e1020">
 <title>Reborn in Another World</title>
 <meta name="claude:search" content="A playable 3D top-down isekai fantasy RPG with online co-op. Create a character, pick Fighter, Archer, Mage or Beastmaster and a difficulty, fight elemental and elite monsters, contract and evolve beasts, forge late-game gear, trade with beastkin shopkeepers, and build and decorate a home or pocket realm. Named saves, Xbox and PlayStation controller support with remappable buttons, low-poly action RPG with day and night.">
 <style>
@@ -303,7 +303,11 @@ body.touchui .label.prompt b{display:none}
   #toast .toastline{font-size:20px;white-space:normal}
   .setbtn{min-width:120px}
 }
-@media (max-height:520px) and (orientation:landscape){.tpad{transform:scale(.86);transform-origin:bottom right}.tstick{transform:scale(.9)}}
+/* touch controls scale to the screen height (set by fitUI) so nothing overlaps on short landscape screens */
+.tpad{transform:scale(var(--tpk,1));transform-origin:bottom right}.tstick{transform:scale(var(--tsk,1))}
+.ttop{transform:scale(var(--ttk,1));transform-origin:top right}
+@media (orientation:portrait){.tstick{left:calc(70px + var(--sal))}}
+#iostip{position:fixed;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);z-index:60;background:rgba(14,16,32,.94);border:1px solid #f0c35a;color:#f4ead2;border-radius:14px;padding:10px 40px 10px 14px;font:600 14px system-ui;max-width:min(92vw,460px);box-shadow:0 8px 30px rgba(0,0,0,.5)}#iostip b{color:#f0c35a}#iostip button{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:16px}
 @media (min-width:1700px) and (min-height:900px){:root{--pzs:1.18}}
 @media (min-width:2300px) and (min-height:1200px){:root{--pzs:1.45}}
 </style>
@@ -11282,7 +11286,7 @@ const UI = {
     const d = h('div', 'acts col');
     d.appendChild(this.btn('▶ Resume', () => this.closeAll(), 'big'));
     d.appendChild(this.btn('💾 Save game', () => { saveGame(); UI.msg('Game saved.', '#8fe38f'); this.closeAll(); }));
-    d.appendChild(this.btn('⛶ Toggle full screen', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } }));
+    d.appendChild(this.btn('⛶ Toggle full screen', () => { const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq || (typeof IS_IOS !== 'undefined' && IS_IOS)) { this.closeAll(); return showIOSTip(true); } try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else rq.call(el); } catch (e) { } }));
     const order = ['low', 'medium', 'high', 'ultra'];
     d.appendChild(this.btn(`🖥️ Graphics: ${GFX_PRESETS[GFX.preset].name} — click to change`, () => {
       const nx = order[(order.indexOf(GFX.preset) + 1) % order.length];
@@ -11412,7 +11416,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.4';
+const GAME_VERSION = '1.5';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -11470,6 +11474,7 @@ Object.assign(UI, {
     d.appendChild(this.btn('📂 Load Game', () => this.loadMenu(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn(`🌐 Multiplayer<small>${NET.online() ? `In session ${NET.code} (${NET.isHost() ? 'host' : 'guest'}) · ${Object.keys(NET.remote).length} other player(s)` : 'Host or join co-op'}</small>`, () => this.mpMenu(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn(`🏆 Achievements<small>${Object.keys(achData().done).length} / ${ACHIEVEMENTS.length} unlocked</small>`, () => this.openMenu('ach'), 'menuitem'));
+    if (!(typeof IS_STANDALONE === 'function' && IS_STANDALONE())) d.appendChild(this.btn(`⛶ Full screen<small>${typeof IS_IOS !== 'undefined' && IS_IOS ? 'On iPhone/iPad: add the game to your Home Screen' : document.fullscreenElement || document.webkitFullscreenElement ? 'Tap to leave full screen' : 'Hide the browser bars'}</small>`, () => toggleFullscreen(), 'menuitem'));
     d.appendChild(this.btn('⚙️ Settings', () => this.settings(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn('🎮 Controls', () => this.controls(() => this.pauseMenu()), 'menuitem'));
     d.appendChild(this.btn('📖 How to Play', () => this.howToPlay(() => this.pauseMenu()), 'menuitem small'));
@@ -11786,6 +11791,14 @@ UI.buildPanel = function () {
   }
   body.appendChild(sec);
 };
+
+// full screen where the browser allows it; on iPhone/iPad explain the Home Screen route instead
+function toggleFullscreen() {
+  const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!rq || (typeof IS_IOS !== 'undefined' && IS_IOS)) { UI.closeAll(); return showIOSTip(true); }
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } } catch (e) { }
+  UI.closeAll();
+}
 
 // ============================================================================
 //  OVER-THE-SHOULDER CAMERA — orbit (mouse look / right stick), collision,
@@ -16216,8 +16229,23 @@ if (TOUCH.isTouchDevice() && matchMedia('(pointer:coarse)').matches) TOUCH.enabl
 function fitUI() {
   const w = innerWidth, h = innerHeight; let s = Math.min(w / 1600, h / 900);
   s = Math.min(Math.min(w, h) < 520 ? 0.72 : 1.6, Math.max(0.6, s));
-  document.documentElement.style.setProperty('--uis', s.toFixed(3));
+  const R = document.documentElement.style; R.setProperty('--uis', s.toFixed(3));
+  // touch pad: must fit between the top button row and the bottom edge
+  const land = w > h, top = land ? 64 : 0, k = Math.max(0.5, Math.min(1.1, (h - top - 16) / 262, land ? w * 0.42 / 262 : (w - 150) / 262));
+  R.setProperty('--tpk', k.toFixed(3)); R.setProperty('--tsk', (land ? Math.max(0.6, Math.min(1.05, h / 420)) : Math.min(0.9, w / 430)).toFixed(3)); R.setProperty('--ttk', (land && h < 430 ? Math.max(0.78, h / 430) : 1).toFixed(3));
 }
+// iPhone/iPad: browsers can't go full screen there, but a Home Screen web app opens with no browser bars
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+function showIOSTip(force) {
+  if (!IS_IOS || IS_STANDALONE() || document.getElementById('iostip')) return;
+  try { if (!force && localStorage.getItem('rbaw_iostip')) return; } catch (e) { }
+  const d = document.createElement('div'); d.id = 'iostip';
+  d.innerHTML = '📲 <b>Play full screen:</b> tap the <b>Share</b> button, then <b>Add to Home Screen</b>, and open the game from its new icon. <button aria-label="Close">✕</button>';
+  d.querySelector('button').onclick = () => { d.remove(); try { localStorage.setItem('rbaw_iostip', '1'); } catch (e) { } };
+  document.body.appendChild(d); setTimeout(() => d.isConnected && d.remove(), 14000);
+}
+setTimeout(() => showIOSTip(false), 2500);
 addEventListener('resize', fitUI); addEventListener('orientationchange', () => setTimeout(fitUI, 250)); fitUI();
 
 </script>
