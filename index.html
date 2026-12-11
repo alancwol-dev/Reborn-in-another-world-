@@ -59,7 +59,7 @@ a{color:var(--gold)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html
 <div class="in">
 <h1>Reborn in Another World</h1>
 <p>The player's handbook: every class, skill, monster, item and system in the game, in one place. Start with the guides, or search for anything.</p>
-<p class="acts"><a class="play" href="https://alancwol-dev.github.io/Reborn-in-another-world-/play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.8</b></span></p>
+<p class="acts"><a class="play" href="https://alancwol-dev.github.io/Reborn-in-another-world-/play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.9</b></span></p>
 <form class="sbox" id="sform" role="search"><input id="q" type="search" placeholder="Search monsters, items, skills, guides…" autocomplete="off" aria-label="Search the wiki"></form>
 </div>
 </header>
@@ -261,6 +261,26 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li>Dungeons drop <b>dungeon set gear</b> (2- and 4-piece bonuses), dungeon-only skill books and forge materials.</li>
 <li><b>Completing a dungeon resets it.</b> Once you beat the floor-100 guardian, the next time you come to the entrance every guardian has returned and the run starts from floor 1. The entrance menu counts your completions.</li>
 <li><b>Bosses recover if they defeat you.</b> If you fall while a boss is alive — on a guardian floor, in a raid or in the Final Act — it returns to full health and its fight starts over.</li>
+</ul>
+<h2>Traps and sealed stairs</h2>
+<p>Dungeon floors are trapped, so rushing straight to the stairs is risky. Deeper floors hold more traps and nastier kinds. Sanctuary floors are always safe.</p>
+<table><tr><th>Trap</th><th>From floor</th><th>What it does</th><th>Disarm?</th></tr>
+<tr><td>🗡️ Spike trap</td><td>1</td><td>A pierced flagstone. Step on it and spikes shoot up a moment later: heavy damage and bleeding.</td><td>Yes</td></tr>
+<tr><td>🎯 Dart trap</td><td>3</td><td>A pressure plate between two dart slits in the walls. Poisoned darts.</td><td>Yes</td></tr>
+<tr><td>🔥 Flame vent</td><td>5</td><td>Grates across a whole corridor that blast fire on a cycle: sparks warn you, then flames. Burns.</td><td>No — time it</td></tr>
+<tr><td>❄️ Frost rune</td><td>8</td><td>A glowing glyph that bursts with cold: chill and slow.</td><td>Yes</td></tr>
+<tr><td>☠️ Gas vent</td><td>10</td><td>Corridor vents that breathe out poison clouds on a cycle.</td><td>No — time it</td></tr>
+<tr><td>🕳️ Trapdoor</td><td>12</td><td>Cracked flagstones that give way, dropping you back to the floor's entrance. The hole stays open afterwards.</td><td>Yes</td></tr>
+</table>
+<p>Dungeon themes favour fitting traps: frost halls have more frost runes (from floor 4), sunken ruins more gas, tombs more spikes and darts, caverns more flame vents and trapdoors. Boss floors have flame vents guarding the approach.</p>
+<ul>
+<li><b>Spotting:</b> traps are hard to see until you get close. Spotted traps glow red and show on the dungeon map. <b>Archers</b> have trap sense and spot them from much further away.</li>
+<li><b>Disarming:</b> walk up to a spotted spike trap, dart trap, frost rune or trapdoor and interact. The chance rises with Agility (45% up to 85%), and archers always succeed. Success gives XP; failure sets it off.</li>
+<li><b>Dodging</b> through a trap keeps you safe while you're invulnerable.</li>
+<li><b>Monsters</b> are hurt by traps too. Lure them in, and if a trap finishes one off near you, you get the kill.</li>
+<li><b>Sealed stairs:</b> from floor 5, some floors have the stairs down sealed by runes. Find the 2 levers (3 from floor 40) hidden in the floor's rooms and pull them all to break the seal. Levers show on the map once you've explored near them.</li>
+<li>Trap damage is a share of your max HP, so traps stay dangerous at any level. It rises with depth and difficulty.</li>
+<li><b>Settings → Dungeon traps:</b> On; Mild (fewer traps at half damage that never kill, no trapdoors or sealed stairs); or Off.</li>
 </ul>
 <h2>Dungeon themes and sets</h2>
 <div data-gen="dunsets"></div>

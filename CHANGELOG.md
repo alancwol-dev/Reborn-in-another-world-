@@ -2,6 +2,24 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.9 — 11 December 2026
+
+### Added
+- **Dungeon traps.** Floors are now trapped, so racing to the stairs is risky. Deeper floors have more traps and nastier kinds:
+  - 🗡️ **Spike traps** (floor 1+): spikes shoot up a moment after you step on them. Heavy damage and bleeding.
+  - 🎯 **Dart traps** (floor 3+): poisoned darts from the walls.
+  - 🔥 **Flame vents** (floor 5+): span a whole corridor and blast fire on a cycle, so you have to time your run.
+  - ❄️ **Frost runes** (floor 8+): chill and slow.
+  - ☠️ **Gas vents** (floor 10+): poison clouds on a cycle.
+  - 🕳️ **Trapdoors** (floor 12+): drop you back to the floor's entrance.
+  - Each dungeon theme favours fitting traps. Boss floors have flame vents guarding the approach. Sanctuary floors stay safe.
+- **Sealed stairs.** From floor 5, some floors have the stairs down sealed by runes until you find and pull 2 levers hidden in the floor's rooms (3 levers from floor 40).
+- **Spotting and disarming.** Traps are hard to see until you're close. Spotted traps glow red and appear on the dungeon map. Interact with a spotted trap to try to disarm it for XP; failing sets it off. Archers spot traps from further away and always disarm them. Dodging keeps you safe.
+- Monsters are hurt by traps too, so you can lure them in.
+- Trap damage is a share of your max HP, so traps stay dangerous at every level. It rises with depth and difficulty.
+- **Settings → Dungeon traps:** On / Mild / Off. Mild means fewer traps at half damage that never kill, with no trapdoors or sealed stairs.
+- Wiki: new "Traps and sealed stairs" section on the Dungeons page.
+
 ## v1.8 — 10 December 2026
 
 ### Added
