@@ -9695,6 +9695,28 @@ const DUN_THEMES = {
     bosses: [['bear', 'earth', 'The Thornback Ursa'], ['wolf', 'wind', 'Galehowl'], ['boar', 'earth', 'Rootripper the Elder Boar'], ['drake', 'earth', 'The Verdant Wyrm'], ['golem', 'wind', 'The Ancient Treant']] },
 };
 const BIOME_THEME = { forest: 'grove', plains: 'crypt', mountain: 'cavern', snow: 'frost', desert: 'tomb', swamp: 'sunken' };
+// ---- visual strata: every 10 floors the dungeon changes its look (its creatures, bosses and loot stay its own) ----
+const DUN_STYLE_X = {
+  magma: { name: 'Molten Forge', floor: 0x2e2624, wall: 0x3c302a, fmat: 4, wmat: 4, torch: [1, 0.45, 0.15], decor: 'magma', cracks: [1, 0.38, 0.06], env: { fog: [0.07, 0.022, 0.01], grade: [1.12, 0.96, 0.86], sky: [0.2, 0.1, 0.07] } },
+  crystal: { name: 'Crystal Grotto', floor: 0x38324a, wall: 0x463e5e, fmat: 4, wmat: 4, torch: [0.72, 0.5, 1], decor: 'crystal', env: { fog: [0.03, 0.02, 0.065], grade: [0.98, 0.96, 1.12], sky: [0.14, 0.12, 0.24] } },
+  ossuary: { name: 'Bone Ossuary', floor: 0x5e564c, wall: 0xa89c84, fmat: 9, wmat: 7, torch: [1, 0.38, 0.25], decor: 'ossuary', env: { fog: [0.045, 0.02, 0.018], grade: [1.08, 0.97, 0.9], sky: [0.2, 0.13, 0.12] } },
+  gilded: { name: 'Gilded Palace', floor: 0xd2cabb, wall: 0xb6a684, fmat: 7, wmat: 9, torch: [1, 0.86, 0.55], decor: 'gilded', checker: 0x6a5e52, trim: [0.85, 0.66, 0.22], env: { fog: [0.05, 0.04, 0.022], grade: [1.06, 1, 0.9], sky: [0.24, 0.21, 0.17] } },
+  fungal: { name: 'Fungal Hollows', floor: 0x2c3834, wall: 0x34423c, fmat: 5, wmat: 4, torch: [0.4, 1, 0.85], decor: 'fungal', env: { fog: [0.012, 0.04, 0.04], grade: [0.92, 1.04, 1.07], sky: [0.1, 0.18, 0.18] } },
+  forge: { name: 'Dwarven Foundry', floor: 0x48423e, wall: 0x5a5048, fmat: 10, wmat: 9, torch: [1, 0.62, 0.28], decor: 'forge', trim: [0.42, 0.34, 0.26], env: { fog: [0.045, 0.032, 0.02], grade: [1.06, 1, 0.92] } },
+  void: { name: 'Abyssal Void', floor: 0x1c1826, wall: 0x272038, fmat: 9, wmat: 9, torch: [0.66, 0.36, 1], decor: 'void', cracks: [0.6, 0.25, 1], glowTrim: [0.55, 0.22, 1], env: { fog: [0.03, 0.008, 0.055], grade: [1, 0.9, 1.14], sky: [0.12, 0.08, 0.22] } },
+};
+const DUN_STYLE_ICON = { crypt: '⚰️', cavern: '⛰️', frost: '❄️', tomb: '🏺', sunken: '🌊', grove: '🌿', magma: '🌋', crystal: '💎', ossuary: '💀', gilded: '👑', fungal: '🍄', forge: '⚙️', void: '🌌' };
+const DUN_STYLE_ENV = { crypt: {}, cavern: { fog: [0.04, 0.028, 0.018], grade: [1.06, 1, 0.9] }, frost: { fog: [0.03, 0.04, 0.06], grade: [0.94, 1, 1.1], sky: [0.2, 0.24, 0.3] },
+  tomb: { fog: [0.06, 0.045, 0.02], grade: [1.1, 1.02, 0.86], sky: [0.26, 0.22, 0.14] }, sunken: { fog: [0.015, 0.04, 0.035], grade: [0.92, 1.04, 1] }, grove: { fog: [0.025, 0.035, 0.015], grade: [1, 1.05, 0.92] } };
+// the order a dungeon passes through: its own look first, a shuffled run of the others, the Abyss at the bottom
+function dunStrata(D) {
+  if (D._strata) return D._strata;
+  const home = D.theme, rnd = mulberry(D.idx * 977 + 5), pool = Object.keys(DUN_THEMES).concat(Object.keys(DUN_STYLE_X)).filter(k => k !== home && k !== 'void');
+  for (let i = pool.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return (D._strata = [home, ...pool.slice(0, 8), 'void']);
+}
+function dunStyleKey(D, f) { return D.arena ? D.theme : dunStrata(D)[Math.max(0, Math.min(9, Math.floor((f - 1) / 10)))]; }
+function dunStyle(D, f) { const k = dunStyleKey(D, f), b = DUN_THEMES[k] || DUN_STYLE_X[k]; return Object.assign({ key: k, icon: DUN_STYLE_ICON[k] || '🕳️', env: DUN_STYLE_ENV[k] || {} }, b, DUN_STYLE_X[k] ? {} : { env: DUN_STYLE_ENV[k] || {} }); }
 const DUN_PREFIX = ['The Forgotten', 'The Whispering', 'The Shattered', 'The Endless', 'The Silent', 'The Sunless', 'The Cursed', 'The Ancient', 'The Hollow', 'The Deepest'];
 function dunList() { return STRUCTS.filter(s => s.type === 'dungeon'); }
 function dunInfo(s) {
@@ -9766,7 +9788,7 @@ function genFloor(D, f) {
 let DUNM = null; // { mesh, cols, torches, chests, ... }
 const dwx = (D, i) => D.ox + i * DCS, dwz = (D, j) => D.oz + j * DCS;
 function buildFloor(D, f) {
-  const F = genFloor(D, f), th = DUN_THEMES[D.theme], rnd = mulberry(D.idx * 31 + f * 977);
+  const F = genFloor(D, f), th = dunStyle(D, f), rnd = mulberry(D.idx * 31 + f * 977);
   const isF = (i, j) => i >= 0 && j >= 0 && i < DN && j < DN && F.g[i + j * DN] === 1;
   const fc = hexRGB(th.floor), wc = hexRGB(th.wall), y = DUN_Y, H = 4.6;
   const mb = new MB(); mb.smooth = false; const cols = [], torches = [];
@@ -9774,13 +9796,21 @@ function buildFloor(D, f) {
   // floor tiles (each 3x3 m tile is made of 2x2 flagstones of varied tone)
   mb.mat(th.fmat);
   for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j)) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
-    const k = 0.86 + rnd() * 0.22; mb.box(dwx(D, i) + 0.75 + a * 1.5, y - 0.3, dwz(D, j) + 0.75 + b * 1.5, 1.47, 0.3, 1.47, fc.map(v => v * k));
+    const k = 0.86 + rnd() * 0.22, chk = th.checker && (i * 2 + a + j * 2 + b) % 2;
+    mb.box(dwx(D, i) + 0.75 + a * 1.5, y - 0.3, dwz(D, j) + 0.75 + b * 1.5, 1.47, 0.3, 1.47, (chk ? hexRGB(th.checker) : fc).map(v => v * k));
   }
+  // glowing fissures (lava, void light) running across some flagstones
+  if (th.cracks) { mb.mat(0); mb.glow(1.1); for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j) && rnd() < 0.16) {
+    let cx = dwx(D, i) + 0.4 + rnd() * 2.2, cz = dwz(D, j) + 0.4 + rnd() * 2.2, a = rnd() * 6.28;
+    for (let q = 0; q < 3; q++) { const nx = cx + Math.cos(a) * 0.7, nz = cz + Math.sin(a) * 0.7; segm(mb, [cx, y + 0.012, cz], [nx, y + 0.012, nz], 0.05, 0.03, th.cracks, 3, false); cx = nx; cz = nz; a += (rnd() - 0.5) * 1.4; }
+  } mb.glow(0); mb.mat(th.fmat); }
   // walls on every floor edge that faces solid rock; torches every few metres
   mb.mat(th.wmat); let tcount = 0;
   const wall = (x, z, w, d, nx, nz) => {
     const k = 0.85 + rnd() * 0.25; mb.box(x, y - 0.3, z, w, H + 0.3, d, wc.map(v => v * k));
     mb.box(x, y + H, z, w + 0.05, 0.25, d + 0.05, wc.map(v => v * 0.6));           // dark cap
+    if (th.trim) { mb.mat(10); mb.box(x, y + H - 0.55, z, w + 0.08, 0.16, d + 0.08, th.trim); mb.box(x, y - 0.02, z, w + 0.06, 0.22, d + 0.06, th.trim.map(v => v * 0.8)); mb.mat(th.wmat); }
+    if (th.glowTrim && rnd() < 0.5) { mb.mat(0); mb.glow(1.2); mb.box(x, y + 1.6, z, w + 0.04, 0.06, d + 0.04, th.glowTrim); mb.glow(0); mb.mat(th.wmat); }
     col({ x, z, w, d });
     if (++tcount % 4 === 0) { const tx = x + nx * (Math.abs(nx) ? 0.45 : 0), tz = z + nz * (Math.abs(nz) ? 0.45 : 0); torches.push({ x: tx, z: tz, nx, nz }); }
   };
@@ -9804,6 +9834,7 @@ function buildFloor(D, f) {
     if (r.w >= 6 && r.h >= 6) for (const [a, b] of [[r.x + 1, r.z + 1], [r.x + r.w - 1, r.z + 1], [r.x + 1, r.z + r.h - 1], [r.x + r.w - 1, r.z + r.h - 1]]) {
       const [px, pz] = P0(a, b); mb.mat(th.wmat); mb.cyl(px, y, pz, 0.55, 0.5, H, 10, wc.map(v => v * 0.95)); mb.box(px, y, pz, 1.4, 0.4, 1.4, wc.map(v => v * 0.8)); mb.box(px, y + H - 0.4, pz, 1.4, 0.4, 1.4, wc.map(v => v * 0.8)); col({ x: px, z: pz, r: 0.75 });
     }
+    if (th.decor === 'gilded' && !r.arena && r.w >= 4 && r.h >= 4) { const wide = r.w >= r.h, [cx, cz] = P0(r.x + r.w / 2, r.z + r.h / 2), L = (wide ? r.w : r.h) * DCS - 3, Wd = 2; mb.mat(0); mb.box(cx, y + 0.005, cz, wide ? L : Wd, 0.02, wide ? Wd : L, [0.55, 0.08, 0.08]); mb.mat(10); mb.box(cx, y + 0.008, cz, wide ? L + 0.2 : Wd + 0.2, 0.012, wide ? Wd + 0.2 : L + 0.2, [0.85, 0.66, 0.22]); mb.mat(0); }
     if (r === F.start || r.arena) continue;
     const n = 2 + ((rnd() * 4) | 0);
     for (let k = 0; k < n; k++) {
@@ -9819,6 +9850,37 @@ function buildFloor(D, f) {
       } else if (d === 'sunken') {
         if (rnd() < 0.5) { mb.mat(0); mb.cyl(x, y + 0.01, z, 1.2 + rnd(), 1.2, 0.02, 14, [0.12, 0.18, 0.16]); }                 // puddle
         else { mb.mat(9); mb.box(x, y, z, 0.9, 0.5 + rnd() * 1.6, 0.9, [0.4, 0.5, 0.42]); mb.mat(0); mb.box(x, y + 0.5, z, 1.0, 0.08, 1.0, [0.25, 0.45, 0.2]); col({ x, z, r: 0.6 }); }
+      } else if (d === 'magma') {
+        if (rnd() < 0.45) { const r0 = 0.9 + rnd() * 0.7; mb.mat(4); mb.cyl(x, y - 0.02, z, r0 + 0.35, r0 + 0.25, 0.12, 14, [0.16, 0.13, 0.12]); mb.mat(0); mb.glow(1.4); mb.cyl(x, y + 0.02, z, r0, r0, 0.09, 14, [1, 0.42, 0.08]); mb.glow(0); torches.push({ x, z, nx: 0, nz: 0, col: [1, 0.4, 0.1], low: true }); col({ x, z, r: r0 + 0.2 }); }
+        else { const h = 2 + rnd() * 2.5; mb.mat(4); mb.cyl(x, y, z, 0.55, 0.45, h, 6, [0.2, 0.17, 0.16]); mb.mat(0); mb.glow(1); for (let q = 0; q < 3; q++) { const a = rnd() * 6.28; segm(mb, [x + Math.cos(a) * 0.5, y + 0.2 + rnd(), z + Math.sin(a) * 0.5], [x + Math.cos(a) * 0.48, y + 0.6 + rnd() * h * 0.6, z + Math.sin(a) * 0.48], 0.04, 0.03, [1, 0.45, 0.1], 3, false); } mb.glow(0); col({ x, z, r: 0.6 }); }
+      } else if (d === 'crystal') {
+        const gc = rnd() < 0.5 ? [0.72, 0.42, 1] : [0.35, 0.9, 1], big = rnd() < 0.4; mb.mat(0); mb.glow(0.9);
+        for (let q = 0; q < (big ? 7 : 4); q++) { mb.setM(M4.trs(x + (rnd() - 0.5) * (big ? 1.2 : 0.6), y, z + (rnd() - 0.5) * (big ? 1.2 : 0.6), (rnd() - 0.5) * 0.9, rnd() * 6, (rnd() - 0.5) * 0.9, 1, 1, 1)); mb.cyl(0, 0, 0, big ? 0.28 : 0.16, 0, (big ? 1.6 : 0.7) + rnd() * (big ? 1.8 : 0.8), 6, gc.map(v => v * (0.8 + rnd() * 0.3))); }
+        mb.setM(null); mb.glow(0); torches.push({ x, z, nx: 0, nz: 0, col: gc, low: true }); col({ x, z, r: big ? 0.9 : 0.5 });
+      } else if (d === 'ossuary') {
+        const bone = [0.86, 0.82, 0.72];
+        if (rnd() < 0.55) { mb.mat(0); for (let q = 0; q < 9; q++) { const a = rnd() * 6.28, rr = rnd() * 0.6, hy = (1 - rr / 0.6) * 0.5; mb.sphere(x + Math.cos(a) * rr, y + 0.12 + hy * rnd(), z + Math.sin(a) * rr, 0.15, 0.13, 0.17, 7, bone.map(v => v * (0.85 + rnd() * 0.15))); }
+          for (let q = 0; q < 5; q++) { const a = rnd() * 6.28; segm(mb, [x + Math.cos(a) * 0.3, y + 0.06, z + Math.sin(a) * 0.3], [x + Math.cos(a) * 0.95, y + 0.05, z + Math.sin(a) * 0.95], 0.04, 0.04, bone, 4, false); } col({ x, z, r: 0.7 }); }
+        else { mb.mat(9); mb.box(x, y, z, 0.7, 0.9, 0.7, [0.42, 0.38, 0.34]); mb.mat(0); for (let q = 0; q < 4; q++) { const cx = x + (rnd() - 0.5) * 0.45, cz = z + (rnd() - 0.5) * 0.45, h = 0.15 + rnd() * 0.25; mb.cyl(cx, y + 0.9, cz, 0.045, 0.045, h, 6, [0.9, 0.86, 0.76]); mb.glow(1.5).sphere(cx, y + 0.95 + h, cz, 0.035, 0.07, 0.035, 5, [1, 0.5, 0.25]).glow(0); }
+          mb.sphere(x, y + 1.02, z, 0.14, 0.13, 0.16, 8, bone); torches.push({ x, z, nx: 0, nz: 0, col: [1, 0.42, 0.25], low: true }); col({ x, z, r: 0.55 }); }
+      } else if (d === 'gilded') {
+        if (rnd() < 0.5) { mb.mat(7); mb.box(x, y, z, 0.9, 0.7, 0.9, [0.82, 0.8, 0.76]); mb.mat(10); mb.box(x, y + 0.7, z, 1.0, 0.1, 1.0, [0.85, 0.66, 0.22]); mb.mat(7);
+          mb.cyl(x, y + 0.8, z, 0.28, 0.22, 1.1, 10, [0.9, 0.88, 0.84]); mb.sphere(x, y + 2.05, z, 0.2, 0.24, 0.2, 10, [0.9, 0.88, 0.84]); mb.cyl(x, y + 1.7, z, 0.4, 0.32, 0.18, 10, [0.9, 0.88, 0.84]); col({ x, z, r: 0.7 }); }
+        else { mb.mat(10); mb.cyl(x, y, z, 0.22, 0.34, 0.5, 12, [0.85, 0.66, 0.22]); mb.cyl(x, y + 0.5, z, 0.34, 0.16, 0.35, 12, [0.85, 0.66, 0.22]); mb.cyl(x, y + 0.85, z, 0.16, 0.22, 0.18, 12, [0.9, 0.72, 0.28]); mb.mat(0); col({ x, z, r: 0.45 }); }
+      } else if (d === 'fungal') {
+        mb.mat(0); const big = rnd() < 0.45, cc = [[0.3, 0.9, 1], [0.95, 0.4, 0.85], [0.5, 1, 0.55]][(rnd() * 3) | 0];
+        for (let q = 0; q < (big ? 1 : 4); q++) { const mx = x + (big ? 0 : (rnd() - 0.5) * 1.2), mz = z + (big ? 0 : (rnd() - 0.5) * 1.2), h = big ? 2.2 + rnd() * 1.6 : 0.4 + rnd() * 0.6, cr = big ? 1.3 + rnd() * 0.6 : 0.3 + rnd() * 0.2;
+          mb.cyl(mx, y, mz, big ? 0.22 : 0.06, big ? 0.3 : 0.07, h, 8, [0.85, 0.85, 0.78]); mb.glow(0.85).sphere(mx, y + h, mz, cr, cr * 0.42, cr, 12, cc).glow(0); mb.sphere(mx, y + h - cr * 0.12, mz, cr * 0.92, cr * 0.2, cr * 0.92, 12, cc.map(v => v * 0.35)); }
+        torches.push({ x, z, nx: 0, nz: 0, col: cc, low: !big }); col({ x, z, r: big ? 0.4 : 0.6 });
+      } else if (d === 'forge') {
+        const k = rnd();
+        if (k < 0.35) { mb.mat(10); mb.box(x, y, z, 0.5, 0.45, 0.4, [0.22, 0.22, 0.24]); mb.box(x, y + 0.45, z, 1.0, 0.25, 0.45, [0.3, 0.3, 0.32]); mb.box(x + 0.6, y + 0.5, z, 0.3, 0.15, 0.3, [0.3, 0.3, 0.32]); mb.mat(0); col({ x, z, r: 0.7 }); }
+        else if (k < 0.65) { mb.mat(10); mb.cyl(x, y, z, 0.6, 0.45, 0.8, 10, [0.28, 0.26, 0.26]); mb.mat(0); mb.glow(1.3); mb.cyl(x, y + 0.8, z, 0.48, 0.48, 0.05, 10, [1, 0.45, 0.1]); mb.glow(0); torches.push({ x, z, nx: 0, nz: 0, col: [1, 0.5, 0.15], low: true }); col({ x, z, r: 0.7 }); }
+        else { mb.mat(8); for (let q = 0; q < 3; q++) mb.box(x + (q % 2) * 0.9 - 0.45, y + (q === 2 ? 0.8 : 0), z + (q === 2 ? 0.1 : 0), 0.8, 0.8, 0.8, [0.5, 0.36, 0.22].map(v => v * (0.85 + rnd() * 0.2))); mb.mat(0); col({ x, z, r: 0.9 }); }
+      } else if (d === 'void') {
+        if (rnd() < 0.5) { const h = 2.8 + rnd() * 1.4; mb.mat(9); mb.cyl(x, y, z, 0.55, 0.18, h, 4, [0.12, 0.1, 0.16]); mb.mat(0); mb.glow(1.3); mb.cyl(x, y + h * 0.35, z, 0.42, 0.36, 0.08, 4, [0.6, 0.26, 1]); mb.cyl(x, y + h * 0.65, z, 0.3, 0.25, 0.08, 4, [0.6, 0.26, 1]); mb.glow(0); col({ x, z, r: 0.6 }); }
+        else { mb.mat(0); for (let q = 0; q < 3; q++) { mb.setM(M4.trs(x + (rnd() - 0.5) * 1.4, y + 0.9 + rnd() * 1.3, z + (rnd() - 0.5) * 1.4, rnd() * 3, rnd() * 3, rnd() * 3, 1, 1, 1)); mb.box(0, -0.2, 0, 0.4, 0.4, 0.4, [0.1, 0.08, 0.14]); mb.glow(1.2).box(0, -0.22, 0, 0.3, 0.44, 0.3, [0.6, 0.3, 1]).glow(0); } mb.setM(null); }
+        torches.push({ x, z, nx: 0, nz: 0, col: [0.6, 0.3, 1], low: true });
       } else { // grove: roots and glowing mushrooms
         if (rnd() < 0.5) { mb.mat(11); for (let q = 0; q < 3; q++) { const a = rnd() * 6.28; segm(mb, [x, y + 0.6, z], [x + Math.cos(a) * 1.8, y - 0.1, z + Math.sin(a) * 1.8], 0.22, 0.05, [0.4, 0.3, 0.2], 6, false); } mb.mat(0); col({ x, z, r: 0.5 }); }
         else { mb.mat(0); for (let q = 0; q < 3; q++) { const mx = x + (rnd() - 0.5), mz = z + (rnd() - 0.5), h = 0.3 + rnd() * 0.5; mb.cyl(mx, y, mz, 0.05, 0.06, h, 6, [0.9, 0.88, 0.8]); mb.glow(0.7).sphere(mx, y + h, mz, 0.22, 0.1, 0.22, 8, [0.4, 0.9, 1]).glow(0); } torches.push({ x, z, nx: 0, nz: 0, col: [0.4, 0.9, 1], low: true }); }
@@ -9851,7 +9913,7 @@ function buildFloor(D, f) {
   for (const c of chests) { bakeChest(mb, c.x, y, c.z, 0, c.rich); col({ x: c.x, z: c.z, r: 0.6 }); }
   const mesh = mb.build();
   return { F, mesh, cols, torches: torches.map(t => ({ x: t.x + t.nx * 0.2, y: y + (t.low ? 0.8 : 3.1), z: t.z + t.nz * 0.2, r: t.low ? 7 : 10, c: t.col || th.torch, i: t.low ? 0.9 : 1.35 })),
-    chests, stairs: { x: sx, z: sz }, up: { x: ux, z: uz }, hoard: null, spring };
+    chests, stairs: { x: sx, z: sz }, up: { x: ux, z: uz }, hoard: null, spring, style: th };
 }
 function clearFloor() {
   if (!DUNM) return;
@@ -9883,7 +9945,9 @@ function enterFloor(f) {
   const pr = dunProg(D.id || D.idx); pr.best = Math.max(pr.best, f);
   const A = achData(); A.s.dunDeep = Math.max(A.s.dunDeep || 0, f);
   if (D.arena) { AUDIO.sfx('door', 1); return; }
-  if (!DUNM.F.rest) UI.toast(`${DUNM.F.boss ? '💀' : '🕳️'} ${D.name} — Floor ${f}${DUNM.F.boss ? ' · BOSS' : ''}`, DUNM.F.boss ? '#ff8a5a' : '#c8b8ff');
+  const sty = DUNM.style, newStratum = !G.dun.lastStyle || G.dun.lastStyle !== sty.key; G.dun.lastStyle = sty.key;
+  if (newStratum && f > 1) { UI.toast(`${sty.icon} ${sty.name}`, '#e8d8ff'); UI.msg(`${sty.icon} The passage opens into the ${sty.name}. The dungeon looks different from here down to floor ${Math.min(DUN_MAX, Math.ceil(f / 10) * 10)}.`, '#e8d8ff'); }
+  if (!DUNM.F.rest) UI.toast(`${DUNM.F.boss ? '💀' : '🕳️'} ${D.name} — Floor ${f} · ${sty.icon} ${sty.name}${DUNM.F.boss ? ' · BOSS' : ''}`, DUNM.F.boss ? '#ff8a5a' : '#c8b8ff');
   if (DUNM.F.boss) UI.msg('A terrible presence waits in the great hall ahead…', '#ff8a5a');
   else if (DUNM.F.rest) { UI.msg('🕊️ A sanctuary floor. No monsters dwell here — drink from the spring to recover, then press on.', '#8fe3ff'); UI.toast('🕊️ Sanctuary — a safe floor', '#8fe3ff'); }
   else UI.msg(`Creatures here: ${DUNM.F.kinds.map(([t, el]) => monName(t, el, 0)).join(', ')}. Find the stairs down ⬇️`, '#c8b8ff');
@@ -11418,7 +11482,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.9';
+const GAME_VERSION = '1.10';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -15740,7 +15804,7 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
   const _bf = buildFloor;
   buildFloor = function (D, f) {
     const M = _bf.apply(this, arguments);
-    const T = genTraps(D, f, M.F, trapMode()), th = DUN_THEMES[D.theme];
+    const T = genTraps(D, f, M.F, trapMode()), th = M.style || DUN_THEMES[D.theme];
     M.traps = T.traps.map(t => Object.assign(t, { x: dwx(D, t.i), z: dwz(D, t.j), px: t.pair ? dwx(D, t.pair.i) : null, pz: t.pair ? dwz(D, t.pair.j) : null, armed: true, tt: 0, ext: 0, found: false }));
     M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j) + 0.2, pulled: false }));
     if (M.traps.length || M.levers.length) M.trapMesh = bakeTraps(D, T, th);
@@ -16300,6 +16364,7 @@ function render(dt) {
   else if (G.scene === 'house') Object.assign(R.env, { fog: [0.12, 0.09, 0.07], sunCol: [0.55, 0.48, 0.38], sky: [0.5, 0.44, 0.4], ground: [0.32, 0.26, 0.2], sunDir: [0.3, 0.9, 0.35], fogNear: 60, fogFar: 120, shadowStr: 0.8, clouds: 0, exposure: 0.8, grade: [1.06, 1.0, 0.92], night: 1, wind: 0, sat: 1.05 });
   else Object.assign(R.env, { fog: [0.08, 0.05, 0.16], sunCol: [0.7, 0.62, 0.95], sky: [0.42, 0.38, 0.62], ground: [0.2, 0.15, 0.3], sunDir: [0.4, 0.85, 0.3], fogNear: 60, fogFar: 160, shadowStr: 0.9, clouds: 0, exposure: 0.85, grade: [1.0, 0.95, 1.1], night: 1, wind: 0.3, sat: 1.1 });
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
+  if (world && G.dun && DUNM && DUNM.style && DUNM.style.env) Object.assign(R.env, DUNM.style.env);
   const night = world && (isNight(G.time) || !!G.dun);
   R.env.mistH = target[1] - 1.3; if (!world) R.env.mist = 0;
   R.focus = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]) * 0.98; R.focusR = (G.started ? 4.5 : 1.2) * Math.max(1, G.camZoom);

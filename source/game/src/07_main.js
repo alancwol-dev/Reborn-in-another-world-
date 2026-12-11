@@ -483,6 +483,7 @@ function render(dt) {
   else if (G.scene === 'house') Object.assign(R.env, { fog: [0.12, 0.09, 0.07], sunCol: [0.55, 0.48, 0.38], sky: [0.5, 0.44, 0.4], ground: [0.32, 0.26, 0.2], sunDir: [0.3, 0.9, 0.35], fogNear: 60, fogFar: 120, shadowStr: 0.8, clouds: 0, exposure: 0.8, grade: [1.06, 1.0, 0.92], night: 1, wind: 0, sat: 1.05 });
   else Object.assign(R.env, { fog: [0.08, 0.05, 0.16], sunCol: [0.7, 0.62, 0.95], sky: [0.42, 0.38, 0.62], ground: [0.2, 0.15, 0.3], sunDir: [0.4, 0.85, 0.3], fogNear: 60, fogFar: 160, shadowStr: 0.9, clouds: 0, exposure: 0.85, grade: [1.0, 0.95, 1.1], night: 1, wind: 0.3, sat: 1.1 });
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
+  if (world && G.dun && DUNM && DUNM.style && DUNM.style.env) Object.assign(R.env, DUNM.style.env);
   const night = world && (isNight(G.time) || !!G.dun);
   R.env.mistH = target[1] - 1.3; if (!world) R.env.mist = 0;
   R.focus = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]) * 0.98; R.focusR = (G.started ? 4.5 : 1.2) * Math.max(1, G.camZoom);

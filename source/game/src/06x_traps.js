@@ -253,7 +253,7 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
   const _bf = buildFloor;
   buildFloor = function (D, f) {
     const M = _bf.apply(this, arguments);
-    const T = genTraps(D, f, M.F, trapMode()), th = DUN_THEMES[D.theme];
+    const T = genTraps(D, f, M.F, trapMode()), th = M.style || DUN_THEMES[D.theme];
     M.traps = T.traps.map(t => Object.assign(t, { x: dwx(D, t.i), z: dwz(D, t.j), px: t.pair ? dwx(D, t.pair.i) : null, pz: t.pair ? dwz(D, t.pair.j) : null, armed: true, tt: 0, ext: 0, found: false }));
     M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j) + 0.2, pulled: false }));
     if (M.traps.length || M.levers.length) M.trapMesh = bakeTraps(D, T, th);

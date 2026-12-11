@@ -2,6 +2,22 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.10 — 11 December 2026
+
+### Added
+- **Dungeons change their look every 10 floors.** Floors 1–10 keep the dungeon's home style. Each later band of ten passes into a different style, and floors 91–100 are always the Abyssal Void. Every dungeon has its own order.
+- Seven new dungeon styles alongside the original six:
+  - 🌋 **Molten Forge:** basalt floors split by glowing lava cracks, lava pools and smouldering pillars.
+  - 💎 **Crystal Grotto:** purple and teal crystal clusters that light the rooms.
+  - 💀 **Bone Ossuary:** bone-white walls, skull piles and red candle altars.
+  - 👑 **Gilded Palace:** chequered marble, red carpets, gold trim, statues and urns.
+  - 🍄 **Fungal Hollows:** giant glowing mushrooms in teal, pink and green.
+  - ⚙️ **Dwarven Foundry:** metal floors, anvils, glowing braziers and crates.
+  - 🌌 **Abyssal Void:** black stone with violet fissures, glowing wall runes, obelisks and floating rune stones.
+- Each style has its own colours, torchlight and fog.
+- Entering a new style shows a message, and the floor banner names the style.
+- Only scenery and lighting change. Each dungeon keeps its own creatures, guardians and loot.
+
 ## v1.9 — 11 December 2026
 
 ### Added
