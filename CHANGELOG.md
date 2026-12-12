@@ -2,6 +2,22 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.12 — 12 December 2026
+
+### Added
+- **20 new ultimates:** four more for every class, awakening at levels 75, 80, 90 and 100.
+  - Fighter: Worldbreaker, Avatar of Blades, Dragonfire Slash, Judgement of a Thousand Suns.
+  - Archer: Moonpiercer, Hunter's Trance, Tempest Rain, Phoenix Volley.
+  - Mage: Heaven's Wrath, Black Sun, Storm of the Ages, Genesis.
+  - Beastmaster: Roar of the Alpha, Awaken the Beast God, Spirit Pack, World Serpent.
+  - Summoner: Dragon Court, Soul Harvest, Spirit Storm, Eternal Pact.
+- **Choose your ultimates:** a new Ultimates section in the Skills tab lists all six of your class's ultimates. Put any two you've awakened into your two ultimate slots.
+- Ultimates now also get the big spell effects (sky lightning, light pillars, shockwaves and more).
+- Characters already past these levels get the new ultimates as soon as they load in.
+
+### Fixed
+- Ultimate skills can no longer drop early as skill books.
+
 ## v1.11 — 12 December 2026
 
 ### Added

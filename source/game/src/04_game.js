@@ -274,7 +274,7 @@ function randomBook(e) {
   }
   // class books: favour own class; mage books favour monster element school
   const own = Math.random() < 0.65 ? P.cls : Object.keys(CLASSES)[(Math.random() * Object.keys(CLASSES).length) | 0];
-  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon && !SKILLS[k].jester);
+  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon && !SKILLS[k].jester && !SKILLS[k].ult);
   if (own === 'mage' && Math.random() < 0.6) { const el = pool.filter(k => SKILLS[k].school === e.element); if (el.length) pool = el; }
   return makeBook('skill', pool[(Math.random() * pool.length) | 0]);
 }

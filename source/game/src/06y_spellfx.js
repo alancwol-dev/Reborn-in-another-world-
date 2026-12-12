@@ -70,7 +70,7 @@ function magicCircle(x, y, z, col, r = 1.6, t = 0.6) {
 }
 // the effect plan for each kind of spell
 function spellFx(caster, sk, aim) {
-  const col = fxCol(sk), el = fxEl(sk), y0 = caster.y || groundY(caster.x, caster.z), big = !!sk.eclipseArt || (sk.pow || 0) >= 4;
+  const col = fxCol(sk), el = fxEl(sk), y0 = caster.y || groundY(caster.x, caster.z), big = !!sk.eclipseArt || !!sk.ult || (sk.pow || 0) >= 4;
   magicCircle(caster.x, y0, caster.z, col, big ? 2.4 : 1.6);
   flash(caster.x, y0 + 1.5, caster.z, col, big ? 10 : 7, big ? 2.2 : 1.4, 0.3);
   if (sk.kind === 'ground') {
@@ -108,7 +108,7 @@ function spellFx(caster, sk, aim) {
   const _cs = castSkill;
   castSkill = function (caster, id, lv, aim) {
     const r = _cs.apply(this, arguments);
-    try { const sk = skillAt(id, lv); if (isSpell(sk, caster) || sk.eclipseArt) spellFx(caster, sk, aim); } catch (e) { console.error(e); }
+    try { const sk = skillAt(id, lv); if (isSpell(sk, caster) || sk.eclipseArt || (sk.ult && sk.cls !== 'pet')) spellFx(caster, sk, aim); } catch (e) { console.error(e); }
     return r;
   };
   // element trails and glowing cores on friendly spell projectiles
