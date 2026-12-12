@@ -142,6 +142,15 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Levelling</h2>
 <p>Experience comes from kills (shared with nearby party members), quests, foraging and fishing. Levelling is deliberately slower in the late game.</p>
 <div data-gen="xptable"></div>
+<h2>Skill Tree</h2>
+<p>Every class has a large skill tree (menu → 🌳 Skill Tree), separate from Talents. You get <b>1 point per level</b> from level 2, plus 1 for each class-story chapter you finish. You can't fill the whole tree, so your choices make your build.</p>
+<ul>
+<li><b>Seven clusters on a trunk:</b> Basic, Core (unlocks after 3 points below it), Specialty (8), Defensive (14), Mastery (22), Ultimate (32) and Key Passive (45).</li>
+<li><b>Skill branches:</b> each skill node is "Enhanced X": up to 5 ranks, +8% damage per rank. Beyond it are two <b>upgrades</b>, and you can take only one. Upgrades change how the skill works: they can switch its element (for example Frostbrand Slash or Firenado), add projectiles, hits or piercing, make it explode, add stuns or poison, or give you more summons, longer buffs or shorter cooldowns.</li>
+<li><b>Passives</b> (3 ranks): damage with an element (fire, water, earth, wind, light, dark, arcane) or a skill type (melee, projectile, area, nova, dash), defence, HP, cooldowns, status-effect duration, lifesteal, and beast or summon power.</li>
+<li><b>Key Passive:</b> pick one capstone, such as Juggernaut, Rage Unbound, Deadeye, Arcane Echo (spells may cast twice), Flow of Mana (every 4th skill is free), Alpha Bond or Legion Master.</li>
+<li>Tap a node to see what it does and tap it again to add a point. There is also a list view. You can reset the whole tree for gold at any time.</li>
+</ul>
 <h2>Talents</h2>
 <p>You earn 1 talent point every 2 levels (open Talents with O). Each class has three branches; each row of a branch unlocks after 3 points in the row above it. Talents give permanent percentage bonuses such as attack, crit, HP, defence or cooldown reduction.</p>
 <h2>Prestige (level 70)</h2>
@@ -314,6 +323,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <p class="lead">Ignis the Night Jester is the only source of <b class="vio">Eclipse grade</b> gear — the tier above Mythic. He appears only after you defeat the Final Act beyond floor 100 of a dungeon, and vanishes when you leave.</p>
 <h2>What he sells</h2>
 <ul>
+<li><b>🌑 Eclipse arts:</b> the top tier of skills, four or five per class, such as Heaven's Fall, Thousand Arrows, Cataclysm, Absolute Zero, Alpha Eclipse and Eclipse Legion. <b>Only Ignis teaches them.</b> They never drop, and no library or trainer sells them.</li>
 <li><b>Weapons:</b> one Eclipse weapon of every type for your class, plus two <b>relic weapons</b> per class with 4 sockets and 6% lifesteal. Eclipse weapons have 3 sockets and 4% lifesteal.</li>
 <li><b>Armour:</b> your class's themed Eclipse line plus the Harlequin line.</li>
 <li>Use the class buttons in his shop to browse another class's gear — for an alt or to trade to a friend.</li>
@@ -425,6 +435,8 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 
 <template id="t-guild">
 <p class="lead">The Adventurers' Guild, the story, townsfolk and the Coliseum.</p>
+<h2>Class stories</h2>
+<p>Each class has its own nine-chapter story: <b>The Oathbound Blade</b> (Fighter), <b>The Last Ranger</b> (Archer), <b>The Seventh Grimoire</b> (Mage), <b>Voice of the Wild</b> (Beastmaster) and <b>The Veil Between</b> (Summoner). Follow or pause it any time from Quests → Class story. While it's paused nothing is tracked and you won't be reminded. Each chapter pays gold, XP and a skill-tree point. The last chapter leads you to Ignis, who gives you an Eclipse art.</p>
 <h2>Story</h2>
 <p>The story chain guides you through the world. Each chapter pays gold and XP.</p>
 <div data-gen="story"></div>

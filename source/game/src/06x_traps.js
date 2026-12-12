@@ -53,6 +53,16 @@ function genTraps(D, f, F, mode) {
       else if (!c.cor) { } else continue;
       if (c.cor && isF(pi, pj) && (pi !== c.i || pj !== c.j)) T.pair = { i: pi + 0.5, j: pj + 0.5 };
     }
+    if (k === 'dart') {
+      // darts fly across a corridor from launchers set into the walls on both sides
+      if (!c.cor) continue;
+      const runZ = isF(c.i, c.j - 1) && isF(c.i, c.j + 1), runX = isF(c.i - 1, c.j) && isF(c.i + 1, c.j);
+      if (runZ === runX) continue;                                         // junctions and dead ends: no
+      const ax = runZ ? 'x' : 'z', step = (d) => runZ ? [c.i + d, c.j] : [c.i, c.j + d];
+      let lo = 0, hi = 0; while (lo > -4 && isF(...step(lo - 1))) lo--; while (hi < 4 && isF(...step(hi + 1))) hi++;
+      if (isF(...step(lo - 1)) || isF(...step(hi + 1))) continue;           // must end in walls on both sides
+      T.dart = { ax, a: (ax === 'x' ? c.i : c.j) + lo, b: (ax === 'x' ? c.i : c.j) + hi + 1 };   // wall faces, in cells
+    }
     if (k === 'pit') pits++;
     used.push(c); out.traps.push(T);
   }
@@ -62,9 +72,17 @@ function genTraps(D, f, F, mode) {
     const want = f >= 40 ? 3 : 2;
     for (let t = 0; t < 60 && out.levers.length < want && rooms.length; t++) {
       const r = rooms[(rnd() * rooms.length) | 0]; if (out.levers.some(l => l.r === r)) continue;
-      const li = r.x + 0.8 + rnd() * (r.w - 1.6), lj = r.z + 0.25;              // against the room's north wall
+      // pick an edge cell of the room whose outside neighbour is solid wall (not a doorway)
+      const edges = [];
+      for (let i = r.x; i < r.x + r.w; i++) { if (!isF(i, r.z - 1)) edges.push([i, r.z, 0, 1]); if (!isF(i, r.z + r.h)) edges.push([i, r.z + r.h - 1, 0, -1]); }
+      for (let j = r.z; j < r.z + r.h; j++) { if (!isF(r.x - 1, j)) edges.push([r.x, j, 1, 0]); if (!isF(r.x + r.w, j)) edges.push([r.x + r.w - 1, j, -1, 0]); }
+      if (!edges.length) continue;
+      const [ei, ej, nx, nz] = edges[(rnd() * edges.length) | 0];
+      // (nx,nz) points from the wall into the room; the lever sits just off the wall face
+      const li = ei + 0.5 - nx * 0.45, lj = ej + 0.5 - nz * 0.45;
       if (F.chests.some(c => Math.abs(c.i - li) < 1.4 && Math.abs(c.j - lj) < 1.4)) continue;
-      out.levers.push({ r, i: li, j: lj });
+      if (out.levers.some(l => Math.abs(l.i - li) < 3 && Math.abs(l.j - lj) < 3)) continue;
+      out.levers.push({ r, i: li, j: lj, yaw: Math.atan2(nx, nz) });
     }
     if (out.levers.length < 2) out.levers = [];
   }
@@ -73,6 +91,7 @@ function genTraps(D, f, F, mode) {
 
 // ---------------- meshes ----------------
 let TRAPM = null;
+const LEVER_UP = 0.55, LEVER_DOWN = 2.45;   // handle pitch about the plate's x axis (+ tilts the tip out of the wall)
 function trapMeshes() {
   if (TRAPM) return TRAPM;
   const M = {}, mk = fn => { const mb = new MB(); mb.smooth = false; fn(mb); return mb.build(); };
@@ -93,7 +112,14 @@ function bakeTraps(D, T, th) {
       // a flagstone a shade darker than its neighbours, pierced with small holes
       mb.mat(th.fmat); mb.box(x, y - 0.27, z, 2.3, 0.3, 2.3, fc.map(v => v * 0.8));
       mb.mat(0); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) mb.cyl(x - 0.9 + a * 0.6, y + 0.031, z - 0.9 + b * 0.6, 0.07, 0.07, 0.01, 6, [0.04, 0.04, 0.04]);
-      if (t.k === 'dart') for (const s of [-1, 1]) { mb.mat(9); mb.box(x + s * 1.45, y + 0.9, z, 0.12, 0.3, 0.6, fc.map(v => v * 0.55)); mb.mat(0); for (let q = -1; q <= 1; q++) mb.cyl(x + s * 1.38, y + 1.05, z + q * 0.18, 0.035, 0.035, 0.02, 5, [0, 0, 0]); }
+      if (t.k === 'dart' && t.dart) for (const end of [t.dart.a, t.dart.b]) {
+        // a carved stone face in the wall with three dark dart slits, facing across the corridor
+        const sgn = end === t.dart.a ? 1 : -1, wx = t.dart.ax === 'x' ? dwx(D, end) : x, wz = t.dart.ax === 'z' ? dwz(D, end) : z;
+        mb.setM(M4.trs(wx, y, wz, 0, t.dart.ax === 'x' ? (sgn > 0 ? Math.PI / 2 : -Math.PI / 2) : (sgn > 0 ? 0 : Math.PI), 0, 1, 1, 1));
+        mb.mat(9); mb.box(0, 0.75, 0.04, 0.9, 0.7, 0.1, fc.map(v => v * 0.6)); mb.box(0, 1.42, 0.06, 0.6, 0.12, 0.14, fc.map(v => v * 0.5));
+        mb.mat(0); for (let q = -1; q <= 1; q++) mb.box(q * 0.22, 1.0, 0.1, 0.1, 0.1, 0.02, [0.02, 0.02, 0.02]);
+        mb.glow(0.5); mb.box(0, 0.86, 0.1, 0.12, 0.08, 0.02, [0.4, 0.9, 0.3]); mb.glow(0); mb.setM(null);
+      }
     } else if (t.k === 'flame' || t.k === 'gas') {
       for (const p of [t, t.pair].filter(Boolean)) {
         const px = dwx(D, p.i), pz = dwz(D, p.j);
@@ -113,9 +139,11 @@ function bakeTraps(D, T, th) {
     }
   }
   for (const l of T.levers) {
-    const x = dwx(D, l.i), z = dwz(D, l.j);
-    mb.mat(9); mb.box(x, y + 0.6, z - 0.05, 0.7, 0.9, 0.25, [0.32, 0.3, 0.3]); mb.box(x, y, z + 0.05, 0.5, 0.6, 0.45, [0.28, 0.26, 0.26]);
-    mb.mat(0); mb.glow(0.6); mb.box(x, y + 1.15, z + 0.09, 0.2, 0.2, 0.02, [0.8, 0.4, 1]); mb.glow(0);
+    // local frame: +z points out of the wall into the room; the plate's back is flush with the wall face
+    mb.setM(M4.trs(dwx(D, l.i), y, dwz(D, l.j), 0, l.yaw || 0, 0, 1, 1, 1));
+    mb.mat(9); mb.box(0, 0.35, -0.1, 0.75, 1.15, 0.2, [0.32, 0.3, 0.3]); mb.box(0, 0, 0.05, 0.5, 0.35, 0.3, [0.28, 0.26, 0.26]);
+    mb.mat(10); mb.box(0, 0.62, 0.02, 0.22, 0.26, 0.12, [0.25, 0.24, 0.26]);
+    mb.mat(0); mb.glow(0.6); mb.box(0, 1.25, 0.005, 0.22, 0.22, 0.02, [0.8, 0.4, 1]); mb.glow(0); mb.setM(null);
   }
   return mb.build();
 }
@@ -194,11 +222,8 @@ function trapsTick(dt) {
         if (t.tt > 0.4 && t.tt - dt <= 0.4) { AUDIO.sfx('swing', 0.9, { x: t.x, y: DUN_Y, z: t.z }); emit(t.x, DUN_Y + 0.3, t.z, 14, [0.7, 0.7, 0.7], { speed: 2, up: 3, life: 0.4, size: 0.1 }); }
         if (t.tt > 3) t.armed = true;
       } else if (t.k === 'dart') {
-        if (t.tt > 0.25 && t.tt - dt <= 0.25) {
-          AUDIO.sfx('bow', 0.9, { x: t.x, y: DUN_Y, z: t.z });
-          for (const s of [-1, 1]) for (let q = 0; q < 6; q++) emit(t.x + s * 1.35, DUN_Y + 1.05, t.z + (Math.random() - 0.5) * 0.4, 1, [0.4, 0.8, 0.3], { vx: -s * 30, vy: 0, vz: 0, grav: 0, drag: 0, life: 0.09, size: 0.07 });
-          for (const e of trapVictims(t, 1.5)) trapHurt(t, e, 0.06, { poison: 5 });
-        }
+        if (t.tt - dt <= 0 && t.dart) for (const e of [t.dart.A, t.dart.B]) { const wx = t.dart.ax === 'x' ? e : t.x, wz = t.dart.ax === 'z' ? e : t.z; emit(wx, DUN_Y + 1.0, wz, 8, [0.5, 1, 0.35], { speed: 0.6, up: 0.6, life: 0.4, size: 0.08 }); }
+        if (t.tt > 0.35 && t.tt - dt <= 0.35) fireDarts(t);
         if (t.tt > 3.5) t.armed = true;
       } else if (t.tt > 7) t.armed = true;
       continue;
@@ -225,6 +250,18 @@ function trapsTick(dt) {
       continue;
     }
     if (t.k === 'pit' && t.armed && onPlate(P, t, 1.05) && P.invuln <= 0) trapFire(t);
+  }
+}
+// the volley: three darts from each wall launcher, flying across the corridor through the plate
+function fireDarts(t) {
+  AUDIO.sfx('bow', 0.9, { x: t.x, y: DUN_Y, z: t.z });
+  const st = pStats(), dmg = st.maxHp * 0.022 * trapMult() * (60 + st.def) / 60, src = trapSrc(t);
+  if (!t.dart) { for (const e of trapVictims(t, 1.5)) trapHurt(t, e, 0.06, { poison: 5 }); return; }
+  const span = Math.abs(t.dart.B - t.dart.A) + 0.6;
+  for (const [from, dir] of [[t.dart.A, 1], [t.dart.B, -1]]) for (let q = -1; q <= 1; q++) {
+    const sx = t.dart.ax === 'x' ? from + dir * 0.15 : t.x + q * 0.55, sz = t.dart.ax === 'z' ? from + dir * 0.15 : t.z + q * 0.55;
+    const ang = t.dart.ax === 'x' ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI);
+    G.pending.push({ t: (q + 1) * 0.06, fn: () => fireProj(src, sx, DUN_Y + 0.85 + (q + 1) * 0.18, sz, ang, { speed: 24, dmg: trapMode() === 'mild' ? dmg * 0.5 : dmg, size: 0.32, arrow: true, range: span, eff: { poison: 4 }, col: [0.45, 0.9, 0.3] }) });
   }
 }
 function trapDisarm(t) {
@@ -255,9 +292,10 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
     const M = _bf.apply(this, arguments);
     const T = genTraps(D, f, M.F, trapMode()), th = M.style || DUN_THEMES[D.theme];
     M.traps = T.traps.map(t => Object.assign(t, { x: dwx(D, t.i), z: dwz(D, t.j), px: t.pair ? dwx(D, t.pair.i) : null, pz: t.pair ? dwz(D, t.pair.j) : null, armed: true, tt: 0, ext: 0, found: false }));
-    M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j) + 0.2, pulled: false }));
+    M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j), yaw: l.yaw || 0, pulled: false }));
+    for (const t of M.traps) if (t.dart) { t.dart.A = t.dart.ax === 'x' ? dwx(D, t.dart.a) : dwz(D, t.dart.a); t.dart.B = t.dart.ax === 'x' ? dwx(D, t.dart.b) : dwz(D, t.dart.b); }
     if (M.traps.length || M.levers.length) M.trapMesh = bakeTraps(D, T, th);
-    for (const l of M.levers) { const c = { x: l.x, z: l.z - 0.2, r: 0.5 }; M.cols.push(c); addStatic(c); }
+    for (const l of M.levers) { const c = { x: l.x, z: l.z, r: 0.45 }; M.cols.push(c); addStatic(c); }
     return M;
   };
   const _cf = clearFloor;
@@ -307,7 +345,12 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
       if (t.k === 'pit' && t.open) R.drawMesh(M.hole, M4.trs(t.x, y, t.z, 0, 0, 0, 1, 1, 1));
       if (!shadow && t.found && !t.disarmed && !t.open) { const s = t.k === 'flame' || t.k === 'gas' ? 1.05 : t.k === 'frost' ? 1.25 : 1.2, p = 0.75 + Math.sin(R.time * 4 + t.x) * 0.25; R.drawMesh(M.ring, M4.trs(t.x, y, t.z, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); if (t.px != null) R.drawMesh(M.ring, M4.trs(t.px, y, t.pz, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); }
     }
-    for (const l of DUNM.levers || []) { if (l.pulled && l.anim < 1) l.anim = Math.min(1, (l.anim || 0) + 0.06); const a = (l.pulled ? -0.7 + 1.4 * (l.anim || 1) : -0.7); R.drawMesh(M.handle, M4.trs(l.x, y + 0.75, l.z - 0.05, a, 0, 0, 1, 1, 1)); }
+    for (const l of DUNM.levers || []) {
+      if (l.pulled && (l.anim || 0) < 1) l.anim = Math.min(1, (l.anim || 0) + 0.06);
+      // up (tilted away from the wall) until pulled, then it swings down
+      const k = l.pulled ? (l.anim || 1) : 0, pitch = LEVER_UP + (LEVER_DOWN - LEVER_UP) * k;
+      R.drawMesh(M.handle, M4.mul(M4.trs(l.x, y, l.z, 0, l.yaw || 0, 0, 1, 1, 1), M4.trs(0, 0.62, 0.1, pitch, 0, 0, 1, 1, 1)));
+    }
     if (stairsSealed() && !shadow) R.drawMesh(M.seal, M4.trs(DUNM.stairs.x, y + 0.08 + Math.sin(R.time * 2) * 0.03, DUNM.stairs.z, 0, R.time * 0.4, 0, 1, 1, 1));
     return r;
   };

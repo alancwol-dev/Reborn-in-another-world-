@@ -2,6 +2,38 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.11 — 12 December 2026
+
+### Added
+- **Skill Tree** (menu → 🌳 Skill Tree): a big, Diablo-style tree for every class, drawn as a real tree.
+  - Seven clusters sit on a trunk: Basic, Core, Specialty, Defensive, Mastery, Ultimate and Key Passive. Higher clusters unlock as you spend points lower down.
+  - Each skill branch has an Enhanced node (+8% damage per rank, up to 5 ranks) and two exclusive upgrades that change how the skill works: switch its element, add projectiles, hits or piercing, make it explode, add stuns or poison, or give more summons, longer buffs or shorter cooldowns.
+  - Passives boost an element or skill type, defence, cooldowns, status-effect duration, lifesteal and beast or summon power.
+  - Pick one build-defining **Key Passive**, such as Juggernaut, Rage Unbound, Deadeye, Arcane Echo, Flow of Mana, Alpha Bond or Legion Master.
+  - 1 point per level. Tap a node to see it and tap again to add a point. There's also a list view, and you can reset for gold.
+- **Class stories:** a nine-chapter story for each class, which you can follow or pause at any time (Quests → Class story). Each chapter gives a skill-tree point, and the finale leads to Ignis.
+- **Eclipse arts:** a top tier of 4–5 skills per class, sold only by Ignis in a new shop tab. They never drop and no trainer teaches them.
+- **14 new mage spells:** Scorching Ray, Phoenix Dive, Tidal Wave, Hailstorm, Rolling Boulder, Crystal Prison, Lightning Strike (a chain skill), Cyclone, Radiant Burst, Prism Beam, Soul Siphon, Black Hole, Arcane Barrage and Mana Bomb.
+- **New skills for every class:** 6 each for fighter and archer (including the chain skills Storm Rush and Tumble Shot), and 5 each for beastmaster and summoner.
+- **10 new weapons**, two per class, each with its own model: Rapier and Twin Blades; Chakram and Blowgun; Spirit Lantern and Runeblade; Harpoon and Bolas; Censer and Spirit Idol.
+- **Spell effects:**
+  - Magic circles when you cast and at the target.
+  - Element trails on spell projectiles.
+  - Lightning bolts from the sky, light beams, flame columns, ice shards, rock bursts, void vortices and meteors falling in.
+  - Shockwave rings, and flashes of light that light up the area.
+
+### Changed
+- **Mage spells hit much harder:** +45% spell power, rising with Intelligence (up to about +90%). The basic staff bolt is also stronger.
+
+### Fixed
+- **Menus no longer jump back to the top** when you buy, sell, equip or use a quantity picker. Every menu and tab remembers where you were scrolled and which button was selected.
+- **Levers** are now always mounted on a real wall, facing into the room, with the handle visibly up before you pull it and down after.
+- **Dart traps** redone:
+  - They now only appear in corridors, with stone launchers set into the walls on both sides.
+  - A green glint warns you before they fire.
+  - Real darts fly across the corridor (dodge them or roll out of the way).
+  - Each dart does less damage, but six of them still sting, and they poison.
+
 ## v1.10 — 11 December 2026
 
 ### Added

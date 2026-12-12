@@ -500,6 +500,7 @@ function render(dt) {
   if (world && G.dun && DUNM) for (const l of DUNM.torches) if (dist2(l.x, l.z, target[0], target[2]) < 60 * 60) R.lights.push(Object.assign({}, l, { i: l.i * (1 + Math.sin(R.time * 11 + l.x) * 0.09 + Math.sin(R.time * 17 + l.z) * 0.06) }));
   if (G.started && (night || G.scene !== 'world')) R.lights.push({ x: P.x, y: P.y + 2.5, z: P.z, r: night ? 12 : 7, c: [1, 0.82, 0.55], i: night ? 0.75 : 0.2 });
   if (!world) for (const l of sceneLights) R.lights.push(Object.assign({}, l, { i: (l.i ?? 1) * (1 + Math.sin(R.time * 11 + l.x) * 0.05) }));
+  if (typeof FLASHES !== 'undefined') for (let i = FLASHES.length - 1; i >= 0; i--) { const f = FLASHES[i]; f.t -= dt || 0.016; if (f.t <= 0) { FLASHES.splice(i, 1); continue; } R.lights.unshift({ x: f.x, y: f.y, z: f.z, r: f.r, c: f.c, i: f.i * (f.t / f.max) }); }
   for (const p of G.projs) if (p.element !== 'none' && R.lights.length < 16) R.lights.push({ x: p.x, y: p.y, z: p.z, r: 6, c: p.col, i: 1.2 });
   // ---- prepare actors (animate once) ----
   const list = [];

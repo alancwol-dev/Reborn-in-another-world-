@@ -54,7 +54,7 @@ function skillKillXp(e) {
   UI.shopStock = function (type, city) {
     const out = _ss.apply(this, arguments);
     if (type === 'magic' && CLASSES[P.cls]) {
-      const want = Object.keys(SKILLS).filter(k => SKILLS[k].cls === P.cls && SKILLS[k].book && !SKILLS[k].dungeon && !SKILLS[k].ult && !P.skills[k]);
+      const want = Object.keys(SKILLS).filter(k => SKILLS[k].cls === P.cls && SKILLS[k].book && !SKILLS[k].dungeon && !SKILLS[k].ult && !SKILLS[k].jester && !P.skills[k]);
       const rnd = mulberry((city.x | 0) * 7 + G.day * 3 + 11);
       for (let i = want.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [want[i], want[j]] = [want[j], want[i]]; }
       for (const id of want.slice(0, 4).reverse()) { const b = makeBook('skill', id); out.unshift({ obj: () => makeBook('skill', id), preview: b, price: b.value * 3 }); }

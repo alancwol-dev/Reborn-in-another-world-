@@ -192,7 +192,12 @@ const UI = {
   // ---------- modal framework ----------
   open(title, body, opts = {}) {
     this._backFn = null;
-    const same = this.panel === (opts.id || title) && this.modal.style.display === 'flex', keep = same ? this.modal.querySelector('.pbody')?.scrollTop : 0;
+    const same = this.panel === (opts.id || title) && this.modal.style.display === 'flex';
+    // remember where you were in each panel (and tab) so re-drawing it after buying, selling,
+    // equipping or a quantity pop-up keeps your place instead of jumping to the top
+    this._saveScroll();
+    const key = (opts.id || title) + ':' + (opts.tab || ''), mem = (this._scrollMem || {})[key], recent = mem && performance.now() - mem.t < 30000;
+    const keep = recent ? mem.y : 0;
     if (!same) this._qtyMem = {};
     this.panel = opts.id || title; G.paused = !!opts.pause;
     this.modal.innerHTML = ''; this.modal.style.display = 'flex';
@@ -203,12 +208,25 @@ const UI = {
     box.appendChild(head); const content = h('div', 'pbody'); box.appendChild(content);
     if (typeof body === 'string') content.innerHTML = body; else content.appendChild(body);
     this.modal.appendChild(box);
+    this._panelKey = key;
     this.focusFirst();
-    if (keep) content.scrollTop = keep;
+    if (keep) {
+      content.scrollTop = keep;
+      // put the controller focus back on the same button (or the first one in view)
+      const els = this.navEls(); els.forEach(e => e.classList.remove('focus'));
+      const f = (recent && mem.fi >= 0 && els[mem.fi]) || els.find(e => e.getBoundingClientRect().top >= content.getBoundingClientRect().top) || els[0];
+      if (f) f.classList.add('focus');
+    }
+    content.addEventListener('scroll', () => this._saveScroll(), { passive: true });
     if (!opts.silent && !same) AUDIO.ui('open');
     return content;
   },
-  closeAll() { this.modal.style.display = 'none'; this.modal.innerHTML = ''; this.panel = null; G.paused = false; if (G.place && !this._keepPlace) G.place = G.place; },
+  _saveScroll() {
+    const pb = this.modal && this.modal.style.display === 'flex' && this.modal.querySelector('.pbody'); if (!pb || !this._panelKey) return;
+    const els = this.navEls(), fi = els.findIndex(e => e.classList.contains('focus'));
+    (this._scrollMem = this._scrollMem || {})[this._panelKey] = { y: pb.scrollTop, fi, t: performance.now() };
+  },
+  closeAll() { this._saveScroll(); this.modal.style.display = 'none'; this.modal.innerHTML = ''; this.panel = null; G.paused = false; if (G.place && !this._keepPlace) G.place = G.place; },
   isOpen() { return !!this.panel; },
   focusFirst() { const els = this.navEls(); els.forEach(e => e.classList.remove('focus')); const f = els.find(e => !e.classList.contains('tab') && !e.classList.contains('close')) || els[0]; if (f) { f.classList.add('focus'); } },
   navEls() { return [...this.modal.querySelectorAll('[data-nav]')].filter(e => e.offsetParent !== null && !e.disabled); },

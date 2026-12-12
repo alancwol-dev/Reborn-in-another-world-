@@ -312,6 +312,44 @@ body.touchui .label.prompt b{display:none}
 #iostip button[data-n]{position:static;display:block;width:auto;height:auto;margin-top:8px;padding:5px 12px;font:600 13px system-ui;color:#f0c35a;background:rgba(240,195,90,.12)}
 @media (min-width:1700px) and (min-height:900px){:root{--pzs:1.18}}
 @media (min-width:2300px) and (min-height:1200px){:root{--pzs:1.45}}
+
+.tcluster{border:1px solid rgba(200,170,255,.18);border-radius:12px;padding:8px 10px;margin:8px 0;background:rgba(40,30,60,.25)}
+.tcluster.closed{opacity:.55}.tcluster h3{margin:2px 0 6px}
+.tgroup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px;margin:6px 0;align-items:stretch}
+.tchoices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tpass{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:6px}
+.tnode{position:relative;display:flex}.tnode>button{flex:1;text-align:left;margin:0;min-height:58px}
+.tnode .ti{font-size:18px;margin-right:4px}.tnode .tr{float:right;opacity:.8;font-size:12px}
+.tnode.on>button{border-color:#c8a0ff;box-shadow:0 0 0 1px #c8a0ff inset,0 0 10px rgba(180,120,255,.35)}
+.tnode.locked>button{filter:grayscale(.8);opacity:.6}
+.tnode.tchoice>button{background:rgba(70,40,90,.35)}.tnode.tkey>button{background:rgba(90,60,20,.35)}.tnode.tkey.on>button{border-color:#ffd34a;box-shadow:0 0 0 1px #ffd34a inset,0 0 12px rgba(255,200,80,.4)}
+.tnode .tminus{position:absolute;right:4px;bottom:4px;padding:0 8px;min-height:0;line-height:20px}
+@media (max-width:640px){.tgroup{grid-template-columns:1fr}.tchoices{grid-template-columns:1fr 1fr}}
+
+.tcard{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:rgba(24,18,36,.96);border:1px solid rgba(200,170,255,.3);border-radius:12px;padding:8px 10px;margin:6px 0}
+.tcard>div{flex:1;min-width:180px}.tcard small{display:block}.tcard .big{font-size:28px}.tcard .warn{color:#ffb36a}.tcard .acts{flex:0 0 auto;display:flex;gap:6px}
+.ttreescroll{overflow-x:auto;margin:6px 0}
+.ttree{position:relative;min-width:620px;width:100%;background:radial-gradient(ellipse at 50% 0%,rgba(90,50,140,.25),transparent 70%),linear-gradient(rgba(20,14,30,.5),rgba(10,8,16,.6));border-radius:14px;border:1px solid rgba(200,170,255,.12)}
+.ttree .tlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tlines path{fill:none;stroke:rgba(150,130,180,.28);stroke-width:5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.tlines path.trunk{stroke-width:9;stroke:rgba(140,110,90,.45)}
+.tlines path.lit{stroke:#b98aff;filter:drop-shadow(0 0 4px #a070ff)}.tlines path.trunk.lit{stroke:#d8b070;filter:drop-shadow(0 0 5px #ffb050)}
+.thub{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#3a2c22,#1c140e);border:3px solid #6a5440;color:#e8d8c0;z-index:1}
+.thub span{font-size:26px;line-height:1}.thub small{font-size:10px;line-height:1.1;max-width:76px}.thub.open{border-color:#d8b070;box-shadow:0 0 14px rgba(255,190,90,.45)}
+.tn{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;padding:0;margin:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2c2440,#15101f);border:2px solid #4a4060;color:#fff;cursor:pointer;z-index:2;min-height:0}
+.tn .ti{font-size:24px;line-height:1}
+.tn i{position:absolute;bottom:-7px;right:-8px;font-style:normal;font-size:10px;background:#15101f;border:1px solid #6a5a8a;border-radius:8px;padding:0 4px;line-height:15px}
+.tn em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:9px;font-style:normal;font-size:10.5px;white-space:nowrap;color:#d8d0e8;text-shadow:0 1px 2px #000;pointer-events:none;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.tn-passive{width:46px;height:46px}.tn-passive .ti{font-size:19px}
+.tn-choice{border-radius:14px;width:52px;height:52px;background:radial-gradient(circle,#3a2448,#170f20)}
+.tn-key{width:70px;height:70px;border-radius:16px;border-color:#8a6a30;background:radial-gradient(circle,#3a2a10,#1a1208)}.tn-key .ti{font-size:30px}
+.tn.avail{border-color:#c8b8ff;box-shadow:0 0 0 2px rgba(200,180,255,.25)}
+.tn.on{border-color:#b98aff;box-shadow:0 0 12px rgba(170,110,255,.7);background:radial-gradient(circle,#5a3a90,#231638)}
+.tn.max{border-color:#ffd34a;box-shadow:0 0 14px rgba(255,210,80,.7)}
+.tn-key.on{background:radial-gradient(circle,#8a6420,#2a1c08)}
+.tn.locked{filter:grayscale(.9) brightness(.6)}
+.tn.sel{outline:3px solid #fff;outline-offset:3px}
+.tn.focus{outline:3px solid #ffd34a;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -4028,6 +4066,142 @@ MONSTERS.spirit_harlequin = Object.assign({}, MONSTERS.bandit, { name: 'Harlequi
 SKILLS.summon_harlequin = { name: 'Harlequin Marionette', cls: 'summoner', kind: 'summon', jester: true, mp: 40, cd: 30, sum: 'spirit_harlequin', n: 2, dur: 30, pow: 1.5, hpMul: 2.4, taunt: true, icon: '🃏', desc: 'Two life-sized jester puppets dance into battle — tough, hard-hitting, and they draw enemies away from you.' };
 
 // ============================================================================
+//  ARSENAL II — 14 new mage spells, new techniques for every class, ten new
+//  weapon types, and the ECLIPSE ARTS: a top tier of skills for every class
+//  that only Ignis the Night Jester teaches (they never drop, are never sold
+//  in libraries and no trainer knows them).
+// ============================================================================
+Object.assign(SKILLS, {
+  // ---- mage: fire ----
+  scorching_ray: { name: 'Scorching Ray', cls: 'mage', kind: 'proj', mp: 14, cd: 4, pow: 2.6, n: 1, speed: 62, pierce: true, size: 0.38, element: 'fire', eff: { burn: 3 }, school: 'fire', book: true, icon: '🔆', desc: 'A searing beam that burns through every enemy in a line.' },
+  phoenix_dive: { name: 'Phoenix Dive', cls: 'mage', kind: 'dash', mp: 16, cd: 9, pow: 2.4, dist: 10, invuln: 0.35, element: 'fire', eff: { burn: 4 }, school: 'fire', book: true, icon: '🐦‍🔥', desc: 'Become a firebird and dive through your foes.' },
+  // ---- water ----
+  tidal_wave: { name: 'Tidal Wave', cls: 'mage', kind: 'melee', mp: 18, cd: 8, pow: 2.6, r: 7, arc: 2.6, element: 'water', eff: { knock: 8, slow: 3 }, school: 'water', book: true, icon: '🌊', desc: 'A crashing wave sweeps away everything in front of you.' },
+  hailstorm: { name: 'Hailstorm', cls: 'mage', kind: 'ground', mp: 26, cd: 12, pow: 0.85, r: 5, range: 16, hits: 8, element: 'water', eff: { slow: 3 }, school: 'water', book: true, icon: '🧊', desc: 'Hailstones the size of fists pound an area.' },
+  // ---- earth ----
+  boulder: { name: 'Rolling Boulder', cls: 'mage', kind: 'proj', mp: 18, cd: 9, pow: 1.6, n: 1, speed: 9, pierce: true, tick: 0.35, life: 3, size: 1.5, element: 'earth', eff: { knock: 4 }, school: 'earth', book: true, icon: '🪨', desc: 'A huge boulder that rolls through and flattens enemies.' },
+  crystal_prison: { name: 'Crystal Prison', cls: 'mage', kind: 'ground', mp: 20, cd: 12, pow: 1.8, r: 3, range: 14, element: 'earth', eff: { stun: 3 }, school: 'earth', book: true, icon: '💠', desc: 'Encase enemies in crystal, holding them for 3s.' },
+  // ---- wind ----
+  lightning_strike: { name: 'Lightning Strike', cls: 'mage', kind: 'ground', mp: 14, cd: 5, pow: 4.2, r: 2.4, range: 18, delay: 0.15, element: 'wind', eff: { stun: 1.2 }, school: 'wind', book: true, chain: ['ls_fork', 'ls_storm'], icon: '⚡', desc: 'Call a bolt of lightning down on the target.' },
+  cyclone: { name: 'Cyclone', cls: 'mage', kind: 'nova', mp: 20, cd: 9, pow: 1.2, r: 5, hits: 4, element: 'wind', eff: { knock: 3 }, school: 'wind', book: true, icon: '🌀', desc: 'A spinning wall of wind shreds everything around you.' },
+  // ---- light ----
+  radiant_burst: { name: 'Radiant Burst', cls: 'mage', kind: 'nova', mp: 20, cd: 9, pow: 2.6, r: 6, hits: 1, element: 'light', eff: { stun: 0.8 }, school: 'light', book: true, icon: '🌟', desc: 'Explode with holy light, dazzling everything nearby.' },
+  prism_beam: { name: 'Prism Beam', cls: 'mage', kind: 'proj', mp: 12, cd: 3.5, pow: 1.7, n: 3, spread: 0.18, speed: 56, pierce: true, element: 'light', school: 'light', book: true, icon: '🔷', desc: 'Three piercing rays split through a prism.' },
+  // ---- dark ----
+  soul_siphon: { name: 'Soul Siphon', cls: 'mage', kind: 'proj', mp: 12, cd: 4, pow: 2.4, n: 1, speed: 26, element: 'dark', eff: { drain: 0.5 }, school: 'dark', book: true, icon: '👻', desc: 'Rip out a piece of the target\'s soul, healing you for half the damage.' },
+  black_hole: { name: 'Black Hole', cls: 'mage', kind: 'ground', mp: 34, cd: 16, pow: 0.7, r: 5, range: 16, hits: 8, delay: 0.3, element: 'dark', eff: { slow: 4, weaken: 5 }, school: 'dark', book: true, icon: '⚫', desc: 'A collapsing star that grinds down everything caught in it.' },
+  // ---- arcane ----
+  arcane_barrage: { name: 'Arcane Barrage', cls: 'mage', kind: 'proj', mp: 16, cd: 5, pow: 0.9, n: 9, spread: 0.9, speed: 32, school: 'arcane', book: true, icon: '💫', desc: 'Nine bolts of raw arcane force in a wide fan.' },
+  mana_bomb: { name: 'Mana Bomb', cls: 'mage', kind: 'ground', mp: 30, cd: 14, pow: 5.5, r: 4.5, range: 15, delay: 1.2, school: 'arcane', book: true, icon: '🔮', desc: 'Plant a sphere of mana that detonates after a moment.' },
+
+  // ---- fighter ----
+  sunder: { name: 'Sunder', cls: 'fighter', kind: 'melee', mp: 12, cd: 6, pow: 2.8, r: 3, arc: 1.2, eff: { weaken: 6 }, book: true, icon: '🪓', desc: 'A blow that cracks armour: the target deals less damage.' },
+  titan_slam: { name: 'Titan Slam', cls: 'fighter', kind: 'ground', mp: 20, cd: 10, pow: 3.2, r: 4, range: 9, delay: 0.35, element: 'earth', eff: { stun: 1.5 }, book: true, icon: '🏔️', desc: 'Smash the ground at a point in front of you.' },
+  blade_dance: { name: 'Blade Dance', cls: 'fighter', kind: 'melee', mp: 18, cd: 8, pow: 0.85, r: 3.4, arc: 3, hits: 5, book: true, icon: '💃', desc: 'Five flowing cuts all around you.' },
+  counter_stance: { name: 'Counter Stance', cls: 'fighter', kind: 'buff', mp: 14, cd: 18, buff: { def: 0.8, str: 0.2 }, dur: 6, book: true, icon: '🤺', desc: '+80% defence and +20% attack for 6s.' },
+  warlord_banner: { name: 'Warlord\'s Banner', cls: 'fighter', kind: 'buff', mp: 24, cd: 30, buff: { str: 0.25, def: 0.25 }, dur: 15, party: true, book: true, icon: '🚩', desc: 'You and your companions gain +25% attack and defence.' },
+  storm_rush: { name: 'Storm Rush', cls: 'fighter', kind: 'dash', mp: 12, cd: 7, pow: 1.6, dist: 10, element: 'wind', book: true, chain: ['sr_spin', 'sr_break'], icon: '🌬️', desc: 'Rush forward on the wind.' },
+  // ---- archer ----
+  rain_of_fire: { name: 'Rain of Fire', cls: 'archer', kind: 'ground', mp: 20, cd: 9, pow: 0.75, r: 4.5, range: 18, hits: 6, element: 'fire', eff: { burn: 3 }, book: true, icon: '🌋', desc: 'Flaming arrows rain down on an area.' },
+  piercing_gale: { name: 'Piercing Gale', cls: 'archer', kind: 'proj', mp: 12, cd: 5, pow: 1.8, n: 3, spread: 0.3, speed: 40, pierce: true, element: 'wind', book: true, icon: '🌬️', desc: 'Three wind arrows that pierce every enemy.' },
+  thunder_arrow: { name: 'Thunder Arrow', cls: 'archer', kind: 'proj', mp: 16, cd: 7, pow: 2.4, n: 1, speed: 36, explode: 3.5, element: 'wind', eff: { stun: 1 }, book: true, icon: '🌩️', desc: 'An arrow that bursts into a stunning thunderclap.' },
+  hunters_focus: { name: 'Hunter\'s Focus', cls: 'archer', kind: 'buff', mp: 16, cd: 22, buff: { crit: 0.5, aspd: 0.2 }, dur: 10, book: true, icon: '🧿', desc: '+50% critical chance and faster shots for 10s.' },
+  venom_volley: { name: 'Venom Volley', cls: 'archer', kind: 'proj', mp: 14, cd: 6, pow: 0.9, n: 7, spread: 0.8, speed: 30, eff: { poison: 5 }, book: true, icon: '🐍', desc: 'A fan of seven poisoned arrows.' },
+  tumble_shot: { name: 'Tumble Shot', cls: 'archer', kind: 'dash', mp: 10, cd: 7, pow: 0.8, dist: 6, invuln: 0.4, book: true, chain: ['tsh_fan', 'tsh_rain'], icon: '🤸', desc: 'Tumble away, then shoot back.' },
+  // ---- beastmaster ----
+  stampede: { name: 'Stampede', cls: 'beastmaster', kind: 'nova', mp: 22, cd: 12, pow: 1.3, r: 6, hits: 4, element: 'earth', eff: { knock: 5 }, book: true, icon: '🦬', desc: 'Spirit beasts thunder through everything around you.' },
+  venom_fangs: { name: 'Venom Fangs', cls: 'beastmaster', kind: 'petbuff', mp: 16, cd: 20, buff: { str: 0.35, aspd: 0.3 }, dur: 12, book: true, icon: '🦷', desc: 'Your beasts bite harder (+35%) and faster.' },
+  whip_cyclone: { name: 'Whip Cyclone', cls: 'beastmaster', kind: 'nova', mp: 14, cd: 7, pow: 1.2, r: 4.2, hits: 3, book: true, icon: '➰', desc: 'Spin your whip around you three times.' },
+  call_of_the_wild: { name: 'Call of the Wild', cls: 'beastmaster', kind: 'buff', mp: 22, cd: 28, buff: { str: 0.25, def: 0.25, spd: 0.3 }, dur: 15, party: true, book: true, icon: '🌲', desc: 'You and your beasts gain attack, defence and speed.' },
+  beast_bolas: { name: 'Hunting Bolas', cls: 'beastmaster', kind: 'proj', mp: 10, cd: 6, pow: 1.3, n: 1, speed: 26, eff: { stun: 2.5, slow: 3 }, book: true, icon: '🪢', desc: 'Tangle an enemy\'s legs — perfect for contracts.' },
+  // ---- summoner ----
+  phantom_legion: { name: 'Phantom Pack', cls: 'summoner', kind: 'summon', mp: 30, cd: 22, sum: 'spirit_wolf', n: 4, dur: 12, pow: 0.6, book: true, icon: '🐺', desc: 'Four phantom wolves rush out for 12s.' },
+  grave_bolt: { name: 'Grave Bolt', cls: 'summoner', kind: 'proj', mp: 10, cd: 3, pow: 2.2, n: 2, spread: 0.15, speed: 30, element: 'dark', eff: { drain: 0.2 }, book: true, icon: '🪦', desc: 'Two bolts of grave-cold that steal life.' },
+  spirit_ward: { name: 'Spirit Ward', cls: 'summoner', kind: 'buff', mp: 18, cd: 24, buff: { def: 0.6 }, dur: 10, party: true, book: true, icon: '🛡️', desc: 'Spirits shield you and your allies: +60% defence.' },
+  wraith_storm: { name: 'Wraith Storm', cls: 'summoner', kind: 'ground', mp: 24, cd: 11, pow: 0.8, r: 4.5, range: 16, hits: 6, element: 'dark', eff: { weaken: 4 }, book: true, icon: '🌫️', desc: 'Shrieking wraiths circle the target area.' },
+  soul_burst: { name: 'Soul Burst', cls: 'summoner', kind: 'nova', mp: 18, cd: 8, pow: 2.2, r: 5, hits: 1, element: 'dark', book: true, icon: '💥', desc: 'Detonate the spirit energy around you.' },
+});
+// chain follow-ups for the new chain starters
+const CHAIN2 = {
+  ls_fork: { name: 'Forked Lightning', kind: 'proj', mp: 5, pow: 1.6, n: 5, spread: 1.2, speed: 50, pierce: true, element: 'wind', eff: { stun: 0.3 }, icon: '🌩️' },
+  ls_storm: { name: 'Thunderstorm', kind: 'ground', mp: 9, pow: 1.4, r: 5, range: 18, hits: 6, element: 'wind', eff: { stun: 0.5 }, icon: '⛈️' },
+  sr_spin: { name: 'Gale Spin', kind: 'nova', mp: 5, pow: 1.2, r: 4, hits: 3, element: 'wind', icon: '🌀' },
+  sr_break: { name: 'Earthbreaker', kind: 'nova', mp: 8, pow: 3.4, r: 5, hits: 1, element: 'earth', eff: { stun: 1.5 }, icon: '💢' },
+  tsh_fan: { name: 'Return Fire', kind: 'proj', mp: 4, pow: 1.2, n: 6, spread: 0.7, speed: 34, icon: '🏹' },
+  tsh_rain: { name: 'Hailing Arrows', kind: 'ground', mp: 7, pow: 1.0, r: 4, range: 16, hits: 5, icon: '☔' },
+};
+for (const k in CHAIN2) SKILLS[k] = Object.assign({ cls: 'chain', cd: 0, desc: 'A chain follow-up.' }, CHAIN2[k]);
+for (const id of ['lightning_strike', 'storm_rush', 'tumble_shot']) { const S = SKILLS[id]; for (const st of S.chain) SKILLS[st].chainOf = id; S.desc += ` ⛓ Chain: press again for ${S.chain.map(st => SKILLS[st].name).join(' → ')}.`; }
+
+// ---------------- ECLIPSE ARTS — Ignis only ----------------
+const ECLIPSE_ARTS = {
+  fighter: {
+    eclipse_cleave: { name: 'Eclipse Cleave', kind: 'melee', mp: 30, cd: 10, pow: 5.5, r: 5, arc: 3.4, element: 'dark', eff: { knock: 8, weaken: 5 }, icon: '🌑', desc: 'A black crescent that cleaves everything before you.' },
+    avatar_of_war: { name: 'Avatar of War', kind: 'buff', mp: 40, cd: 45, buff: { str: 0.8, def: 0.5, aspd: 0.3, crit: 0.2 }, dur: 15, icon: '👹', desc: '+80% attack, +50% defence, faster swings and +20% crit for 15s.' },
+    heavens_fall: { name: 'Heaven\'s Fall', kind: 'ground', mp: 45, cd: 20, pow: 8, r: 6, range: 14, delay: 0.8, element: 'light', eff: { stun: 2 }, icon: '⚔️', desc: 'A giant blade of light falls from the sky.' },
+    crimson_tempest: { name: 'Crimson Tempest', kind: 'nova', mp: 40, cd: 16, pow: 1.6, r: 6, hits: 8, element: 'fire', eff: { burn: 5 }, icon: '🌪️', desc: 'Eight blazing spins in a storm of fire.' },
+  },
+  archer: {
+    eclipse_arrow: { name: 'Eclipse Arrow', kind: 'proj', mp: 30, cd: 10, pow: 6.5, n: 1, speed: 50, pierce: true, explode: 4, element: 'dark', eff: { weaken: 5 }, icon: '🌑', desc: 'A black arrow that pierces everything and bursts at the end.' },
+    thousand_arrows: { name: 'Thousand Arrows', kind: 'ground', mp: 45, cd: 20, pow: 0.9, r: 6, range: 20, hits: 12, icon: '🌧️', desc: 'The sky goes dark with arrows.' },
+    phantom_volley: { name: 'Phantom Volley', kind: 'proj', mp: 36, cd: 14, pow: 1.8, n: 16, spread: 6.28, speed: 30, pierce: true, element: 'dark', icon: '👻', desc: 'Sixteen phantom arrows tear outwards in every direction.' },
+    starfall_shot: { name: 'Starfall Shot', kind: 'proj', mp: 28, cd: 9, pow: 2.6, n: 5, spread: 0.5, speed: 38, explode: 3, element: 'light', eff: { burn: 3 }, icon: '🌠', desc: 'Five falling-star arrows that explode on impact.' },
+  },
+  mage: {
+    starfall: { name: 'Starfall', kind: 'ground', mp: 50, cd: 18, pow: 2.2, r: 6, range: 18, hits: 7, delay: 0.4, element: 'light', eff: { stun: 0.5 }, school: 'light', icon: '🌠', desc: 'Stars rain from the heavens onto an area.' },
+    eclipse_nova: { name: 'Eclipse Nova', kind: 'nova', mp: 45, cd: 16, pow: 5, r: 8, hits: 1, element: 'dark', eff: { weaken: 6, slow: 3 }, school: 'dark', icon: '🌑', desc: 'Become an eclipse for an instant, scorching all around you.' },
+    cataclysm: { name: 'Cataclysm', kind: 'ground', mp: 60, cd: 24, pow: 10, r: 7, range: 18, delay: 1.5, element: 'fire', eff: { burn: 6, stun: 2 }, school: 'fire', icon: '☄️', desc: 'Drop a burning moon on your enemies.' },
+    absolute_zero: { name: 'Absolute Zero', kind: 'nova', mp: 50, cd: 22, pow: 3, r: 9, hits: 1, element: 'water', eff: { stun: 3.5, slow: 6 }, school: 'water', icon: '🥶', desc: 'Freeze the world around you solid.' },
+    singularity: { name: 'Singularity', kind: 'proj', mp: 45, cd: 18, pow: 1.3, n: 1, speed: 6, pierce: true, tick: 0.25, life: 5, size: 2.6, element: 'dark', eff: { slow: 4 }, school: 'arcane', icon: '🕳️', desc: 'A drifting point of nothing that devours what it touches.' },
+  },
+  beastmaster: {
+    alpha_eclipse: { name: 'Alpha Eclipse', kind: 'petbuff', mp: 40, cd: 40, buff: { str: 1.0, def: 0.6, aspd: 0.4 }, dur: 15, icon: '🌑', desc: 'Your beasts become eclipse-touched: double damage, +60% defence, faster.' },
+    spirit_stampede: { name: 'Spirit Stampede', kind: 'nova', mp: 40, cd: 16, pow: 1.8, r: 7, hits: 5, element: 'earth', eff: { knock: 6 }, icon: '🐘', desc: 'A herd of eclipse spirits tramples everything around you.' },
+    apex_howl: { name: 'Apex Howl', kind: 'nova', mp: 35, cd: 22, pow: 1.2, r: 8, hits: 1, eff: { stun: 3.5, weaken: 6 }, icon: '🐺', desc: 'A howl that freezes every enemy in terror.' },
+    eclipse_lash: { name: 'Eclipse Lash', kind: 'melee', mp: 28, cd: 9, pow: 1.6, r: 5.5, arc: 2.6, hits: 4, element: 'dark', eff: { drain: 0.2 }, icon: '➰', desc: 'Four sweeping lashes of shadow that steal life.' },
+  },
+  summoner: {
+    eclipse_legion: { name: 'Eclipse Legion', kind: 'summon', mp: 55, cd: 45, sum: 'spirit_skeleton', n: 6, dur: 25, pow: 0.9, hpMul: 1.8, icon: '💀', desc: 'Raise six eclipse knights for 25s.' },
+    soul_eclipse: { name: 'Soul Eclipse', kind: 'ground', mp: 45, cd: 18, pow: 6, r: 6, range: 16, delay: 0.6, element: 'dark', eff: { weaken: 6 }, icon: '🌑', desc: 'A black sun burns souls at the target.' },
+    pact_overload: { name: 'Pact Overload', kind: 'sumbuff', mp: 35, cd: 30, buff: { str: 1.5 }, dur: 10, icon: '⚡', desc: 'Summons deal +150% damage for 10s.' },
+    reaper_call: { name: 'Reaper\'s Call', kind: 'summon', mp: 60, cd: 50, sum: 'spirit_drake', n: 2, dur: 25, pow: 1.3, hpMul: 2, icon: '🐉', desc: 'Two eclipse drakes answer your call.' },
+  },
+};
+for (const cls in ECLIPSE_ARTS) for (const id in ECLIPSE_ARTS[cls]) SKILLS[id] = Object.assign({ cls, jester: true, eclipseArt: true }, ECLIPSE_ARTS[cls][id], { desc: '🌑 Eclipse art. ' + ECLIPSE_ARTS[cls][id].desc });
+
+// spell power: mages hit much harder with their spells (and Eclipse arts are stronger still)
+function spellMult(id) {
+  const S = SKILLS[id]; if (!S) return 1;
+  const base = S.chainOf ? SKILLS[S.chainOf] : S;
+  let m = 1;
+  if (P.cls === 'mage' && base && base.cls === 'mage') m = 1.45 + Math.min(0.45, (P.stats.int || 0) * 0.0018);
+  if (base && base.eclipseArt) m *= 1.15;
+  return m;
+}
+
+// ---------------- new weapons ----------------
+Object.assign(WEAPON_DEFS, {
+  rapier: { icon: '🤺', label: 'Rapier', atk: 0.8, oneH: true, kind: 'thrust', range: 3.4, cd: 0.36, knock: 0.6, crit: 0.18, desc: 'Lightning-quick lunges, +18% crit.', names: ['Foil', 'Rapier', 'Duelling Rapier', 'Estoc', 'Swiftsting', 'Dragon Rapier', 'Starpiercer', 'Seraph Rapier', 'Void Rapier'] },
+  twinblades: { icon: '⚔️', label: 'Twin Blades', atk: 0.75, kind: 'melee', range: 2.5, cd: 0.5, arc: 1.4, hits: 2, knock: 0.8, desc: 'Two-handed pair. Every swing hits twice.', names: ['Twin Knives', 'Twin Blades', 'Paired Sabres', 'Wind & Fire', 'Twin Fangs', 'Dragon Twins', 'Sun & Moon', 'Seraph Twins', 'Void Twins'] },
+  chakram: { icon: '⭕', label: 'Chakram', atk: 0.9, oneH: true, kind: 'boomerang', hold: 'throw', cd: 0.7, range: 15, speed: 26, size: 0.45, element: 'wind', desc: 'A wind-edged ring that flies out and back.', names: ['Ring Blade', 'Chakram', 'War Chakram', 'Gale Ring', 'Razor Halo', 'Dragon Chakram', 'Sun Wheel', 'Seraph Chakram', 'Void Chakram'] },
+  blowgun: { icon: '🎋', label: 'Blowgun', atk: 0.55, kind: 'proj', cd: 0.42, range: 16, speed: 38, size: 0.2, col: [0.5, 0.9, 0.3], eff: { poison: 4 }, effChance: 0.5, desc: 'Quick darts; half of them poison.', names: ['Reed Pipe', 'Blowgun', 'Hunter\'s Pipe', 'Viper Pipe', 'Jungle Fang', 'Dragon Pipe', 'Nightshade', 'Seraph Pipe', 'Void Pipe'] },
+  lantern: { icon: '🏮', label: 'Spirit Lantern', atk: 1.1, kind: 'proj', hold: 'cast', cd: 0.8, range: 16, speed: 16, size: 0.5, element: 'fire', explode: 1.6, eff: { burn: 2 }, effChance: 0.35, desc: 'Lobs bursting will-o\'-wisps that may burn.', names: ['Candle Lamp', 'Spirit Lantern', 'Wisp Lantern', 'Ember Lamp', 'Soulfire Lantern', 'Dragonflame Lamp', 'Sunlantern', 'Seraph Lantern', 'Void Lantern'] },
+  runeblade: { icon: '🗡️', label: 'Runeblade', atk: 1.05, oneH: true, kind: 'melee', range: 2.8, cd: 0.6, arc: 1.3, knock: 1.2, element: 'light', desc: 'A spellsword: rune-lit cuts of light.', names: ['Etched Blade', 'Runeblade', 'Glyph Sword', 'Sigil Edge', 'Arcblade', 'Dragonrune', 'Starrune', 'Seraph Runeblade', 'Void Runeblade'] },
+  harpoon: { icon: '🔱', label: 'Harpoon', atk: 1.25, kind: 'thrust', range: 4.4, cd: 0.75, knock: 2, eff: { slow: 2 }, effChance: 0.4, desc: 'Two-handed. The longest reach; may slow.', names: ['Gig', 'Harpoon', 'Whaling Harpoon', 'Barbed Harpoon', 'Leviathan Hook', 'Dragon Harpoon', 'Tidecaller', 'Seraph Harpoon', 'Void Harpoon'] },
+  bolas: { icon: '🪢', label: 'Bolas', atk: 0.8, oneH: true, kind: 'proj', hold: 'throw', cd: 0.7, range: 14, speed: 24, size: 0.35, col: [0.75, 0.6, 0.4], eff: { stun: 1 }, effChance: 0.3, desc: 'Weighted cords that may tangle a foe.', names: ['Stones & Cord', 'Bolas', 'Hunting Bolas', 'Iron Bolas', 'Snare Bolas', 'Dragon Bolas', 'Sky Bolas', 'Seraph Bolas', 'Void Bolas'] },
+  censer: { icon: '🪔', label: 'Censer', atk: 0.9, kind: 'proj', hold: 'cast', cd: 0.65, range: 17, speed: 18, size: 0.45, element: 'dark', eff: { drain: 0.08 }, desc: 'Swings out soul-smoke that steals life.', names: ['Thurible', 'Censer', 'Smoke Censer', 'Spirit Censer', 'Soul Censer', 'Dragon Censer', 'Moon Censer', 'Seraph Censer', 'Void Censer'] },
+  idol: { icon: '🗿', label: 'Spirit Idol', atk: 0.55, oneH: true, kind: 'proj', hold: 'cast', cd: 0.55, range: 17, speed: 30, size: 0.3, n: 2, spread: 0.2, element: 'light', desc: 'Its carved eyes fire twin rays.', names: ['Carved Idol', 'Spirit Idol', 'Totem Idol', 'Watcher Idol', 'Oracle Idol', 'Dragon Idol', 'Sun Idol', 'Seraph Idol', 'Void Idol'] },
+});
+CLASS_WEAPONS.fighter.push('rapier', 'twinblades');
+CLASS_WEAPONS.archer.push('chakram', 'blowgun');
+CLASS_WEAPONS.mage.push('lantern', 'runeblade');
+CLASS_WEAPONS.beastmaster.push('harpoon', 'bolas');
+if (CLASS_WEAPONS.summoner) CLASS_WEAPONS.summoner.push('censer', 'idol');
+for (const k of ['rapier', 'twinblades', 'chakram', 'blowgun', 'lantern', 'runeblade', 'harpoon', 'bolas', 'censer', 'idol']) {
+  const W = WEAPON_DEFS[k]; if (W.oneH) ONE_HANDED[k] = true; WEAPON_NAMES[k] = W.names; WEAPON_ATTACK[k] = { attack: 'custom', range: W.range || 3, cd: W.cd };
+}
+
+// ============================================================================
 //  WORLD — biomes, terrain chunks, props, forage nodes, cities, day/night
 // ============================================================================
 var STRUCTS = [];
@@ -7572,6 +7746,81 @@ function buildCreature(type, element, evolved) {
 }
 
 // ============================================================================
+//  Models for the Arsenal II weapons. Same convention as 03g: grip at the
+//  origin, the business end along +y.
+// ============================================================================
+{
+  const _wm = weaponMesh;
+  const W2 = {
+    rapier: (mb, mc, wood, gold, gem) => {
+      mb.cyl(0, -0.22, 0, 0.026, 0.026, 0.26, 7, hexRGB(0x3a2a1e)); mb.mat(10);
+      for (let i = 0; i < 10; i++) { const a0 = i / 10 * 3.14, a1 = (i + 1) / 10 * 3.14; segm(mb, [Math.cos(a0) * 0.1, 0.06 + Math.sin(a0) * 0.06 - 0.03, 0.03], [Math.cos(a1) * 0.1, 0.06 + Math.sin(a1) * 0.06 - 0.03, 0.03], 0.008, 0.008, gold, 4, false); }
+      mb.cyl(0, 0.03, 0, 0.07, 0.07, 0.02, 10, gold); mb.cyl(0, 0.05, 0, 0.012, 0.004, 1.05, 4, mc);
+      mb.sphere(0, -0.25, 0, 0.035, 0.035, 0.035, 7, gold); if (gem) mb.mat(0).glow(1).sphere(0, 0.06, 0.045, 0.02, 0.02, 0.02, 6, gem).glow(0);
+    },
+    twinblades: (mb, mc, wood, gold, gem) => {
+      for (const s of [-1, 1]) { mb.setM(M4.trs(s * 0.08, 0, 0, 0, 0, s * 0.12, 1, 1, 1)); mb.cyl(0, -0.15, 0, 0.025, 0.025, 0.2, 6, hexRGB(0x2a2228)); mb.mat(10).box(0, 0.05, 0, 0.12, 0.025, 0.04, gold);
+        mb.quad([-0.03, 0.07, 0], [0.03, 0.07, 0.008], [0.015, 0.62, 0], [-0.03, 0.55, 0], mc); mb.quad([0.03, 0.07, -0.008], [-0.03, 0.07, 0], [-0.03, 0.55, 0], [0.015, 0.62, 0], mc); mb.mat(0); }
+      mb.setM(null); if (gem) mb.glow(1).sphere(0, 0, 0, 0.025, 0.025, 0.025, 6, gem).glow(0);
+    },
+    chakram: (mb, mc, wood, gold, gem) => {
+      mb.mat(10); const R0 = 0.24;
+      for (let i = 0; i < 16; i++) { const a0 = i / 16 * 6.283, a1 = (i + 1) / 16 * 6.283; segm(mb, [Math.cos(a0) * R0, 0.2 + Math.sin(a0) * R0, 0], [Math.cos(a1) * R0, 0.2 + Math.sin(a1) * R0, 0], 0.03, 0.03, mc, 5, false); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; mb.tri([Math.cos(a - 0.15) * R0, 0.2 + Math.sin(a - 0.15) * R0, 0], [Math.cos(a) * (R0 + 0.09), 0.2 + Math.sin(a) * (R0 + 0.09), 0], [Math.cos(a + 0.15) * R0, 0.2 + Math.sin(a + 0.15) * R0, 0], mc); }
+      mb.mat(0); mb.box(0, -0.05, 0, 0.18, 0.05, 0.03, hexRGB(0x5a3a22)); if (gem) mb.glow(1).sphere(0, 0.2, 0, 0.04, 0.04, 0.02, 6, gem).glow(0);
+    },
+    blowgun: (mb, mc, wood, gold, gem) => {
+      mb.cyl(0, -0.3, 0, 0.03, 0.026, 1.25, 8, hexRGB(0x7a8a4a)); for (let i = 0; i < 4; i++) mb.cyl(0, -0.2 + i * 0.3, 0, 0.034, 0.034, 0.03, 8, hexRGB(0x4a5a2a));
+      mb.mat(10).cyl(0, 0.92, 0, 0.034, 0.03, 0.05, 8, mc); mb.mat(0); mb.cyl(0, 0.97, 0, 0.012, 0.012, 0.01, 6, [0, 0, 0]);
+      mb.swayW(0.5); for (const s of [-1, 1]) mb.box(s * 0.04, 0.2, 0, 0.012, 0.18, 0.012, [0.8, 0.3, 0.25]); mb.swayW(0);
+    },
+    lantern: (mb, mc, wood, gold, gem) => {
+      mb.cyl(0, -0.4, 0, 0.025, 0.03, 1.05, 7, wood); mb.mat(10); segm(mb, [0, 0.62, 0], [0.22, 0.7, 0], 0.018, 0.018, gold, 5, false); segm(mb, [0.22, 0.7, 0], [0.22, 0.6, 0], 0.012, 0.012, gold, 4, false);
+      mb.cyl(0.22, 0.52, 0, 0.09, 0.08, 0.03, 8, gold); mb.cyl(0.22, 0.32, 0, 0.1, 0.09, 0.03, 8, gold);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283; mb.cyl(0.22 + Math.cos(a) * 0.085, 0.33, Math.sin(a) * 0.085, 0.01, 0.01, 0.2, 4, gold); }
+      mb.mat(0); mb.glow(1.6).sphere(0.22, 0.43, 0, 0.065, 0.08, 0.065, 8, gem || [1, 0.6, 0.2]).glow(0);
+    },
+    runeblade: (mb, mc, wood, gold, gem) => {
+      mb.cyl(0, -0.25, 0, 0.03, 0.03, 0.3, 7, hexRGB(0x2a2a3a)); mb.mat(10).rbox(0, 0.06, 0, 0.32, 0.05, 0.07, gold, 0.4);
+      mb.quad([-0.045, 0.09, 0], [0.045, 0.09, 0.01], [0.03, 0.95, 0], [-0.045, 0.85, 0], mc); mb.quad([0.045, 0.09, -0.01], [-0.045, 0.09, 0], [-0.045, 0.85, 0], [0.03, 0.95, 0], mc);
+      mb.mat(0); mb.glow(1.3); for (let i = 0; i < 5; i++) { mb.box(0, 0.2 + i * 0.14, 0.009, 0.03, 0.05, 0.004, gem || [0.5, 0.8, 1]); mb.box(0, 0.2 + i * 0.14, -0.009, 0.03, 0.05, 0.004, gem || [0.5, 0.8, 1]); } mb.glow(0);
+    },
+    harpoon: (mb, mc, wood, gold, gem) => {
+      mb.cyl(0, -0.8, 0, 0.032, 0.036, 2.2, 7, wood); mb.mat(10); mb.cyl(0, 1.38, 0, 0.05, 0, 0.4, 6, mc);
+      for (const s of [-1, 1]) mb.quad([0, 1.42, 0], [s * 0.12, 1.32, 0], [s * 0.1, 1.48, 0], [0, 1.52, 0], mc);
+      for (let i = 0; i < 3; i++) mb.cyl(0, 1.0 + i * 0.12, 0, 0.042, 0.042, 0.03, 7, hexRGB(0x8a7a5a)); mb.mat(0);
+      if (gem) mb.glow(1).sphere(0, 1.25, 0, 0.035, 0.035, 0.035, 6, gem).glow(0);
+    },
+    bolas: (mb, mc, wood, gold, gem) => {
+      mb.mat(10); const ends = [[0.22, 0.32, 0], [-0.2, 0.36, 0.05], [0, 0.5, -0.05]];
+      for (const e of ends) { segm(mb, [0, 0.02, 0], e, 0.012, 0.012, hexRGB(0x8a6a4a), 4, false); mb.sphere(e[0], e[1], e[2], 0.07, 0.07, 0.07, 8, mc); }
+      mb.mat(0); mb.sphere(0, 0, 0, 0.03, 0.03, 0.03, 6, hexRGB(0x6a4a2e));
+    },
+    censer: (mb, mc, wood, gold, gem) => {
+      mb.mat(10); mb.cyl(0, -0.25, 0, 0.025, 0.025, 0.4, 7, gold); mb.swayW(0.4);
+      for (let i = 0; i < 6; i++) mb.sphere(0, 0.18 + i * 0.05, 0, 0.012, 0.018, 0.012, 4, gold); mb.swayW(0);
+      mb.cyl(0, 0.48, 0, 0.12, 0.13, 0.12, 10, mc); mb.cyl(0, 0.6, 0, 0.13, 0.05, 0.1, 10, mc); mb.sphere(0, 0.72, 0, 0.03, 0.03, 0.03, 6, gold);
+      mb.mat(0); mb.glow(1.2); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; mb.box(Math.cos(a) * 0.125, 0.54, Math.sin(a) * 0.125, 0.03, 0.04, 0.03, gem || [0.6, 0.3, 1]); } mb.glow(0);
+    },
+    idol: (mb, mc, wood, gold, gem) => {
+      mb.mat(9); mb.box(0, -0.05, 0, 0.2, 0.42, 0.16, mc.map(v => v * 0.7 + 0.15)); mb.box(0, 0.37, 0, 0.24, 0.08, 0.18, mc.map(v => v * 0.6 + 0.1));
+      mb.mat(0); mb.box(0, 0.12, 0.081, 0.12, 0.03, 0.01, [0.1, 0.08, 0.06]); mb.glow(1.4); for (const s of [-1, 1]) mb.box(s * 0.05, 0.24, 0.083, 0.035, 0.035, 0.01, gem || [1, 0.85, 0.4]); mb.glow(0);
+      mb.mat(10); mb.box(0, 0.45, 0, 0.08, 0.08, 0.08, gold); mb.mat(0);
+    },
+  };
+  weaponMesh = function (type, tier) {
+    if (!W2[type]) return _wm(type, tier);
+    const _ps = MB.autoSmooth; MB.autoSmooth = true;
+    try {
+      const T = TIERS[clamp(tier, 0, MAX_TIER)], mc = hexRGB(T.col), wood = hexRGB(0x6b4a2e), gold = hexRGB(0xd8b04a), mb = new MB();
+      const gem = T.glow ? hexRGB(T.glow) : tier >= 5 ? hexRGB(0xff9030) : tier >= 4 ? hexRGB(0x60e0ff) : tier >= 3 ? hexRGB(0xe04050) : null;
+      W2[type](mb, mc, wood, gold, gem); mb.setM(null);
+      return mb.build();
+    } finally { MB.autoSmooth = _ps; }
+  };
+}
+
+// ============================================================================
 //  NET — online co-op through the artifact "room" capability.
 //  One player hosts (authoritative monsters, time of day); others join with
 //  a 5-letter code. Each player keeps their own character, bag and loot.
@@ -8719,7 +8968,7 @@ function randomBook(e) {
   }
   // class books: favour own class; mage books favour monster element school
   const own = Math.random() < 0.65 ? P.cls : Object.keys(CLASSES)[(Math.random() * Object.keys(CLASSES).length) | 0];
-  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon);
+  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon && !SKILLS[k].jester);
   if (own === 'mage' && Math.random() < 0.6) { const el = pool.filter(k => SKILLS[k].school === e.element); if (el.length) pool = el; }
   return makeBook('skill', pool[(Math.random() * pool.length) | 0]);
 }
@@ -8806,7 +9055,7 @@ function addSkillXp(id, amt) {
 function addBuff(list, id, v, dur) { const ex = list.find(b => b.id === id); if (ex) { ex.t = dur; ex.v = v; } else list.push({ id, v, t: dur, max: dur }); }
 function castSkill(caster, id, lv, aim) {
   const sk = skillAt(id, lv), isP = caster === P;
-  const atk = isP ? pStats().atk : caster.atk * (1 + buffSum(caster, 'str'));
+  const atk = isP ? pStats().atk * (typeof spellMult === 'function' ? spellMult(id) : 1) : caster.atk * (1 + buffSum(caster, 'str'));
   const element = sk.element || 'none';
   const dir = aim.ang, cx = caster.x, cz = caster.z, cy = (caster.y || 0) + 1.1;
   const col = element !== 'none' ? EL[element].col : [1, 0.95, 0.8];
@@ -8898,7 +9147,7 @@ function playerAttack() {
     slashFx(P.x, P.y, P.z, dir, C.range, C.attack === 'whip' ? [0.9, 0.7, 0.4] : [1, 1, 1]);
     for (const t of targetsNear(P.x, P.z, C.range, 'ally')) { const a = Math.atan2(t.x - P.x, t.z - P.z); if (Math.abs(angDiff(dir, a)) < 1.0) applyHit(P, t, st.atk, { knock: 1.5, dir }); }
   } else if (C.attack === 'arrow') fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.2, P.z + Math.cos(dir) * 0.6, dir, { speed: 30, dmg: st.atk, size: 0.3, arrow: true, range: C.range });
-  else fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.3, P.z + Math.cos(dir) * 0.6, dir, { speed: 22, dmg: st.atk * 0.9, size: 0.35, col: [0.7, 0.6, 1], range: C.range });
+  else fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.3, P.z + Math.cos(dir) * 0.6, dir, { speed: 24, dmg: st.atk * 1.15, size: 0.42, col: [0.7, 0.6, 1], range: C.range, mbolt: true });
 }
 function useSlot(i) {
   const id = P.slots[i]; if (!id || G.scene !== 'world') return;
@@ -10849,7 +11098,12 @@ const UI = {
   // ---------- modal framework ----------
   open(title, body, opts = {}) {
     this._backFn = null;
-    const same = this.panel === (opts.id || title) && this.modal.style.display === 'flex', keep = same ? this.modal.querySelector('.pbody')?.scrollTop : 0;
+    const same = this.panel === (opts.id || title) && this.modal.style.display === 'flex';
+    // remember where you were in each panel (and tab) so re-drawing it after buying, selling,
+    // equipping or a quantity pop-up keeps your place instead of jumping to the top
+    this._saveScroll();
+    const key = (opts.id || title) + ':' + (opts.tab || ''), mem = (this._scrollMem || {})[key], recent = mem && performance.now() - mem.t < 30000;
+    const keep = recent ? mem.y : 0;
     if (!same) this._qtyMem = {};
     this.panel = opts.id || title; G.paused = !!opts.pause;
     this.modal.innerHTML = ''; this.modal.style.display = 'flex';
@@ -10860,12 +11114,25 @@ const UI = {
     box.appendChild(head); const content = h('div', 'pbody'); box.appendChild(content);
     if (typeof body === 'string') content.innerHTML = body; else content.appendChild(body);
     this.modal.appendChild(box);
+    this._panelKey = key;
     this.focusFirst();
-    if (keep) content.scrollTop = keep;
+    if (keep) {
+      content.scrollTop = keep;
+      // put the controller focus back on the same button (or the first one in view)
+      const els = this.navEls(); els.forEach(e => e.classList.remove('focus'));
+      const f = (recent && mem.fi >= 0 && els[mem.fi]) || els.find(e => e.getBoundingClientRect().top >= content.getBoundingClientRect().top) || els[0];
+      if (f) f.classList.add('focus');
+    }
+    content.addEventListener('scroll', () => this._saveScroll(), { passive: true });
     if (!opts.silent && !same) AUDIO.ui('open');
     return content;
   },
-  closeAll() { this.modal.style.display = 'none'; this.modal.innerHTML = ''; this.panel = null; G.paused = false; if (G.place && !this._keepPlace) G.place = G.place; },
+  _saveScroll() {
+    const pb = this.modal && this.modal.style.display === 'flex' && this.modal.querySelector('.pbody'); if (!pb || !this._panelKey) return;
+    const els = this.navEls(), fi = els.findIndex(e => e.classList.contains('focus'));
+    (this._scrollMem = this._scrollMem || {})[this._panelKey] = { y: pb.scrollTop, fi, t: performance.now() };
+  },
+  closeAll() { this._saveScroll(); this.modal.style.display = 'none'; this.modal.innerHTML = ''; this.panel = null; G.paused = false; if (G.place && !this._keepPlace) G.place = G.place; },
   isOpen() { return !!this.panel; },
   focusFirst() { const els = this.navEls(); els.forEach(e => e.classList.remove('focus')); const f = els.find(e => !e.classList.contains('tab') && !e.classList.contains('close')) || els[0]; if (f) { f.classList.add('focus'); } },
   navEls() { return [...this.modal.querySelectorAll('[data-nav]')].filter(e => e.offsetParent !== null && !e.disabled); },
@@ -11482,7 +11749,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.10';
+const GAME_VERSION = '1.11';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -15057,7 +15324,7 @@ function skillKillXp(e) {
   UI.shopStock = function (type, city) {
     const out = _ss.apply(this, arguments);
     if (type === 'magic' && CLASSES[P.cls]) {
-      const want = Object.keys(SKILLS).filter(k => SKILLS[k].cls === P.cls && SKILLS[k].book && !SKILLS[k].dungeon && !SKILLS[k].ult && !P.skills[k]);
+      const want = Object.keys(SKILLS).filter(k => SKILLS[k].cls === P.cls && SKILLS[k].book && !SKILLS[k].dungeon && !SKILLS[k].ult && !SKILLS[k].jester && !P.skills[k]);
       const rnd = mulberry((city.x | 0) * 7 + G.day * 3 + 11);
       for (let i = want.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [want[i], want[j]] = [want[j], want[i]]; }
       for (const id of want.slice(0, 4).reverse()) { const b = makeBook('skill', id); out.unshift({ obj: () => makeBook('skill', id), preview: b, price: b.value * 3 }); }
@@ -15604,6 +15871,16 @@ function genTraps(D, f, F, mode) {
       else if (!c.cor) { } else continue;
       if (c.cor && isF(pi, pj) && (pi !== c.i || pj !== c.j)) T.pair = { i: pi + 0.5, j: pj + 0.5 };
     }
+    if (k === 'dart') {
+      // darts fly across a corridor from launchers set into the walls on both sides
+      if (!c.cor) continue;
+      const runZ = isF(c.i, c.j - 1) && isF(c.i, c.j + 1), runX = isF(c.i - 1, c.j) && isF(c.i + 1, c.j);
+      if (runZ === runX) continue;                                         // junctions and dead ends: no
+      const ax = runZ ? 'x' : 'z', step = (d) => runZ ? [c.i + d, c.j] : [c.i, c.j + d];
+      let lo = 0, hi = 0; while (lo > -4 && isF(...step(lo - 1))) lo--; while (hi < 4 && isF(...step(hi + 1))) hi++;
+      if (isF(...step(lo - 1)) || isF(...step(hi + 1))) continue;           // must end in walls on both sides
+      T.dart = { ax, a: (ax === 'x' ? c.i : c.j) + lo, b: (ax === 'x' ? c.i : c.j) + hi + 1 };   // wall faces, in cells
+    }
     if (k === 'pit') pits++;
     used.push(c); out.traps.push(T);
   }
@@ -15613,9 +15890,17 @@ function genTraps(D, f, F, mode) {
     const want = f >= 40 ? 3 : 2;
     for (let t = 0; t < 60 && out.levers.length < want && rooms.length; t++) {
       const r = rooms[(rnd() * rooms.length) | 0]; if (out.levers.some(l => l.r === r)) continue;
-      const li = r.x + 0.8 + rnd() * (r.w - 1.6), lj = r.z + 0.25;              // against the room's north wall
+      // pick an edge cell of the room whose outside neighbour is solid wall (not a doorway)
+      const edges = [];
+      for (let i = r.x; i < r.x + r.w; i++) { if (!isF(i, r.z - 1)) edges.push([i, r.z, 0, 1]); if (!isF(i, r.z + r.h)) edges.push([i, r.z + r.h - 1, 0, -1]); }
+      for (let j = r.z; j < r.z + r.h; j++) { if (!isF(r.x - 1, j)) edges.push([r.x, j, 1, 0]); if (!isF(r.x + r.w, j)) edges.push([r.x + r.w - 1, j, -1, 0]); }
+      if (!edges.length) continue;
+      const [ei, ej, nx, nz] = edges[(rnd() * edges.length) | 0];
+      // (nx,nz) points from the wall into the room; the lever sits just off the wall face
+      const li = ei + 0.5 - nx * 0.45, lj = ej + 0.5 - nz * 0.45;
       if (F.chests.some(c => Math.abs(c.i - li) < 1.4 && Math.abs(c.j - lj) < 1.4)) continue;
-      out.levers.push({ r, i: li, j: lj });
+      if (out.levers.some(l => Math.abs(l.i - li) < 3 && Math.abs(l.j - lj) < 3)) continue;
+      out.levers.push({ r, i: li, j: lj, yaw: Math.atan2(nx, nz) });
     }
     if (out.levers.length < 2) out.levers = [];
   }
@@ -15624,6 +15909,7 @@ function genTraps(D, f, F, mode) {
 
 // ---------------- meshes ----------------
 let TRAPM = null;
+const LEVER_UP = 0.55, LEVER_DOWN = 2.45;   // handle pitch about the plate's x axis (+ tilts the tip out of the wall)
 function trapMeshes() {
   if (TRAPM) return TRAPM;
   const M = {}, mk = fn => { const mb = new MB(); mb.smooth = false; fn(mb); return mb.build(); };
@@ -15644,7 +15930,14 @@ function bakeTraps(D, T, th) {
       // a flagstone a shade darker than its neighbours, pierced with small holes
       mb.mat(th.fmat); mb.box(x, y - 0.27, z, 2.3, 0.3, 2.3, fc.map(v => v * 0.8));
       mb.mat(0); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) mb.cyl(x - 0.9 + a * 0.6, y + 0.031, z - 0.9 + b * 0.6, 0.07, 0.07, 0.01, 6, [0.04, 0.04, 0.04]);
-      if (t.k === 'dart') for (const s of [-1, 1]) { mb.mat(9); mb.box(x + s * 1.45, y + 0.9, z, 0.12, 0.3, 0.6, fc.map(v => v * 0.55)); mb.mat(0); for (let q = -1; q <= 1; q++) mb.cyl(x + s * 1.38, y + 1.05, z + q * 0.18, 0.035, 0.035, 0.02, 5, [0, 0, 0]); }
+      if (t.k === 'dart' && t.dart) for (const end of [t.dart.a, t.dart.b]) {
+        // a carved stone face in the wall with three dark dart slits, facing across the corridor
+        const sgn = end === t.dart.a ? 1 : -1, wx = t.dart.ax === 'x' ? dwx(D, end) : x, wz = t.dart.ax === 'z' ? dwz(D, end) : z;
+        mb.setM(M4.trs(wx, y, wz, 0, t.dart.ax === 'x' ? (sgn > 0 ? Math.PI / 2 : -Math.PI / 2) : (sgn > 0 ? 0 : Math.PI), 0, 1, 1, 1));
+        mb.mat(9); mb.box(0, 0.75, 0.04, 0.9, 0.7, 0.1, fc.map(v => v * 0.6)); mb.box(0, 1.42, 0.06, 0.6, 0.12, 0.14, fc.map(v => v * 0.5));
+        mb.mat(0); for (let q = -1; q <= 1; q++) mb.box(q * 0.22, 1.0, 0.1, 0.1, 0.1, 0.02, [0.02, 0.02, 0.02]);
+        mb.glow(0.5); mb.box(0, 0.86, 0.1, 0.12, 0.08, 0.02, [0.4, 0.9, 0.3]); mb.glow(0); mb.setM(null);
+      }
     } else if (t.k === 'flame' || t.k === 'gas') {
       for (const p of [t, t.pair].filter(Boolean)) {
         const px = dwx(D, p.i), pz = dwz(D, p.j);
@@ -15664,9 +15957,11 @@ function bakeTraps(D, T, th) {
     }
   }
   for (const l of T.levers) {
-    const x = dwx(D, l.i), z = dwz(D, l.j);
-    mb.mat(9); mb.box(x, y + 0.6, z - 0.05, 0.7, 0.9, 0.25, [0.32, 0.3, 0.3]); mb.box(x, y, z + 0.05, 0.5, 0.6, 0.45, [0.28, 0.26, 0.26]);
-    mb.mat(0); mb.glow(0.6); mb.box(x, y + 1.15, z + 0.09, 0.2, 0.2, 0.02, [0.8, 0.4, 1]); mb.glow(0);
+    // local frame: +z points out of the wall into the room; the plate's back is flush with the wall face
+    mb.setM(M4.trs(dwx(D, l.i), y, dwz(D, l.j), 0, l.yaw || 0, 0, 1, 1, 1));
+    mb.mat(9); mb.box(0, 0.35, -0.1, 0.75, 1.15, 0.2, [0.32, 0.3, 0.3]); mb.box(0, 0, 0.05, 0.5, 0.35, 0.3, [0.28, 0.26, 0.26]);
+    mb.mat(10); mb.box(0, 0.62, 0.02, 0.22, 0.26, 0.12, [0.25, 0.24, 0.26]);
+    mb.mat(0); mb.glow(0.6); mb.box(0, 1.25, 0.005, 0.22, 0.22, 0.02, [0.8, 0.4, 1]); mb.glow(0); mb.setM(null);
   }
   return mb.build();
 }
@@ -15745,11 +16040,8 @@ function trapsTick(dt) {
         if (t.tt > 0.4 && t.tt - dt <= 0.4) { AUDIO.sfx('swing', 0.9, { x: t.x, y: DUN_Y, z: t.z }); emit(t.x, DUN_Y + 0.3, t.z, 14, [0.7, 0.7, 0.7], { speed: 2, up: 3, life: 0.4, size: 0.1 }); }
         if (t.tt > 3) t.armed = true;
       } else if (t.k === 'dart') {
-        if (t.tt > 0.25 && t.tt - dt <= 0.25) {
-          AUDIO.sfx('bow', 0.9, { x: t.x, y: DUN_Y, z: t.z });
-          for (const s of [-1, 1]) for (let q = 0; q < 6; q++) emit(t.x + s * 1.35, DUN_Y + 1.05, t.z + (Math.random() - 0.5) * 0.4, 1, [0.4, 0.8, 0.3], { vx: -s * 30, vy: 0, vz: 0, grav: 0, drag: 0, life: 0.09, size: 0.07 });
-          for (const e of trapVictims(t, 1.5)) trapHurt(t, e, 0.06, { poison: 5 });
-        }
+        if (t.tt - dt <= 0 && t.dart) for (const e of [t.dart.A, t.dart.B]) { const wx = t.dart.ax === 'x' ? e : t.x, wz = t.dart.ax === 'z' ? e : t.z; emit(wx, DUN_Y + 1.0, wz, 8, [0.5, 1, 0.35], { speed: 0.6, up: 0.6, life: 0.4, size: 0.08 }); }
+        if (t.tt > 0.35 && t.tt - dt <= 0.35) fireDarts(t);
         if (t.tt > 3.5) t.armed = true;
       } else if (t.tt > 7) t.armed = true;
       continue;
@@ -15776,6 +16068,18 @@ function trapsTick(dt) {
       continue;
     }
     if (t.k === 'pit' && t.armed && onPlate(P, t, 1.05) && P.invuln <= 0) trapFire(t);
+  }
+}
+// the volley: three darts from each wall launcher, flying across the corridor through the plate
+function fireDarts(t) {
+  AUDIO.sfx('bow', 0.9, { x: t.x, y: DUN_Y, z: t.z });
+  const st = pStats(), dmg = st.maxHp * 0.022 * trapMult() * (60 + st.def) / 60, src = trapSrc(t);
+  if (!t.dart) { for (const e of trapVictims(t, 1.5)) trapHurt(t, e, 0.06, { poison: 5 }); return; }
+  const span = Math.abs(t.dart.B - t.dart.A) + 0.6;
+  for (const [from, dir] of [[t.dart.A, 1], [t.dart.B, -1]]) for (let q = -1; q <= 1; q++) {
+    const sx = t.dart.ax === 'x' ? from + dir * 0.15 : t.x + q * 0.55, sz = t.dart.ax === 'z' ? from + dir * 0.15 : t.z + q * 0.55;
+    const ang = t.dart.ax === 'x' ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI);
+    G.pending.push({ t: (q + 1) * 0.06, fn: () => fireProj(src, sx, DUN_Y + 0.85 + (q + 1) * 0.18, sz, ang, { speed: 24, dmg: trapMode() === 'mild' ? dmg * 0.5 : dmg, size: 0.32, arrow: true, range: span, eff: { poison: 4 }, col: [0.45, 0.9, 0.3] }) });
   }
 }
 function trapDisarm(t) {
@@ -15806,9 +16110,10 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
     const M = _bf.apply(this, arguments);
     const T = genTraps(D, f, M.F, trapMode()), th = M.style || DUN_THEMES[D.theme];
     M.traps = T.traps.map(t => Object.assign(t, { x: dwx(D, t.i), z: dwz(D, t.j), px: t.pair ? dwx(D, t.pair.i) : null, pz: t.pair ? dwz(D, t.pair.j) : null, armed: true, tt: 0, ext: 0, found: false }));
-    M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j) + 0.2, pulled: false }));
+    M.levers = T.levers.map(l => ({ x: dwx(D, l.i), z: dwz(D, l.j), yaw: l.yaw || 0, pulled: false }));
+    for (const t of M.traps) if (t.dart) { t.dart.A = t.dart.ax === 'x' ? dwx(D, t.dart.a) : dwz(D, t.dart.a); t.dart.B = t.dart.ax === 'x' ? dwx(D, t.dart.b) : dwz(D, t.dart.b); }
     if (M.traps.length || M.levers.length) M.trapMesh = bakeTraps(D, T, th);
-    for (const l of M.levers) { const c = { x: l.x, z: l.z - 0.2, r: 0.5 }; M.cols.push(c); addStatic(c); }
+    for (const l of M.levers) { const c = { x: l.x, z: l.z, r: 0.45 }; M.cols.push(c); addStatic(c); }
     return M;
   };
   const _cf = clearFloor;
@@ -15858,7 +16163,12 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
       if (t.k === 'pit' && t.open) R.drawMesh(M.hole, M4.trs(t.x, y, t.z, 0, 0, 0, 1, 1, 1));
       if (!shadow && t.found && !t.disarmed && !t.open) { const s = t.k === 'flame' || t.k === 'gas' ? 1.05 : t.k === 'frost' ? 1.25 : 1.2, p = 0.75 + Math.sin(R.time * 4 + t.x) * 0.25; R.drawMesh(M.ring, M4.trs(t.x, y, t.z, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); if (t.px != null) R.drawMesh(M.ring, M4.trs(t.px, y, t.pz, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); }
     }
-    for (const l of DUNM.levers || []) { if (l.pulled && l.anim < 1) l.anim = Math.min(1, (l.anim || 0) + 0.06); const a = (l.pulled ? -0.7 + 1.4 * (l.anim || 1) : -0.7); R.drawMesh(M.handle, M4.trs(l.x, y + 0.75, l.z - 0.05, a, 0, 0, 1, 1, 1)); }
+    for (const l of DUNM.levers || []) {
+      if (l.pulled && (l.anim || 0) < 1) l.anim = Math.min(1, (l.anim || 0) + 0.06);
+      // up (tilted away from the wall) until pulled, then it swings down
+      const k = l.pulled ? (l.anim || 1) : 0, pitch = LEVER_UP + (LEVER_DOWN - LEVER_UP) * k;
+      R.drawMesh(M.handle, M4.mul(M4.trs(l.x, y, l.z, 0, l.yaw || 0, 0, 1, 1, 1), M4.trs(0, 0.62, 0.1, pitch, 0, 0, 1, 1, 1)));
+    }
     if (stairsSealed() && !shadow) R.drawMesh(M.seal, M4.trs(DUNM.stairs.x, y + 0.08 + Math.sin(R.time * 2) * 0.03, DUNM.stairs.z, 0, R.time * 0.4, 0, 1, 1, 1));
     return r;
   };
@@ -15876,6 +16186,762 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
     for (const l of DUNM.levers || []) if (!l.pulled && seen(l.x, l.z)) { const [a, b] = tm(l.x, l.z); ctx.fillText('⚙️', a - 6, b + 4); }
     if (stairsSealed() && seen(DUNM.stairs.x, DUNM.stairs.z)) { const [a, b] = tm(DUNM.stairs.x, DUNM.stairs.z); ctx.fillText('🔒', a + 3, b - 2); }
     ctx.restore(); return r;
+  };
+}
+
+// ============================================================================
+//  SPELL EFFECTS — magic circles when casting, element trails on spell
+//  projectiles, per-element impacts (lightning from the sky, flame columns,
+//  ice shards, rock spikes, light beams, void vortices, meteors falling in)
+//  and short flashes of light. Purely visual: damage is untouched here.
+// ============================================================================
+const FLASHES = [];
+function flash(x, y, z, col, r = 9, i = 2.2, t = 0.25) { if (FLASHES.length > 10) FLASHES.shift(); FLASHES.push({ x, y, z, c: col, r, i, t, max: t }); }
+const SCHOOL_COL = { arcane: [0.72, 0.45, 1] };
+const fxCol = (sk) => sk.element && sk.element !== 'none' ? EL[sk.element].col : SCHOOL_COL[sk.school] || (sk.eclipseArt ? [0.62, 0.3, 1] : [0.75, 0.6, 1]);
+const fxEl = (sk) => sk.element && sk.element !== 'none' ? sk.element : 'arcane';
+const isSpell = (sk, caster) => { const b = sk.chainOf ? SKILLS[sk.chainOf] : sk; return !!b && (b.cls === 'mage' || b.eclipseArt || (caster && caster.cls === 'mage') || (caster === P && P.cls === 'mage')); };
+
+// one burst of an element's signature particles at a point
+function elementBurst(el, x, y, z, r, big) {
+  const k = big ? 1.8 : 1;
+  switch (el) {
+    case 'fire':
+      emit(x, y + 0.2, z, Math.round(26 * k), [1, 0.55, 0.15], { spread: r * 1.2, up: 7 * k, speed: 1, grav: -1, life: 0.7, size: 0.45, boost: 1.6 });
+      emit(x, y + 0.2, z, Math.round(18 * k), [1, 0.85, 0.35], { spread: r * 0.8, up: 4, speed: 3, life: 0.5, size: 0.18, boost: 2 });
+      emit(x, y + 1.5, z, Math.round(10 * k), [0.25, 0.22, 0.22], { spread: r, up: 2.5, speed: 0.6, grav: -0.5, life: 1.4, size: 0.7, soft: true, alpha: 0.5, grow: 1 });
+      break;
+    case 'water':
+      for (let q = 0; q < 10 * k; q++) { const a = Math.random() * 6.28, d = Math.random() * r; emit(x + Math.cos(a) * d, y + 0.1, z + Math.sin(a) * d, 1, [0.75, 0.92, 1], { up: 7 + Math.random() * 4, speed: 0.5, grav: 14, life: 0.6, size: 0.22, boost: 1.4 }); }
+      emit(x, y + 0.3, z, Math.round(16 * k), [0.85, 0.95, 1], { spread: r * 1.6, up: 0.6, speed: 1, grav: 0, life: 1.1, size: 0.8, soft: true, alpha: 0.35, grow: 1.2 });
+      break;
+    case 'earth':
+      emit(x, y + 0.1, z, Math.round(22 * k), [0.55, 0.42, 0.3], { spread: r, up: 8, speed: 2.5, grav: 16, life: 0.8, size: 0.32 });
+      emit(x, y + 0.3, z, Math.round(14 * k), [0.6, 0.52, 0.42], { spread: r * 1.5, up: 1, speed: 2, grav: 0, life: 1, size: 0.9, soft: true, alpha: 0.4, grow: 1 });
+      break;
+    case 'wind': {
+      for (let q = 0; q < 24 * k; q++) { const a = q / (24 * k) * 6.28 * 2, d = r * (0.3 + (q % 7) / 9); emit(x + Math.cos(a) * d, y + 0.3 + q * 0.08, z + Math.sin(a) * d, 1, [0.85, 1, 0.92], { vx: -Math.sin(a) * 6, vz: Math.cos(a) * 6, up: 1, speed: 0, grav: 0, life: 0.5, size: 0.16, boost: 1.5 }); }
+      break;
+    }
+    case 'light':
+      emit(x, y + 0.2, z, Math.round(30 * k), [1, 0.95, 0.65], { spread: r * 1.2, up: 6, speed: 1.5, grav: -1, life: 0.8, size: 0.2, boost: 2.2 });
+      emit(x, y + 0.5, z, Math.round(8 * k), [1, 1, 0.9], { spread: r * 0.5, up: 3, speed: 0.4, grav: 0, life: 0.6, size: 0.9, soft: true, alpha: 0.6, boost: 1.6 });
+      break;
+    case 'dark':
+      for (let q = 0; q < 22 * k; q++) { const a = Math.random() * 6.28, d = r * (0.6 + Math.random() * 0.5); emit(x + Math.cos(a) * d, y + 0.2, z + Math.sin(a) * d, 1, Math.random() < 0.5 ? [0.55, 0.2, 0.9] : [0.12, 0.05, 0.2], { vx: -Math.cos(a) * d * 2.2, vz: -Math.sin(a) * d * 2.2, up: 2.5, speed: 0, grav: -1, life: 0.7, size: 0.3, boost: 1.4 }); }
+      break;
+    default:
+      emit(x, y + 0.4, z, Math.round(28 * k), [0.75, 0.5, 1], { spread: r, up: 4, speed: 3, grav: 0, life: 0.6, size: 0.2, boost: 2 });
+      emit(x, y + 0.4, z, Math.round(10 * k), [1, 0.85, 1], { spread: r * 0.4, up: 2, speed: 5, grav: 0, life: 0.35, size: 0.12, boost: 2.5 });
+  }
+}
+// a jagged bolt from the sky
+function lightningBolt(x, y, z, col = [0.8, 0.9, 1]) {
+  let px = x + (Math.random() - 0.5) * 2, pz = z + (Math.random() - 0.5) * 2;
+  for (let h = 16; h > 0; h -= 0.5) { px += (Math.random() - 0.5) * 0.7; pz += (Math.random() - 0.5) * 0.7; const f = h / 16; emit(px * f + x * (1 - f), y + h, pz * f + z * (1 - f), 2, col, { speed: 0.2, up: 0, grav: 0, drag: 0, life: 0.18, size: 0.28, boost: 3 }); }
+  flash(x, y + 3, z, [0.75, 0.85, 1], 14, 4, 0.18); UI.shakeT = Math.max(UI.shakeT || 0, 0.12);
+}
+// a column of light / fire from the sky
+function skyBeam(x, y, z, col, r) {
+  for (let h = 0; h < 18; h += 0.6) emit(x + (Math.random() - 0.5) * r * 0.5, y + h, z + (Math.random() - 0.5) * r * 0.5, 2, col, { speed: 0.3, up: -2, grav: 0, life: 0.35, size: 0.5, boost: 2 });
+}
+// something big falling in over `delay` seconds (meteor, cataclysm, starfall)
+function fallingStar(x, y, z, col, delay, size = 1) {
+  const sx = x + 7, sz = z + 4, sy = y + 22, steps = Math.max(4, Math.round(delay / 0.05));
+  for (let s = 0; s < steps; s++) G.pending.push({ t: s * delay / steps, fn: () => {
+    const f = s / steps, px = sx + (x - sx) * f, py = sy + (y - sy) * f, pz = sz + (z - sz) * f;
+    sprites.sprite(px, py, pz, 1.2 * size, [...col, 0.95]); sprites.sprite(px, py, pz, 2.6 * size, [...col, 0.3]);
+    emit(px, py, pz, 6, col, { speed: 1, up: 0.5, grav: 0, life: 0.5, size: 0.4 * size, boost: 1.8 });
+    emit(px, py, pz, 2, [0.25, 0.2, 0.2], { speed: 0.4, up: 0.5, grav: -0.5, life: 1, size: 0.8 * size, soft: true, alpha: 0.5 });
+  } });
+}
+function magicCircle(x, y, z, col, r = 1.6, t = 0.6) {
+  G.fx.push({ x, z, r, t, max: t, col, ring: true }); G.fx.push({ x, z, r: r * 0.62, t: t * 0.8, max: t * 0.8, col: col.map(v => Math.min(1, v * 0.6 + 0.4)), ring: true });
+  for (let q = 0; q < 14; q++) { const a = q / 14 * 6.28; emit(x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r, 1, col, { up: 2.5, speed: 0, grav: -0.5, life: 0.7, size: 0.14, boost: 2 }); }
+}
+// the effect plan for each kind of spell
+function spellFx(caster, sk, aim) {
+  const col = fxCol(sk), el = fxEl(sk), y0 = caster.y || groundY(caster.x, caster.z), big = !!sk.eclipseArt || (sk.pow || 0) >= 4;
+  magicCircle(caster.x, y0, caster.z, col, big ? 2.4 : 1.6);
+  flash(caster.x, y0 + 1.5, caster.z, col, big ? 10 : 7, big ? 2.2 : 1.4, 0.3);
+  if (sk.kind === 'ground') {
+    let tx = aim.x, tz = aim.z; const d = Math.hypot(tx - caster.x, tz - caster.z), rng = sk.range || 14;
+    if (d > rng) { tx = caster.x + (tx - caster.x) / d * rng; tz = caster.z + (tz - caster.z) / d * rng; }
+    const ty = groundY(tx, tz), delay = sk.delay || 0.15, hits = sk.hits || 1;
+    magicCircle(tx, ty, tz, col, sk.r, delay + hits * 0.25 + 0.2);
+    if (sk.delay >= 0.6 && (el === 'fire' || el === 'light' || el === 'arcane')) fallingStar(tx, ty, tz, col, delay, big ? 1.8 : 1.1);
+    for (let h = 0; h < hits; h++) G.pending.push({ t: delay + h * 0.25, fn: () => {
+      const px = hits > 1 ? tx + (Math.random() - 0.5) * sk.r * 1.2 : tx, pz = hits > 1 ? tz + (Math.random() - 0.5) * sk.r * 1.2 : tz;
+      if (el === 'wind') lightningBolt(px, ty, pz);
+      else if (el === 'light') skyBeam(px, ty, pz, [1, 0.95, 0.7], Math.min(2, sk.r));
+      elementBurst(el, px, ty, pz, Math.min(sk.r, hits > 1 ? 2 : sk.r), big && h === 0);
+      if (h === 0 || h === hits - 1) flash(px, ty + 1.5, pz, col, sk.r * 2.5, big ? 3.5 : 2, 0.3);
+      if (big && h === 0) { UI.shakeT = Math.max(UI.shakeT || 0, 0.35); for (let k = 0; k < 3; k++) G.fx.push({ x: tx, z: tz, r: sk.r * (0.6 + k * 0.35), t: 0.4 + k * 0.15, max: 0.4 + k * 0.15, col }); }
+    } });
+  } else if (sk.kind === 'nova') {
+    const hits = sk.hits || 1;
+    for (let h = 0; h < hits; h++) G.pending.push({ t: h * 0.22, fn: () => {
+      for (let k = 0; k < 3; k++) G.fx.push({ x: caster.x, z: caster.z, r: sk.r * (0.45 + k * 0.28), t: 0.3 + k * 0.1, max: 0.3 + k * 0.1, col, ring: k > 0 });
+      for (let q = 0; q < 6; q++) { const a = q / 6 * 6.28 + h; elementBurst(el, caster.x + Math.cos(a) * sk.r * 0.6, y0, caster.z + Math.sin(a) * sk.r * 0.6, 1, false); }
+      flash(caster.x, y0 + 1.2, caster.z, col, sk.r * 2.2, big ? 3 : 1.8, 0.25);
+      if (big && h === 0) UI.shakeT = Math.max(UI.shakeT || 0, 0.3);
+    } });
+  } else if (sk.kind === 'melee') {
+    const dir = aim.ang;
+    for (let q = 0; q < 16; q++) { const a = dir - (sk.arc || 1.2) / 2 + (sk.arc || 1.2) * q / 15, rr = sk.r * (0.5 + Math.random() * 0.5); elementBurst(el === 'arcane' ? 'none' : el, caster.x + Math.sin(a) * rr, y0, caster.z + Math.cos(a) * rr, 0.4, false); }
+  } else if (sk.kind === 'dash') {
+    for (let s = 0; s < 6; s++) G.pending.push({ t: s * 0.04, fn: () => { elementBurst(el, caster.x, (caster.y || 0) + 0.6, caster.z, 0.8, false); if (el === 'fire') emit(caster.x, (caster.y || 0) + 1.2, caster.z, 10, [1, 0.6, 0.15], { spread: 1.2, up: 1, speed: 2, grav: -1, life: 0.6, size: 0.5, boost: 1.8 }); } });
+  } else if (sk.kind === 'buff' || sk.kind === 'heal') {
+    skyBeam(caster.x, y0, caster.z, col, 1);
+  }
+}
+{
+  const _cs = castSkill;
+  castSkill = function (caster, id, lv, aim) {
+    const r = _cs.apply(this, arguments);
+    try { const sk = skillAt(id, lv); if (isSpell(sk, caster) || sk.eclipseArt) spellFx(caster, sk, aim); } catch (e) { console.error(e); }
+    return r;
+  };
+  // element trails and glowing cores on friendly spell projectiles
+  const _up = updateProjs;
+  updateProjs = function (dt) {
+    for (const p of G.projs) {
+      if (p.arrow || p.team !== 'ally') continue;
+      const el = p.element || 'none', c = p.col;
+      sprites.sprite(p.x, p.y, p.z, p.size * 2.6, [...c, 0.22]); sprites.sprite(p.x, p.y, p.z, p.size * 0.55, [1, 1, 1, 0.85]);
+      if (Math.random() > dt * 60) continue;
+      if (el === 'fire') { emit(p.x, p.y, p.z, 2, [1, 0.6, 0.18], { speed: 0.6, up: 1.2, grav: -1, life: 0.4, size: p.size * 0.7, boost: 1.6 }); if (Math.random() < 0.3) emit(p.x, p.y, p.z, 1, [0.3, 0.28, 0.28], { speed: 0.3, up: 1, grav: -0.5, life: 0.9, size: p.size * 1.4, soft: true, alpha: 0.4, grow: 1 }); }
+      else if (el === 'water') emit(p.x, p.y, p.z, 2, [0.75, 0.92, 1], { speed: 0.6, up: 0.4, grav: 7, life: 0.4, size: p.size * 0.4, boost: 1.4 });
+      else if (el === 'earth') emit(p.x, p.y, p.z, 1, [0.5, 0.4, 0.3], { speed: 1.5, up: 1, grav: 12, life: 0.5, size: p.size * 0.35 });
+      else if (el === 'wind') { const a = R.time * 20 + p.x; emit(p.x + Math.cos(a) * p.size, p.y + Math.sin(a) * p.size, p.z, 1, [0.85, 1, 0.92], { speed: 0, up: 0, grav: 0, life: 0.3, size: p.size * 0.35, boost: 1.6 }); }
+      else if (el === 'light') emit(p.x, p.y, p.z, 2, [1, 0.95, 0.7], { speed: 1.2, up: 0.4, grav: 0, life: 0.35, size: p.size * 0.3, boost: 2.2 });
+      else if (el === 'dark') emit(p.x, p.y, p.z, 2, Math.random() < 0.5 ? [0.5, 0.2, 0.85] : [0.1, 0.04, 0.16], { speed: 0.5, up: 0.8, grav: -0.5, life: 0.6, size: p.size * 0.6, boost: 1.3 });
+      else emit(p.x, p.y, p.z, 2, [0.78, 0.55, 1], { speed: 0.8, up: 0.3, grav: 0, life: 0.35, size: p.size * 0.35, boost: 2 });
+    }
+    return _up.apply(this, arguments);
+  };
+  const _ex = explodeAt;
+  explodeAt = function (p, direct) {
+    const r = _ex.apply(this, arguments);
+    if (p.team === 'ally') { elementBurst(p.element && p.element !== 'none' ? p.element : 'arcane', p.x, p.y - 0.8, p.z, p.explode * 0.7, p.explode >= 3.5); flash(p.x, p.y, p.z, p.col, p.explode * 3, 2.4, 0.22); G.fx.push({ x: p.x, z: p.z, r: p.explode * 1.25, t: 0.45, max: 0.45, col: p.col, ring: true }); }
+    return r;
+  };
+}
+
+// ============================================================================
+//  SKILL TREE — a large, Diablo-style tree for every class, separate from the
+//  small stat Talents. One point per level from level 2.
+//    • Seven clusters, each unlocked by points spent lower down the tree:
+//      Basic 0 · Core 3 · Specialty 8 · Defensive 14 · Mastery 22 ·
+//      Ultimate 32 · Key Passive 45.
+//    • Skill upgrades: "Enhanced X" (up to 5 ranks, +8% damage each), then
+//      ONE of two exclusive upgrades that change how the skill works —
+//      convert its element, add projectiles, hits, piercing, explosions,
+//      stuns, longer buffs, more summons…
+//    • Passives (3 ranks): element and skill-type damage, defences, cooldowns,
+//      status duration, lifesteal, beast/summon power…
+//    • Key Passive: pick one build-defining capstone.
+//  Respec any time for gold.
+// ============================================================================
+const TREE_GATES = [0, 3, 8, 14, 22, 32, 45];
+const TREE_NAMES = ['🌱 Basic', '⚔️ Core', '✨ Specialty', '🛡️ Defensive', '🎓 Mastery', '💥 Ultimate', '👑 Key Passive'];
+// U(skill, [nameA, descA, modA], [nameB, descB, modB])
+const U = (skill, A, B) => ({ skill, A, B });
+// P_(id, name, icon, eff, max=3)
+const PS = (id, name, icon, eff, max = 3) => ({ id, name, icon, eff, max });
+const KP = (id, name, icon, eff, desc) => ({ id, name, icon, eff, desc, max: 1, key: true });
+const TREE_DEF = {
+  fighter: [
+    { up: [U('power_slash', ['Brutal Slash', 'Stuns for 1s.', { eff: { stun: 1 } }], ['Frostbrand Slash', 'Becomes water: slows, +10% damage.', { element: 'water', eff: { slow: 3 }, pow: 1.1 }]),
+      U('charge', ['Juggernaut Charge', '+40% distance and damage.', { dist: 1.4, pow: 1.4 }], ['Thunder Charge', 'Becomes wind and stuns.', { element: 'wind', eff: { stun: 1 } }])],
+      ps: [PS('ft_brute', 'Brute Force', '💪', { k_melee: 0.05 }), PS('ft_skin', 'Thick Skin', '❤️', { hp: 0.04 })] },
+    { up: [U('whirlwind', ['Violent Whirlwind', '+2 hits.', { hits: 2 }], ['Flaming Whirlwind', 'Becomes fire: burns, +15% area.', { element: 'fire', eff: { burn: 3 }, r: 1.15 }]),
+      U('shield_bash', ['Concussive Bash', 'Longer stun, +20% reach.', { eff: { stun: 1 }, r: 1.2 }], ['Shattering Bash', 'Weakens, +40% damage.', { eff: { weaken: 5 }, pow: 1.4 }]),
+      U('execute', ['Guillotine', '+40% damage, 20% shorter cooldown.', { pow: 1.4, cd: 0.8 }], ['Reaper\'s Execute', 'A wide reaping arc.', { arc: 2.2, r: 1.3 }])],
+      ps: [PS('ft_mom', 'Momentum', '💨', { k_dash: 0.08 }), PS('ft_crit', 'Battle-Hardened', '🎯', { crit: 0.015 })] },
+    { up: [U('earthsplitter', ['Fissure', '+2 hits, +20% area.', { hits: 2, r: 1.2 }], ['Magma Split', 'Becomes fire: burns, +20% damage.', { element: 'fire', eff: { burn: 4 }, pow: 1.2 }]),
+      U('rising_blade', ['Skyward Blade', '+35% damage.', { pow: 1.35 }], ['Holy Blade', 'Becomes light and dazes.', { element: 'light', eff: { stun: 0.6 } }]),
+      U('blade_dance', ['Dervish', '+2 cuts.', { hits: 2 }], ['Venom Dance', 'Every cut poisons.', { eff: { poison: 4 } }])],
+      ps: [PS('ft_seis', 'Seismic Might', '⛰️', { el_earth: 0.07 }), PS('ft_pyre', 'Pyre Blade', '🔥', { el_fire: 0.07 }), PS('ft_frost', 'Frost Blade', '❄️', { el_water: 0.07 })] },
+    { up: [U('iron_skin', ['Stone Skin', '50% longer.', { dur: 1.5 }], ['Thorned Skin', '+30% stronger, shorter cooldown.', { buff: 1.3, cd: 0.8 }]),
+      U('counter_stance', ['Unbreakable', '+50% longer.', { dur: 1.5 }], ['Riposte Stance', '+50% stronger.', { buff: 1.5 }])],
+      ps: [PS('ft_steel', 'Steel Resolve', '🛡️', { def: 0.05 }), PS('ft_blood', 'Bloodletter', '🩸', { drain: 0.01 }), PS('ft_rage', 'Berserker\'s Blood', '😤', { lowHp: 0.08 })] },
+    { up: [U('blade_storm', ['Endless Storm', '+3 slashes.', { hits: 3 }], ['Storm of Steel', '+30% damage, +25% area.', { pow: 1.3, r: 1.25 }]),
+      U('ground_slam', ['Aftershock', '+1 slam, +20% area.', { hits: 1, r: 1.2 }], ['Earthen Prison', 'Much longer stun.', { eff: { stun: 1.2 } }]),
+      U('titan_slam', ['Colossus Slam', '+35% area, +25% damage.', { r: 1.35, pow: 1.25 }], ['Quick Slam', 'Lands faster, 40% shorter cooldown.', { cd: 0.6, delay: 0.3 }])],
+      ps: [PS('ft_tact', 'Tactician', '⏱️', { cdr: 0.03 }), PS('ft_shock', 'Shockwaves', '💢', { k_nova: 0.06 })] },
+    { up: [U('berserk', ['Unbound Rage', '50% longer.', { dur: 1.5 }], ['Blood Frenzy', '+40% stronger.', { buff: 1.4 }]),
+      U('eclipse_cleave', ['Total Eclipse', '+30% damage, +20% reach.', { pow: 1.3, r: 1.2 }], ['Bloodmoon Cleave', 'Heals you for 30% of damage.', { eff: { drain: 0.3 } }])],
+      ps: [PS('ft_pain', 'Prolonged Pain', '⏳', { effDur: 0.1 }), PS('ft_war', 'Warmonger', '⚔️', { atk: 0.03 })] },
+    { keys: [KP('fk_jugg', 'Juggernaut', '🏰', { def: 0.6, hp: 0.3, spd: -0.12 }, '+60% defence and +30% max HP, but 12% slower.'),
+      KP('fk_rage', 'Rage Unbound', '👹', { lowHp: 0.6, aspd: 0.15 }, 'Below half HP: +60% attack. Always +15% attack speed.'),
+      KP('fk_blood', 'Bloodbath', '🧛', { drain: 0.08, atk: 0.1 }, '+8% lifesteal and +10% attack.'),
+      KP('fk_echo', 'Echoing Steel', '🔁', { echo: 0.22 }, 'Skills have a 22% chance to strike again for free.')] },
+  ],
+  archer: [
+    { up: [U('multishot', ['Wide Volley', '+3 arrows.', { n: 3, spread: 1.1 }], ['Barbed Volley', 'Poisons, +15% damage.', { eff: { poison: 3 }, pow: 1.15 }]),
+      U('piercing_arrow', ['Rail Shot', '+40% damage, faster.', { pow: 1.4, speed: 1.3 }], ['Frost Spear', 'Becomes water and slows.', { element: 'water', eff: { slow: 3 } }])],
+      ps: [PS('at_draw', 'Strong Draw', '🏹', { k_proj: 0.05 }), PS('at_eye', 'Keen Eye', '👁️', { crit: 0.015 })] },
+    { up: [U('arrow_rain', ['Downpour', '+3 volleys.', { hits: 3 }], ['Fire Rain', 'Becomes fire and burns.', { element: 'fire', eff: { burn: 3 } }]),
+      U('poison_arrow', ['Virulent Arrow', 'Stronger poison, +30% damage.', { eff: { poison: 4 }, pow: 1.3 }], ['Plague Arrow', 'Bursts into a poison cloud.', { explode: 2.5 }]),
+      U('evasive_roll', ['Ghost Roll', 'Longer untouchable, shorter cooldown.', { invuln: 0.3, cd: 0.75 }], ['Caltrop Roll', 'Leaves caltrops: hits and slows.', { powAdd: 1.2, element: 'earth', eff: { slow: 3 } }])],
+      ps: [PS('at_feet', 'Fleet Foot', '👣', { spd: 0.03 }), PS('at_rapid', 'Rapid Fire', '⚡', { aspd: 0.02 })] },
+    { up: [U('explosive_arrow', ['Cluster Bomb', 'Bigger blast, +20% damage.', { explode: 1.5, pow: 1.2 }], ['Napalm', 'Burns much longer.', { eff: { burn: 4 } }]),
+      U('frost_arrow', ['Glacial Arrows', 'Freezes (stun).', { eff: { stun: 0.8 } }], ['Shardstorm', '+3 arrows.', { n: 3 }]),
+      U('thunder_arrow', ['Chain Thunder', 'Pierces through enemies.', { pierce: true }], ['Overcharge', 'Bigger blast, +30% damage.', { explode: 1.5, pow: 1.3 }])],
+      ps: [PS('at_wind', 'Stormcaller', '🌬️', { el_wind: 0.07 }), PS('at_fire', 'Fire Fletcher', '🔥', { el_fire: 0.07 }), PS('at_dark', 'Nightstalker', '🌑', { el_dark: 0.07 })] },
+    { up: [U('shadow_step', ['Phantom', 'Longer untouchable, +30% distance.', { invuln: 0.4, dist: 1.3 }], ['Umbral Blades', '+60% damage.', { pow: 1.6 }]),
+      U('snare_trap', ['Bear Trap', 'Double damage.', { pow: 2 }], ['Wide Snares', '+50% area.', { r: 1.5 }])],
+      ps: [PS('at_hide', 'Thick Hide', '🦌', { hp: 0.04 }), PS('at_dodge', 'Evasion', '🌀', { def: 0.05 }), PS('at_tox', 'Toxicology', '☠️', { effDur: 0.1 })] },
+    { up: [U('storm_volley', ['Hurricane', '+8 arrows.', { n: 8 }], ['Thunderhead', 'Stuns, +20% damage.', { eff: { stun: 0.5 }, pow: 1.2 }]),
+      U('twin_shot', ['Quick Draw', '40% shorter cooldown.', { cd: 0.6 }], ['Heavy Bolts', '+45% damage.', { pow: 1.45 }]),
+      U('venom_volley', ['Neurotoxin', 'Also slows.', { eff: { slow: 3 } }], ['Bloom of Venom', '+4 arrows.', { n: 4 }])],
+      ps: [PS('at_area', 'Barrage Expert', '☔', { k_ground: 0.06 }), PS('at_cd', 'Quiver Discipline', '⏱️', { cdr: 0.03 })] },
+    { up: [U('rain_of_fire', ['Firestorm', '+4 volleys.', { hits: 4 }], ['Inferno Ring', '+40% area.', { r: 1.4 }]),
+      U('eagle_eye', ['Hawk Sight', '50% longer.', { dur: 1.5 }], ['Assassin\'s Eye', '+50% stronger.', { buff: 1.5 }])],
+      ps: [PS('at_water', 'Frostfletch', '❄️', { el_water: 0.07 }), PS('at_mp', 'Economy of Motion', '💧', { mpcost: 0.05 })] },
+    { keys: [KP('ak_dead', 'Deadeye', '🎯', { crit: 0.15, k_proj: 0.2, hp: -0.15 }, '+15% crit and +20% projectile skill damage, but -15% max HP.'),
+      KP('ak_storm', 'Storm Archer', '🌩️', { el_wind: 0.35, cdr: 0.08 }, '+35% wind damage and 8% shorter cooldowns.'),
+      KP('ak_venom', 'Venomcraft', '🐍', { effDur: 0.6, k_proj: 0.1 }, 'Your poisons, burns and slows last 60% longer; +10% projectile damage.'),
+      KP('ak_echo', 'Phantom Archer', '👻', { echo: 0.22 }, 'Skills have a 22% chance to fire again for free.')] },
+  ],
+  mage: [
+    { up: [U('fireball', ['Greater Fireball', 'Bigger blast, +25% damage.', { explode: 1.2, pow: 1.25 }], ['Twin Fireballs', 'Hurl two at once.', { n: 1, spread: 0.3 }]),
+      U('ice_lance', ['Glacial Lance', 'Freezes (stun).', { eff: { stun: 0.8 } }], ['Shard Volley', '+2 lances.', { n: 2, spread: 0.4 }]),
+      U('stone_bullet', ['Boulder Shot', 'Bigger, and it explodes.', { size: 1.8, explode: 2 }], ['Gravel Spray', '+4 stones at 70% damage.', { n: 4, spread: 0.7, pow: 0.7 }]),
+      U('wind_blade', ['Razor Gale', '+2 blades.', { n: 2 }], ['Storm Blade', 'Stuns, +20% damage.', { eff: { stun: 0.4 }, pow: 1.2 }])],
+      ps: [PS('mt_fire', 'Pyromancy', '🔥', { el_fire: 0.06 }), PS('mt_water', 'Cryomancy', '❄️', { el_water: 0.06 })] },
+    { up: [U('meteor', ['Meteor Shower', '+3 meteors at 60% damage.', { hits: 3, pow: 0.6 }], ['Comet', 'Lands much faster, +20% damage.', { delay: 0.4, pow: 1.2 }]),
+      U('frost_nova', ['Deep Freeze', 'Longer freeze.', { eff: { stun: 1 } }], ['Wide Nova', '+30% area, shorter cooldown.', { r: 1.3, cd: 0.8 }]),
+      U('arc_spark', ['Overload', '+40% damage.', { pow: 1.4 }], ['Static Field', '+2 sparks.', { n: 2, spread: 0.6 }])],
+      ps: [PS('mt_earth', 'Geomancy', '⛰️', { el_earth: 0.06 }), PS('mt_wind', 'Aeromancy', '🌬️', { el_wind: 0.06 })] },
+    { up: [U('blizzard', ['Whiteout', '+4 waves.', { hits: 4 }], ['Frozen Wastes', '+35% area.', { r: 1.35 }]),
+      U('judgment', ['Final Judgment', '+50% damage, slower.', { pow: 1.5, delay: 1.4 }], ['Swift Judgment', 'Lands fast, 35% shorter cooldown.', { cd: 0.65, delay: 0.5 }]),
+      U('shadow_bolt', ['Soul Rend', 'Much more life drain.', { eff: { drain: 0.3 } }], ['Shadow Barrage', '+2 bolts.', { n: 2, spread: 0.35 }]),
+      U('tornado', ['Twin Tornadoes', 'Two tornadoes.', { n: 1, spread: 0.5 }], ['Firenado', 'Becomes fire and burns.', { element: 'fire', eff: { burn: 3 } }])],
+      ps: [PS('mt_light', 'Theurgy', '✨', { el_light: 0.06 }), PS('mt_dark', 'Necromancy', '🌑', { el_dark: 0.06 }), PS('mt_arc', 'Arcanism', '🔮', { el_arcane: 0.06 })] },
+    { up: [U('mana_shield', ['Mana Fortress', '60% longer.', { dur: 1.6 }], ['Spellward', '40% shorter cooldown.', { cd: 0.6 }]),
+      U('heal', ['Greater Heal', '+50% healing.', { pow: 1.5 }], ['Quick Heal', 'Shorter cooldown, cheaper.', { cd: 0.6, mp: 0.7 }])],
+      ps: [PS('mt_mp', 'Deep Mana', '💧', { mp: 0.05 }), PS('mt_cost', 'Efficiency', '♻️', { mpcost: 0.04 }), PS('mt_hp', 'Warded Robes', '❤️', { hp: 0.04 })] },
+    { up: [U('lightning_strike', ['Twin Strike', '+1 strike.', { hits: 1 }], ['Ball Lightning', '+50% area.', { r: 1.5 }]),
+      U('black_hole', ['Event Horizon', '+30% area, +2 pulses.', { r: 1.3, hits: 2 }], ['Collapse', '+50% damage.', { pow: 1.5 }]),
+      U('arcane_missiles', ['Missile Swarm', '+4 missiles.', { n: 4 }], ['Seeking Missiles', 'Pierce, +20% damage.', { pierce: true, pow: 1.2 }])],
+      ps: [PS('mt_cd', 'Quickened Casting', '⏱️', { cdr: 0.03 }), PS('mt_aoe', 'Area Mastery', '🌀', { k_ground: 0.05 })] },
+    { up: [U('cataclysm', ['End of Days', '+30% area.', { r: 1.3 }], ['Apocalypse', '+30% damage, shorter cooldown.', { pow: 1.3, cd: 0.8 }]),
+      U('starfall', ['Meteor Storm', '+3 stars.', { hits: 3 }], ['Supernova', '+40% damage.', { pow: 1.4 }])],
+      ps: [PS('mt_dur', 'Lingering Magic', '⏳', { effDur: 0.1 }), PS('mt_bolt', 'Bolt Mastery', '➶', { k_proj: 0.05 })] },
+    { keys: [KP('mk_glass', 'Glass Cannon', '💎', { atk: 0.4, hp: -0.25 }, '+40% attack, but -25% max HP.'),
+      KP('mk_echo', 'Arcane Echo', '🔁', { echo: 0.3 }, 'Spells have a 30% chance to cast twice.'),
+      KP('mk_elem', 'Elementalist', '🌈', { effDur: 0.5, elAll: 0.15 }, '+15% damage with every element and 50% longer status effects.'),
+      KP('mk_flow', 'Flow of Mana', '🌊', { free: 4 }, 'Every 4th skill costs no MP and has no cooldown.')] },
+  ],
+  beastmaster: [
+    { up: [U('lash_flurry', ['Ripping Lash', 'Poisons.', { eff: { poison: 3 } }], ['Long Lash', '+30% reach, +1 strike.', { r: 1.3, hits: 1 }]),
+      U('binding_lash', ['Iron Binding', 'Longer bind.', { eff: { stun: 1.5 } }], ['Lash Volley', '+2 lashes.', { n: 2, spread: 0.4 }])],
+      ps: [PS('bt_beast', 'Beast Lore', '🐾', { petAtk: 0.06 }), PS('bt_whip', 'Whipcraft', '➰', { k_melee: 0.05 })] },
+    { up: [U('rally', ['War Rally', '+40% stronger.', { buff: 1.4 }], ['Lasting Rally', '60% longer.', { dur: 1.6 }]),
+      U('mend_beasts', ['Rejuvenate', '+50% healing.', { pow: 1.5 }], ['Swift Mend', '40% shorter cooldown.', { cd: 0.6 }]),
+      U('primal_roar', ['Deafening Roar', 'Longer stun, +20% area.', { eff: { stun: 1 }, r: 1.2 }], ['Savage Roar', 'Triple damage and weakens.', { pow: 3, eff: { weaken: 4 } }])],
+      ps: [PS('bt_hide', 'Thick Pelts', '🦬', { petHp: 0.06 }), PS('bt_hp', 'Wild Vigour', '❤️', { hp: 0.04 })] },
+    { up: [U('beast_fury', ['Frenzy', '+40% stronger.', { buff: 1.4 }], ['Endless Fury', '50% longer.', { dur: 1.5 }]),
+      U('predator_lunge', ['Pounce', '+40% damage.', { pow: 1.4 }], ['Venom Pounce', 'Poisons.', { eff: { poison: 5 } }]),
+      U('serpent_whip', ['Hydra Whip', '+2 heads.', { n: 2, spread: 0.35 }], ['Basilisk Whip', 'Petrifies (stun) and slows.', { eff: { stun: 0.8, slow: 2 } }])],
+      ps: [PS('bt_earth', 'Earthkin', '⛰️', { el_earth: 0.07 }), PS('bt_spd', 'Run With the Pack', '💨', { spd: 0.03 }), PS('bt_nova', 'Thunder of Hooves', '💢', { k_nova: 0.06 })] },
+    { up: [U('pack_leader', ['Alpha', '+30% stronger.', { buff: 1.3 }], ['Pack Tactics', '50% longer, shorter cooldown.', { dur: 1.5, cd: 0.8 }]),
+      U('call_of_the_wild', ['Wild Blood', '+40% stronger.', { buff: 1.4 }], ['Long Hunt', '50% longer.', { dur: 1.5 }])],
+      ps: [PS('bt_def', 'Hardened Hide', '🛡️', { def: 0.05 }), PS('bt_drain', 'Blood Bond', '🩸', { drain: 0.01 }), PS('bt_dur', 'Lingering Venom', '⏳', { effDur: 0.1 })] },
+    { up: [U('wild_hunt', ['Endless Hunt', '+2 waves.', { hits: 2 }], ['Shadow Hunt', 'Becomes dark and steals life.', { element: 'dark', eff: { drain: 0.15 } }]),
+      U('trample', ['Earthquake Herd', '+2 waves.', { hits: 2 }], ['Wide Charge', '+35% area.', { r: 1.35 }]),
+      U('whip_cyclone', ['Tornado Whip', '+2 spins, +15% area.', { hits: 2, r: 1.15 }], ['Barbed Cyclone', 'Poisons.', { eff: { poison: 4 } }]),
+      U('thorn_lash', ['Bramble Whip', 'More poison, +25% damage.', { eff: { poison: 3 }, pow: 1.25 }], ['Root Snare', 'Roots (stun).', { eff: { stun: 1 } }])],
+      ps: [PS('bt_cd', 'Instinct', '⏱️', { cdr: 0.03 }), PS('bt_atk', 'Predator', '🐆', { atk: 0.03 })] },
+    { up: [U('stampede', ['Thunderous Herd', '+2 waves.', { hits: 2 }], ['Spirit Herd', 'Becomes light, +20% damage.', { element: 'light', pow: 1.2 }]),
+      U('spirit_stampede', ['Ancestral Herd', '+2 waves.', { hits: 2 }], ['Earthshatter', '+40% damage.', { pow: 1.4 }])],
+      ps: [PS('bt_alpha', 'Alpha Presence', '👑', { petAtk: 0.06, petHp: 0.03 })] },
+    { keys: [KP('bk_bond', 'Alpha Bond', '🐺', { petAtk: 0.5, petHp: 0.4, atk: -0.1 }, 'Beasts deal +50% damage and have +40% HP; your own attack -10%.'),
+      KP('bk_heart', 'Wild Heart', '❤️‍🔥', { lowHp: 0.4, drain: 0.05 }, 'Below half HP: +40% attack. Always +5% lifesteal.'),
+      KP('bk_echo', 'Hunter\'s Echo', '🔁', { echo: 0.22 }, 'Skills have a 22% chance to strike again for free.'),
+      KP('bk_flow', 'Primal Flow', '🌊', { free: 4 }, 'Every 4th skill costs no MP and has no cooldown.')] },
+  ],
+  summoner: [
+    { up: [U('summon_wolf', ['Dire Spirit', '+50% damage.', { pow: 1.5 }], ['Pack Call', '+1 wolf.', { n: 1 }]),
+      U('spirit_bolt', ['Spirit Lance', 'Pierces, +20% damage.', { pierce: true, pow: 1.2 }], ['Spirit Spread', '+2 bolts.', { n: 2, spread: 0.35 }])],
+      ps: [PS('st_bond', 'Spirit Bond', '👻', { petAtk: 0.06 }), PS('st_dur', 'Lingering Souls', '⏳', { sumDur: 0.08 })] },
+    { up: [U('summon_imp', ['Imp Lord', '+50% damage, lasts longer.', { pow: 1.5, dur: 1.2 }], ['Imp Trio', '+2 imps.', { n: 2 }]),
+      U('summon_golem', ['Iron Guardian', '+60% HP.', { hpMul: 1.6 }], ['Twin Guardians', '+1 guardian.', { n: 1 }]),
+      U('summon_wisp', ['Radiant Wisp', '+60% healing power.', { pow: 1.6 }], ['Lingering Wisp', '80% longer.', { dur: 1.8 }])],
+      ps: [PS('st_hp', 'Ectoplasm', '❤️', { petHp: 0.06 }), PS('st_mp', 'Soul Reservoir', '💧', { mp: 0.05 })] },
+    { up: [U('soul_link', ['Deep Link', '+40% stronger.', { buff: 1.4 }], ['Swift Link', '40% shorter cooldown.', { cd: 0.6 }]),
+      U('summon_raven', ['Thunderbirds', '+40% damage.', { pow: 1.4 }], ['Murder of Crows', '+2 ravens.', { n: 2 }]),
+      U('summon_skeletons', ['Bone Knights', 'Tougher and +20% damage.', { hpMul: 1.6, pow: 1.2 }], ['Bone Horde', '+2 skeletons.', { n: 2 }])],
+      ps: [PS('st_dark', 'Gravecraft', '🌑', { el_dark: 0.07 }), PS('st_light', 'Lightbinding', '✨', { el_light: 0.07 }), PS('st_bolt', 'Spirit Bolts', '➶', { k_proj: 0.05 })] },
+    { up: [U('spirit_ward', ['Greater Ward', '+40% stronger.', { buff: 1.4 }], ['Long Ward', '60% longer.', { dur: 1.6 }]),
+      U('soul_chains', ['Soul Shackles', 'Longer bind.', { eff: { stun: 1 } }], ['Chain Volley', '+2 chains.', { n: 2, spread: 0.4 }])],
+      ps: [PS('st_def', 'Veilward', '🛡️', { def: 0.05 }), PS('st_hp2', 'Soul Armour', '💜', { hp: 0.04 }), PS('st_cost', 'Pact Efficiency', '♻️', { mpcost: 0.04 })] },
+    { up: [U('summon_treant', ['Elder Treant', 'Tougher, +30% damage.', { hpMul: 1.5, pow: 1.3 }], ['Grove Guardians', '+1 treant.', { n: 1 }]),
+      U('void_rift', ['Abyssal Rift', '+40% area.', { r: 1.4 }], ['Rift Storm', '+3 pulses.', { hits: 3 }]),
+      U('wraith_storm', ['Banshee Storm', '+3 waves.', { hits: 3 }], ['Fear Wraiths', 'Terrifies (stun).', { eff: { stun: 0.8 } }]),
+      U('grave_bolt', ['Tomb Bolts', '+2 bolts.', { n: 2 }], ['Grave Hunger', 'Much more life drain.', { eff: { drain: 0.3 } }])],
+      ps: [PS('st_cd', 'Ritual Haste', '⏱️', { cdr: 0.03 }), PS('st_sdur', 'Bound Spirits', '🔗', { sumDur: 0.08 })] },
+    { up: [U('summon_drake', ['Ancient Drake', '+40% damage.', { pow: 1.4 }], ['Brood', '+1 drake at 75% damage.', { n: 1, pow: 0.75 }]),
+      U('empower_spirits', ['Overcharge', '+40% stronger.', { buff: 1.4 }], ['Sustained Power', '80% longer.', { dur: 1.8 }]),
+      U('eclipse_legion', ['Endless Legion', '+2 knights.', { n: 2 }], ['Eclipse Knights', 'Tougher, +40% damage.', { pow: 1.4, hpMul: 1.4 }])],
+      ps: [PS('st_eff', 'Curse Weaver', '⏳', { effDur: 0.1 })] },
+    { keys: [KP('sk_legion', 'Legion Master', '💀', { sumDur: 0.6, petAtk: 0.25 }, 'Summons last 60% longer and deal +25% damage.'),
+      KP('sk_pact', 'Soul Pact', '🩸', { petAtk: 0.5, hp: -0.2 }, 'Summons and beasts deal +50% damage; you have -20% max HP.'),
+      KP('sk_echo', 'Spirit Echo', '🔁', { echo: 0.25 }, 'Skills have a 25% chance to cast again for free.'),
+      KP('sk_flow', 'Endless Pact', '🌊', { free: 4 }, 'Every 4th skill costs no MP and has no cooldown.')] },
+  ],
+};
+// flatten into nodes: enhanced (5 ranks), two exclusive choices (1 rank each), passives, key passives
+const TREE_NODES = {}; // cls -> [{id, tier, kind, ...}]
+for (const cls in TREE_DEF) {
+  const out = TREE_NODES[cls] = [];
+  TREE_DEF[cls].forEach((c, tier) => {
+    for (const u of c.up || []) {
+      if (!SKILLS[u.skill]) continue;
+      const base = `${cls}_${u.skill}`;
+      out.push({ id: base + '_e', tier, kind: 'enh', skill: u.skill, max: 5, name: `Enhanced ${SKILLS[u.skill].name}`, icon: SKILLS[u.skill].icon });
+      for (const [k, [nm, desc, mod]] of [['a', u.A], ['b', u.B]]) out.push({ id: base + '_' + k, tier, kind: 'choice', skill: u.skill, max: 1, name: nm, desc, mod, needs: base + '_e', other: base + (k === 'a' ? '_b' : '_a'), icon: SKILLS[u.skill].icon });
+    }
+    for (const p of c.ps || []) out.push(Object.assign({ tier, kind: 'passive' }, p));
+    for (const k of c.keys || []) out.push(Object.assign({ tier, kind: 'key' }, k));
+  });
+}
+const treeNode = id => { for (const cls in TREE_NODES) { const n = TREE_NODES[cls].find(x => x.id === id); if (n) return n; } return null; };
+const treeOf = () => { P.tree = P.tree || {}; return P.tree; };
+const treePtsTotal = () => Math.max(0, (P.lv || 1) - 1) + (P.treeBonus || 0);
+const treeSpent = () => Object.values(treeOf()).reduce((a, b) => a + b, 0);
+const treeSpentBelow = tier => (TREE_NODES[P.cls] || []).filter(n => n.tier < tier).reduce((a, n) => a + (treeOf()[n.id] || 0), 0);
+// all of the player's tree mods, cached until the tree changes
+let _treeCache = null, _treeKey = '';
+function treeMods() {
+  const T = treeOf(), key = P.cls + JSON.stringify(T);
+  if (key === _treeKey && _treeCache) return _treeCache;
+  const m = { stat: {}, skill: {} };
+  for (const n of TREE_NODES[P.cls] || []) {
+    const r = T[n.id] || 0; if (!r) continue;
+    if (n.kind === 'passive' || n.kind === 'key') for (const k in n.eff) m.stat[k] = (m.stat[k] || 0) + n.eff[k] * r;
+    if (n.kind === 'enh') (m.skill[n.skill] = m.skill[n.skill] || { pow: 1, mods: [] }).pow *= 1 + 0.08 * r;
+    if (n.kind === 'choice') (m.skill[n.skill] = m.skill[n.skill] || { pow: 1, mods: [] }).mods.push(n.mod);
+  }
+  _treeKey = key; _treeCache = m; return m;
+}
+function applySkillMod(o, mod) {
+  for (const k in mod) {
+    const v = mod[k];
+    if (k === 'element' || k === 'pierce' || k === 'party' || k === 'execute') o[k] = v;
+    else if (k === 'n' || k === 'hits' || k === 'invuln') o[k] = (o[k] || (k === 'invuln' ? 0 : 1)) + v;
+    else if (k === 'explode') o.explode = (o.explode || 0) + v;
+    else if (k === 'powAdd') o.pow = Math.max(o.pow || 0, v);
+    else if (k === 'spread') o.spread = Math.max(o.spread || 0, v);
+    else if (k === 'eff') { o.eff = Object.assign({}, o.eff); for (const e in v) o.eff[e] = (o.eff[e] || 0) + v[e]; }
+    else if (k === 'buff') { if (o.buff) { o.buff = Object.assign({}, o.buff); for (const b in o.buff) o.buff[b] *= v; } }
+    else if (k === 'delay') o.delay = (o.delay || 0.15) * v;
+    else if (typeof o[k] === 'number' || k in { pow: 1, cd: 1, mp: 1, r: 1, dur: 1, dist: 1, speed: 1, size: 1, arc: 1, life: 1, hpMul: 1 }) o[k] = (o[k] ?? (k === 'hpMul' ? 1 : 0)) * v;
+  }
+  return o;
+}
+// the upgraded version of a skill for the player
+function treeSkill(id, o) {
+  if (!P || !P.tree) return o;
+  const base = SKILLS[id] && SKILLS[id].chainOf ? SKILLS[id].chainOf : id;
+  const sm = treeMods().skill[base]; const st = treeMods().stat;
+  if (sm) { o.pow = (o.pow || 0) * sm.pow; for (const mod of sm.mods) applySkillMod(o, base === id ? mod : { pow: mod.pow, element: mod.element, eff: mod.eff }); }
+  if (st.effDur && o.eff) { o.eff = Object.assign({}, o.eff); for (const e in o.eff) if (e !== 'drain' && e !== 'knock') o.eff[e] *= 1 + st.effDur; }
+  return o;
+}
+// extra damage from element/skill-type passives
+function treeDmgMult(sk) {
+  if (!P || !P.tree) return 1;
+  const st = treeMods().stat, el = sk.element && sk.element !== 'none' ? sk.element : (sk.school === 'arcane' || (!sk.element && sk.cls === 'mage') ? 'arcane' : null);
+  let m = 1 + (st['k_' + sk.kind] || 0) + (el ? (st['el_' + el] || 0) + (st.elAll || 0) : 0);
+  return m;
+}
+{
+  // upgraded numbers everywhere the game asks for a skill's stats (cooldowns, MP, casting)
+  const _sa = skillAt;
+  skillAt = function (id, lv) {
+    const o = _sa.apply(this, arguments);
+    const S = SKILLS[id], b = S && (S.chainOf ? SKILLS[S.chainOf] : S);
+    return b && P && b.cls === P.cls ? treeSkill(id, o) : o;
+  };
+  // tree passives join the talent modifiers
+  const _pm = playerMods;
+  playerMods = function () {
+    const m = _pm.apply(this, arguments); if (!P || !P.tree) return m;
+    const st = treeMods().stat;
+    for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'spd', 'cdr', 'mpcost', 'drain', 'petAtk', 'petHp', 'sumDur']) if (st[k]) m[k] = (m[k] || 0) + st[k];
+    return m;
+  };
+  // Rage-style passives: more attack below half HP
+  const _ps = pStats;
+  pStats = function (p = P) {
+    const s = _ps.apply(this, arguments); if (p !== P || !P.tree) return s;
+    const lh = treeMods().stat.lowHp; if (lh && P.hp < s.maxHp * 0.5) s.atk *= 1 + lh;
+    return s;
+  };
+  const _cs = castSkill;
+  castSkill = function (caster, id, lv, aim) {
+    if (caster !== P || !P.tree) return _cs.apply(this, arguments);
+    const S = SKILLS[id], b = S && (S.chainOf ? SKILLS[S.chainOf] : S);
+    let r;
+    // summons read their definition directly, so hand them the upgraded one for this cast
+    if (S && b && b.cls === P.cls && ['summon', 'sumbuff'].includes(S.kind) && treeMods().skill[id]) {
+      const up = treeSkill(id, Object.assign({}, S));
+      if (up.n) up.n = Math.round(up.n);
+      SKILLS[id] = up; try { r = _cs.apply(this, arguments); } finally { SKILLS[id] = S; }
+    } else r = _cs.apply(this, arguments);
+    // echo: a free second cast
+    const echo = treeMods().stat.echo;
+    if (echo && !castSkill._echoing && S && S.kind !== 'buff' && S.kind !== 'petbuff' && S.kind !== 'sumbuff' && S.kind !== 'summon' && Math.random() < echo) {
+      G.pending.push({ t: 0.3, fn: () => { castSkill._echoing = true; try { UI.float(P.x, P.y + 2.6, P.z, '🔁 Echo!', '#c8b8ff'); _cs.call(this, P, id, lv, { ang: P.rot, x: aim.x, z: aim.z }); } finally { castSkill._echoing = false; } } });
+    }
+    return r;
+  };
+  // "every Nth skill is free"
+  const _us = useSlot;
+  useSlot = function (i) {
+    const id = P.slots[i], cd0 = id ? (P.cds[id] || 0) : 0, mp0 = P.mp;
+    const r = _us.apply(this, arguments);
+    const fr = P.tree && treeMods().stat.free;
+    if (fr && id && (P.cds[id] || 0) > cd0) { P._freeN = (P._freeN || 0) + 1; if (P._freeN >= fr) { P._freeN = 0; P.cds[id] = 0; P.mp = Math.max(P.mp, mp0); UI.float(P.x, P.y + 2.6, P.z, '🌊 Free cast!', '#7fd4ff'); } }
+    return r;
+  };
+}
+// fold element/type damage into the spell-power multiplier used by castSkill
+{
+  const _sm = spellMult;
+  spellMult = function (id) { const S = SKILLS[id]; let m = _sm.apply(this, arguments); if (S && P && P.tree) m *= treeDmgMult(skillAt(id, 1)); return m; };
+}
+
+// ---------------- the tree UI ----------------
+function treeCanAdd(n) {
+  const T = treeOf(), r = T[n.id] || 0;
+  if (r >= n.max) return 'Maxed';
+  if (treeSpent() >= treePtsTotal()) return 'No points';
+  if (treeSpentBelow(n.tier) < TREE_GATES[n.tier]) return `Needs ${TREE_GATES[n.tier]} points below`;
+  if (n.kind === 'choice') { if (!(T[n.needs] > 0)) return 'Needs the Enhanced rank'; if (T[n.other]) return 'Other upgrade chosen'; }
+  if (n.kind === 'key' && (TREE_NODES[P.cls] || []).some(k => k.kind === 'key' && k.id !== n.id && T[k.id])) return 'One key passive only';
+  return '';
+}
+// removing a point must not strand anything above it
+function treeCanRemove(n) {
+  const T = treeOf(); if (!T[n.id]) return false;
+  if (n.kind === 'enh' && T[n.id] === 1 && (T[n.id.replace(/_e$/, '_a')] || T[n.id.replace(/_e$/, '_b')])) return false;
+  T[n.id]--;
+  let ok = true; for (const m of TREE_NODES[P.cls]) if (T[m.id] && treeSpentBelow(m.tier) < TREE_GATES[m.tier]) { ok = false; break; }
+  T[n.id]++; return ok;
+}
+function treeNodeDesc(n) {
+  if (n.kind === 'enh') return `+8% damage per rank (+${(treeOf()[n.id] || 0) * 8}% now).${P.skills[n.skill] ? '' : ' <i>(you don\'t know this skill yet)</i>'}`;
+  if (n.kind === 'choice') return n.desc;
+  if (n.kind === 'key') return n.desc;
+  const L = { atk: 'attack', def: 'defence', hp: 'max HP', mp: 'max MP', crit: 'crit chance', aspd: 'attack speed', spd: 'move speed', cdr: 'shorter cooldowns', mpcost: 'cheaper skills', drain: 'lifesteal', petAtk: 'beast & summon damage', petHp: 'beast & summon HP', sumDur: 'summon duration', effDur: 'status-effect duration', lowHp: 'attack below half HP',
+    k_melee: 'melee skill damage', k_proj: 'projectile skill damage', k_ground: 'area skill damage', k_nova: 'nova skill damage', k_dash: 'dash skill damage', el_fire: 'fire damage', el_water: 'water damage', el_earth: 'earth damage', el_wind: 'wind damage', el_light: 'light damage', el_dark: 'dark damage', el_arcane: 'arcane damage' };
+  return Object.entries(n.eff).map(([k, v]) => `+${k === 'crit' || k === 'drain' ? (v * 100).toFixed(1) : Math.round(v * 100)}% ${L[k] || k}`).join(', ') + ' per rank';
+}
+UI.skillTreeList = function () {
+  const d = h('div', 'list streewrap'), T = treeOf(), nodes = TREE_NODES[P.cls] || [], free = treePtsTotal() - treeSpent();
+  d.appendChild(h('p', '', `<b>${free}</b> skill-tree point${free === 1 ? '' : 's'} to spend <small class="dim">· ${treeSpent()} spent · 1 point per level. Higher clusters unlock as you spend points lower down. Each skill can take ONE of its two upgrades.</small>`));
+  const keySel = nodes.find(n => n.kind === 'key' && T[n.id]);
+  const chosen = nodes.filter(n => n.kind === 'choice' && T[n.id]).map(n => `${n.icon} ${n.name}`);
+  d.appendChild(h('div', 'baginfo', `🧬 Build: ${keySel ? `<b>${keySel.icon} ${keySel.name}</b>` : '<i>no key passive yet</i>'}${chosen.length ? ' · ' + chosen.join(' · ') : ''}`));
+  const refresh = () => { _treeCache = null; UI.openMenu('tree'); };
+  const add = n => { const why = treeCanAdd(n); if (why) return UI.msg(why, '#ff9a9a'); T[n.id] = (T[n.id] || 0) + 1; AUDIO.sfx('equip', 0.5); refresh(); };
+  const sub = n => { if (!treeCanRemove(n)) return UI.msg('Other points depend on this one.', '#ff9a9a'); T[n.id]--; if (!T[n.id]) delete T[n.id]; refresh(); };
+  const nodeBtn = (n, extra = '') => {
+    const r = T[n.id] || 0, why = treeCanAdd(n), on = r > 0;
+    const wrap = h('div', 'tnode' + (on ? ' on' : '') + (why && !on ? ' locked' : '') + extra);
+    const b = this.btn(`<span class="ti">${n.icon}</span><b>${esc(n.name)}</b> <span class="tr">${r}/${n.max}</span><small>${treeNodeDesc(n)}</small>`, () => add(n), 'menuitem');
+    if (why && why !== 'Maxed' && !on) b.title = why;
+    wrap.appendChild(b);
+    if (r && treeCanRemove(n)) wrap.appendChild(this.btn('−', () => sub(n), 'small tminus'));
+    return wrap;
+  };
+  TREE_NAMES.forEach((nm, tier) => {
+    const tn = nodes.filter(n => n.tier === tier); if (!tn.length) return;
+    const open = treeSpentBelow(tier) >= TREE_GATES[tier];
+    const sec = h('div', 'tcluster' + (open ? '' : ' closed'));
+    sec.appendChild(h('h3', '', `${nm} <small class="dim">${open ? '' : `🔒 spend ${TREE_GATES[tier] - treeSpentBelow(tier)} more point(s) below`}</small>`));
+    const ups = tn.filter(n => n.kind === 'enh');
+    for (const e of ups) {
+      const g = h('div', 'tgroup'); g.appendChild(nodeBtn(e));
+      const ch = h('div', 'tchoices');
+      for (const c of tn.filter(n => n.kind === 'choice' && n.needs === e.id)) ch.appendChild(nodeBtn(c, ' tchoice'));
+      g.appendChild(ch); sec.appendChild(g);
+    }
+    const ps = tn.filter(n => n.kind === 'passive' || n.kind === 'key');
+    if (ps.length) { const pg = h('div', 'tpass'); for (const p of ps) pg.appendChild(nodeBtn(p, p.kind === 'key' ? ' tkey' : '')); sec.appendChild(pg); }
+    d.appendChild(sec);
+  });
+  const cost = Math.round(200 + P.lv * P.lv * 4);
+  d.appendChild(this.btn(`↺ Reset skill tree · ${fmtNum(cost)}g`, () => { if (!treeSpent()) return; if (P.gold < cost) return UI.msg('Not enough gold.', '#ff9a9a'); P.gold -= cost; P.tree = {}; UI.msg('Skill tree reset — all points refunded.', '#8fe38f'); refresh(); }, 'small'));
+  return d;
+};
+// ---------------- the tree as a real tree: hubs on a trunk, branches of nodes ----------------
+function treeLayout(nodes) {
+  const pos = {}, hubs = [], links = [], W = 1000, band = 560, top = 190;
+  TREE_NAMES.forEach((nm, tier) => {
+    const tn = nodes.filter(n => n.tier === tier); if (!tn.length) return;
+    const hy = top + hubs.length * band, hub = { tier, x: W / 2, y: hy, nm };
+    hubs.push(hub);
+    if (hubs.length > 1) links.push({ a: hubs[hubs.length - 2], b: hub, trunk: true, tier });
+    const ups = tn.filter(n => n.kind === 'enh');
+    ups.forEach((e, k) => {
+      const side = k % 2 ? 1 : -1, row = Math.floor(k / 2), rows = Math.ceil(ups.length / 2);
+      const ey = hy + (rows === 1 ? 0 : (row - (rows - 1) / 2) * 280);
+      pos[e.id] = { x: W / 2 + side * 190, y: ey };
+      links.push({ a: hub, b: pos[e.id], to: e.id });
+      tn.filter(n => n.kind === 'choice' && n.needs === e.id).forEach((c, j) => { pos[c.id] = { x: W / 2 + side * 380, y: ey + (j ? 66 : -66) }; links.push({ a: pos[e.id], b: pos[c.id], to: c.id }); });
+    });
+    const ps = tn.filter(n => n.kind === 'passive' || n.kind === 'key');
+    ps.forEach((p, k) => {
+      const key = p.kind === 'key', n = ps.length, x = W / 2 + (k - (n - 1) / 2) * (key ? 200 : 92), y = hy + (key ? 120 : 118);
+      pos[p.id] = { x, y }; links.push({ a: hub, b: pos[p.id], to: p.id });
+    });
+  });
+  return { pos, hubs, links, H: top + (hubs.length - 1) * band + 260, W };
+}
+UI.skillTreeTab = function () {
+  if (this._treeView === 'list') { const d = this.skillTreeList(); d.insertBefore(this.btn('🌳 Show as a tree', () => { this._treeView = 'tree'; UI.openMenu('tree'); }, 'small'), d.children[2] || null); return d; }
+  const d = h('div', 'list streewrap'), T = treeOf(), nodes = TREE_NODES[P.cls] || [], free = treePtsTotal() - treeSpent();
+  const refresh = () => { _treeCache = null; UI.openMenu('tree'); };
+  const add = n => { const why = treeCanAdd(n); if (why) return UI.msg(why, '#ff9a9a'); T[n.id] = (T[n.id] || 0) + 1; AUDIO.sfx('equip', 0.5); refresh(); };
+  const sub = n => { if (!treeCanRemove(n)) return UI.msg('Other points depend on this one.', '#ff9a9a'); T[n.id]--; if (!T[n.id]) delete T[n.id]; refresh(); };
+  d.appendChild(h('p', '', `<b>${free}</b> skill-tree point${free === 1 ? '' : 's'} to spend <small class="dim">· ${treeSpent()} spent · 1 per level. Tap a node to see it, tap again to add a point. Branches higher up unlock as you spend points lower down; each skill takes ONE of its two upgrades.</small>`));
+  const keySel = nodes.find(n => n.kind === 'key' && T[n.id]), chosen = nodes.filter(n => n.kind === 'choice' && T[n.id]).map(n => `${n.icon} ${n.name}`);
+  d.appendChild(h('div', 'baginfo', `🧬 Build: ${keySel ? `<b>${keySel.icon} ${keySel.name}</b>` : '<i>no key passive yet</i>'}${chosen.length ? ' · ' + chosen.join(' · ') : ''}`));
+  // the selected node's card
+  const sel = nodes.find(n => n.id === this._treeSel);
+  const card = h('div', 'tcard');
+  if (sel) {
+    const r = T[sel.id] || 0, why = treeCanAdd(sel);
+    const kindLbl = { enh: 'Skill rank', choice: 'Skill upgrade — pick one of two', passive: 'Passive', key: 'Key passive — pick one' }[sel.kind];
+    card.innerHTML = `<span class="ti big">${sel.icon}</span><div><b>${esc(sel.name)}</b> <span class="tr">${r}/${sel.max}</span><small class="dim">${kindLbl} · ${TREE_NAMES[sel.tier]}</small><small>${treeNodeDesc(sel)}</small>${why && why !== 'Maxed' ? `<small class="warn">🔒 ${why}</small>` : ''}</div>`;
+    const acts = h('div', 'acts');
+    acts.appendChild(this.btn('＋ Add point', () => add(sel), why ? 'small' : 'gold small'));
+    if (r && treeCanRemove(sel)) acts.appendChild(this.btn('－ Remove', () => sub(sel), 'small'));
+    card.appendChild(acts);
+  } else card.innerHTML = '<div><small class="dim">Select a node to see what it does.</small></div>';
+  d.appendChild(card);
+  // the tree itself
+  const L = treeLayout(nodes), wrap = h('div', 'ttree');
+  wrap.style.height = (L.H * 0.6) + 'px';
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.classList.add('tlines');
+  for (const l of L.links) {
+    const lit = l.trunk ? treeSpentBelow(l.tier) >= TREE_GATES[l.tier] : (T[l.to] || 0) > 0;
+    const path = document.createElementNS(NS, 'path'), mx = (l.a.x + l.b.x) / 2;
+    path.setAttribute('d', l.trunk ? `M${l.a.x},${l.a.y} L${l.b.x},${l.b.y}` : `M${l.a.x},${l.a.y} C${mx},${l.a.y} ${mx},${l.b.y} ${l.b.x},${l.b.y}`);
+    path.setAttribute('class', (l.trunk ? 'trunk' : 'branch') + (lit ? ' lit' : ''));
+    svg.appendChild(path);
+  }
+  wrap.appendChild(svg);
+  const place = (el, x, y) => { el.style.left = (x / L.W * 100) + '%'; el.style.top = (y / L.H * 100) + '%'; };
+  for (const hb of L.hubs) {
+    const open = treeSpentBelow(hb.tier) >= TREE_GATES[hb.tier];
+    const e = h('div', 'thub' + (open ? ' open' : ''), `<span>${TREE_NAMES[hb.tier].split(' ')[0]}</span><small>${TREE_NAMES[hb.tier].split(' ').slice(1).join(' ')}${open ? '' : ` · 🔒${TREE_GATES[hb.tier]}`}</small>`);
+    place(e, hb.x, hb.y); wrap.appendChild(e);
+  }
+  for (const n of nodes) {
+    const p = L.pos[n.id]; if (!p) continue;
+    const r = T[n.id] || 0, why = treeCanAdd(n);
+    const b = h('button', `tn tn-${n.kind}` + (r ? ' on' : '') + (r >= n.max ? ' max' : '') + (!r && why && why !== 'No points' ? ' locked' : '') + (!r && !why ? ' avail' : '') + (this._treeSel === n.id ? ' sel' : ''), `<span class="ti">${n.icon}</span><i>${r}/${n.max}</i><em>${esc(n.name)}</em>`);
+    b.dataset.nav = 1; b.title = `${n.name} — ${treeNodeDesc(n).replace(/<[^>]+>/g, '')}`;
+    b.onclick = () => { if (this._treeSel === n.id) { if (!treeCanAdd(n)) add(n); else UI.msg(treeCanAdd(n), '#ff9a9a'); } else { this._treeSel = n.id; refresh(); } };
+    place(b, p.x, p.y); wrap.appendChild(b);
+  }
+  const sc = h('div', 'ttreescroll'); sc.appendChild(wrap); d.appendChild(sc);
+  const cost = Math.round(200 + P.lv * P.lv * 4), row = h('div', 'acts');
+  row.appendChild(this.btn('☰ Show as a list', () => { this._treeView = 'list'; UI.openMenu('tree'); }, 'small'));
+  row.appendChild(this.btn(`↺ Reset skill tree · ${fmtNum(cost)}g`, () => { if (!treeSpent()) return; if (P.gold < cost) return UI.msg('Not enough gold.', '#ff9a9a'); P.gold -= cost; P.tree = {}; UI.msg('Skill tree reset — all points refunded.', '#8fe38f'); refresh(); }, 'small'));
+  d.appendChild(row);
+  return d;
+};
+{
+  const _mt = UI.menuTabs; UI.menuTabs = function () { const t = _mt.call(this); const i = t.findIndex(x => x[0] === 'skills'); t.splice(i + 1, 0, ['tree', '🌳 Skill Tree']); return t; };
+  const _om = UI.openMenu;
+  UI.openMenu = function (tab) {
+    if (tab === 'tree') { this.open(`${esc(P.name)}`, this.skillTreeTab(), { tabs: this.menuTabs(), tab: 'tree', wide: true, pause: true, id: 'menu' }); this.curTab = tab; return; }
+    return _om.apply(this, arguments);
+  };
+}
+
+// ============================================================================
+//  CLASS STORIES — every class has its own nine-chapter tale. Follow it or
+//  ignore it whenever you like (Quests tab → Class story → Follow / Pause):
+//  while paused nothing is tracked and nothing nags you. Each chapter pays
+//  gold, XP and a skill-tree point; the last chapter leads to Ignis and
+//  teaches an Eclipse art.
+//  Also: the Eclipse arts tab in Ignis's shop.
+// ============================================================================
+const CS = (title, text, obj, gold, xp, items) => ({ title, text, obj, gold, xp, items });
+const CLASS_STORIES = {
+  fighter: { name: 'The Oathbound Blade', icon: '⚔️', ch: [
+    CS('The Mark on Your Palm', 'You woke in this world with a sigil burned into your sword hand: a blade wrapped in a broken chain. An old soldier in Stonepeak\'s guild is said to know every mark of the old Orders. Ask her about it.', ['talk', 'stonepeak'], 300, 200),
+    CS('Trial of Steel', '"That\'s the mark of the Oathbound," she says, "a knightly order that died a hundred years ago. If it chose you, prove it. Fight." Defeat 25 monsters.', ['kill', 25], 500, 400, [['hp_potion', 5]]),
+    CS('Bandits with a Crest', 'The bandits on the roads have started wearing a crest: the same broken chain, painted over in red. Someone is using the Order\'s name. Defeat 10 bandits and find out who.', ['killType', 'bandit', 10], 900, 800),
+    CS('A Name Remembered', 'A dying bandit whispers a name: Sir Kaelen, the last Oathbound knight, who broke his oath to live forever. To face him you must grow stronger. Reach level 20.', ['level', 20], 1200, 0),
+    CS('Coliseum of Oaths', 'The old soldier says the Oathbound swore their vows in the sand of the Stonepeak Coliseum. Stand where they stood: survive 5 waves.', ['arena', 5], 2000, 2000),
+    CS('The Hollow Halls', 'Kaelen\'s men flee into the dungeons, where Kaelen is said to feed on the dark beneath. Follow them down and defeat a floor-20 guardian.', ['guardian', 20], 4000, 4000, [['gem_ruby_2', 1]]),
+    CS('The Hollow Knight', 'Kaelen\'s hunger has woken something huge in the wilds: a beast bound to his broken oath. Destroy it before it grows. Defeat a world boss.', ['boss'], 6000, 6000),
+    CS('Beyond the Oath', 'With his beast gone, Kaelen retreats to the deep places. Go deeper than any knight before you: defeat a floor-40 guardian.', ['guardian', 40], 12000, 12000, [['gem_diamond_2', 1]]),
+    CS('The Jester\'s Bargain', 'Kaelen\'s last words: "The Jester taught me to live without an oath. He will teach you too." Ignis the Night Jester appears to those who conquer the deep. Find him.', ['jester'], 20000, 20000),
+  ] },
+  archer: { name: 'The Last Ranger', icon: '🏹', ch: [
+    CS('A Lodge in the Woods', 'You can read tracks you have never seen before, as if the forest is speaking. In Elderwood they say the old Ranger Lodge once trained people like you. Ask the guild.', ['talk', 'elderwood'], 300, 200),
+    CS('The Wolf Trails', 'The guild\'s last ranger, Maren, gives you her bow-string as a test. "The wolves have been driven mad. Thin the packs." Defeat 12 wolves.', ['killType', 'wolf', 12], 500, 400, [['hp_potion', 5]]),
+    CS('Hides for the Lodge', 'The lodge is in ruins. Maren wants to rebuild it. Bring her 6 Deer Hides for the new walls.', ['collect', 'deer_hide', 6], 700, 600),
+    CS('Signs in the Snow', 'Maren has seen the madness spreading north. Track it to Frosthollow.', ['visit', 'frosthollow'], 900, 900),
+    CS('The Marked Beasts', 'In the north you find beasts with a black mark on their brow: something is leading them. The strongest carry it most. Defeat 3 elite monsters.', ['elite', 3], 1500, 1500),
+    CS('A Steady Hand', 'Maren says the thing behind the mark is old and patient. "You need more than talent." Reach level 30.', ['level', 30], 2500, 0),
+    CS('The Hollow Stag', 'The trail ends at a dungeon whose depths smell of rot and pine. The marked beasts come from below. Defeat a floor-20 guardian.', ['guardian', 20], 4000, 4000, [['gem_emerald_2', 1]]),
+    CS('The Heart of the Blight', 'The Hollow Stag itself walks the wilds now, a giant with a forest on its back. Bring it down. Defeat a world boss.', ['boss'], 8000, 8000, [['gem_diamond_2', 1]]),
+    CS('The Arrow That Laughed', 'In the Stag\'s heart you find a jester\'s bell. Maren goes pale: "Ignis. The Night Jester. He sells to anyone — even the Stag." Find him deep in a dungeon.', ['jester'], 20000, 20000),
+  ] },
+  mage: { name: 'The Seventh Grimoire', icon: '🔮', ch: [
+    CS('Words You Shouldn\'t Know', 'Spells come to you as if you studied them in your last life. The librarians of Sunreach keep the oldest books. Ask the guild there about your gift.', ['talk', 'sunreach'], 300, 200),
+    CS('Practice Makes Perfect', 'An archivist, Old Ysolde, laughs: "A gift is nothing without practice." Raise any skill to level 4.', ['skillLv', 4], 500, 400, [['mp_potion', 5]]),
+    CS('A Wider Library', 'Ysolde tells you of the Six Grimoires, one for each element, and a seventh that no one has ever found. Learn 6 skills.', ['learn', 6], 800, 700),
+    CS('The First Seal', 'The Grimoires were sealed in the dungeons. Reach floor 10 of any dungeon.', ['floor', 10], 1200, 1200),
+    CS('Wisps of the Seventh', 'The wisps of this world are leftover magic from the Seventh Grimoire. Gather what they hold: defeat 12 wisps.', ['killType', 'wisp', 12], 1800, 1800),
+    CS('Masters Who Went Mad', 'Mages who chased the Seventh before you became the dungeons\' strongest monsters. Defeat 4 elites and learn from their mistakes.', ['elite', 4], 2500, 2500),
+    CS('The Seventh Seal', 'Ysolde\'s notes point to the deepest seal of all. Defeat a floor-30 guardian.', ['guardian', 30], 6000, 6000, [['gem_amethyst_2', 1]]),
+    CS('What the Seal Held', 'Behind the seal: nothing but a giant, starving beast of raw magic, now loose in the world. Defeat a world boss.', ['boss'], 9000, 9000, [['gem_diamond_2', 1]]),
+    CS('The Book Was a Jester', 'A note in the empty vault, in looping handwriting: "Borrowed. — I." The Seventh Grimoire was never a book. It was taken by Ignis the Night Jester. Find him.', ['jester'], 20000, 20000),
+  ] },
+  beastmaster: { name: 'Voice of the Wild', icon: '🐺', ch: [
+    CS('The Language of Beasts', 'Animals in this world understand you, and you them. An Elderwood guild hunter has heard of people like you. Ask the guild.', ['talk', 'elderwood'], 300, 200),
+    CS('Testing the Bond', '"A Beastmaster leads," says the hunter, Torv. "Show the wild who you are." Defeat 8 boars.', ['killType', 'boar', 8], 500, 400, [['pet_treat', 5]]),
+    CS('A Pack of Your Own', 'Torv says no Beastmaster walks alone. Bind two beasts to you.', ['pets', 2], 800, 700),
+    CS('The White North', 'Torv\'s old teacher lives in Frosthollow, where the beasts are biggest. Travel there.', ['visit', 'frosthollow'], 1000, 1000),
+    CS('Kings of the Snow', 'The teacher sends you to calm the yetis, but they won\'t be calmed: something is driving them. Defeat 6 yetis.', ['killType', 'yeti', 6], 1500, 1500),
+    CS('Growing Together', 'A Beastmaster grows with their beasts. Evolve one of your beasts.', ['evolved', 1], 2500, 2500, [['gem_emerald_2', 1]]),
+    CS('The Silent Den', 'The yetis were fleeing something beneath the ice. Go down: defeat a floor-25 guardian.', ['guardian', 25], 5000, 5000),
+    CS('The Beast Without a Voice', 'You meet a beast your gift cannot reach: silent, eclipse-touched, enormous. Defeat a world boss.', ['boss'], 8000, 8000, [['gem_diamond_2', 1]]),
+    CS('He Sells Beasts in Cages', 'Torv has seen eclipse-touched beasts before: in cages, in the shop of Ignis the Night Jester. Find him and demand to know why.', ['jester'], 20000, 20000),
+  ] },
+  summoner: { name: 'The Veil Between', icon: '🃏', ch: [
+    CS('Voices Behind the Veil', 'The dead talk to you here, and some of them want to help. The guild of Frosthollow keeps records of every spirit-caller. Ask them.', ['talk', 'frosthollow'], 300, 200),
+    CS('Restless Dead', 'A spirit named Wren, once a summoner herself, offers to guide you. "First, send the restless ones to rest." Defeat 30 monsters.', ['kill', 30], 500, 400, [['mp_potion', 5]]),
+    CS('Lights in the Dark', 'Wisps are spirits that forgot their names. Free them: defeat 10 wisps.', ['killType', 'wisp', 10], 800, 700),
+    CS('Down Where the Veil Is Thin', 'Wren says the veil is thinnest deep underground. Reach floor 15 of a dungeon.', ['floor', 15], 1200, 1200),
+    CS('A Bigger Choir', 'To hold the veil open you need more voices. Learn 6 skills.', ['learn', 6], 1500, 1500),
+    CS('Torn Souls', 'Something is tearing spirits in half and stuffing them into monsters, making elites. Defeat 4 elites to free what they hold.', ['elite', 4], 2500, 2500),
+    CS('The Tear', 'Wren finds the tear in the veil, deep in a dungeon. Defeat a floor-30 guardian.', ['guardian', 30], 6000, 6000, [['gem_amethyst_2', 1]]),
+    CS('What Came Through', 'Something huge has come through the tear and walks the world. Send it back. Defeat a world boss.', ['boss'], 9000, 9000, [['gem_diamond_2', 1]]),
+    CS('The Puppeteer', 'The thing that came through had strings: a marionette\'s strings, tied with bells. Wren whispers his name: Ignis. Find the Night Jester.', ['jester'], 20000, 20000),
+  ] },
+};
+const CSTORY_CUSTOM = { skillLv: o => `Raise any skill to Lv ${o[1]}`, learn: o => `Know ${o[1]} skills`, pets: o => `Have ${o[1]} beasts`, evolved: o => `Evolve ${o[1]} beast`, jester: () => 'Meet Ignis the Night Jester (he appears after you clear a dungeon)' };
+const cstoryObjText = o => CSTORY_CUSTOM[o[0]] ? CSTORY_CUSTOM[o[0]](o) : objText(o);
+const cstory = () => { P.cstory = P.cstory || { i: 0, prog: 0, on: false }; return P.cstory; };
+const cstoryDef = () => CLASS_STORIES[P.cls];
+function cstoryCurrent() { const st = cstory(), D = cstoryDef(); return D && st.on && st.i < D.ch.length ? D.ch[st.i] : null; }
+function cstoryComplete() {
+  const st = cstory(), D = cstoryDef(), c = D.ch[st.i];
+  P.gold += c.gold || 0; if (c.xp) gainXP(c.xp); for (const [id, n] of c.items || []) if (ITEMS[id]) addItem(P, id, n);
+  P.treeBonus = (P.treeBonus || 0) + 1;
+  st.i++; st.prog = 0; AUDIO.sfx('ach', 0.8);
+  UI.toast(`${D.icon} ${D.name}: “${c.title}” complete! +${fmtNum(c.gold)}g · +1 skill-tree point`, '#ffd34a');
+  if (st.i >= D.ch.length) {
+    // the finale: Ignis teaches an Eclipse art of your class for free
+    const arts = Object.keys(ECLIPSE_ARTS[P.cls] || {}).filter(id => !P.skills[id]);
+    if (arts.length) { const id = rnd1(arts); addItem(P, makeBook('skill', id)); UI.msg(`🃏 Ignis grins: "A gift, for a story well told." He hands you the Eclipse art ${SKILLS[id].icon} ${SKILLS[id].name}.`, ECLIPSE_COL); }
+    ultBanner('LEGEND', D.name); UI.msg(`${D.icon} You have finished ${D.name}.`, '#ffd34a');
+  } else UI.msg(`${D.icon} Next chapter — ${D.ch[st.i].title}. Read it in Quests → Class story.`, '#ffd34a');
+}
+function cstoryEvent(kind, d = {}) {
+  if (kind === 'poll' && !cstory().asked && cstoryDef() && G.started) { cstory().asked = true; const D = cstoryDef(); UI.msg(`${D.icon} Your class has its own story: “${D.name}”. Follow it from Quests → Class story whenever you like, or ignore it.`, '#ffd34a'); }
+  const c = cstoryCurrent(); if (!c) return;
+  const o = c.obj, st = cstory(); let hit = false;
+  if (kind === 'kill') {
+    if (o[0] === 'kill') { st.prog++; hit = st.prog >= o[1]; }
+    if (o[0] === 'killType' && (d.type === o[1] || (MONSTERS[d.type] && MONSTERS[d.type].base === o[1]))) { st.prog++; hit = st.prog >= o[2]; }
+    if (o[0] === 'elite' && d.elite) { st.prog++; hit = st.prog >= o[1]; }
+    if (o[0] === 'boss' && d.boss && !String(d.boss).startsWith('dun')) hit = true;
+  }
+  if (kind === 'dunBoss' && o[0] === 'guardian' && d.floor >= o[1]) hit = true;
+  if (kind === 'arena' && o[0] === 'arena' && d.wave >= o[1]) hit = true;
+  if (kind === 'talk' && o[0] === 'talk' && d.city === o[1]) hit = true;
+  if (kind === 'jester' && o[0] === 'jester') hit = true;
+  if (kind === 'poll') {
+    if (o[0] === 'visit') { const ct = insideCity(P.x, P.z); hit = G.scene === 'world' && ct && ct.id === o[1]; }
+    if (o[0] === 'floor') hit = (achData().s.dunDeep || 0) >= o[1];
+    if (o[0] === 'level') hit = P.lv >= o[1];
+    if (o[0] === 'collect') { st.prog = Math.min(o[2], countItem(P, o[1])); if (st.prog >= o[2]) { removeItem(P, o[1], o[2]); hit = true; } }
+    if (o[0] === 'skillLv') { st.prog = Math.max(0, ...Object.values(P.skills).map(s => s.lv)); hit = st.prog >= o[1]; }
+    if (o[0] === 'learn') { st.prog = Object.keys(P.skills).length; hit = st.prog >= o[1]; }
+    if (o[0] === 'pets') { st.prog = (P.pets || []).length; hit = st.prog >= o[1]; }
+    if (o[0] === 'evolved') { st.prog = (P.pets || []).filter(p => p.evolved).length; hit = st.prog >= o[1]; }
+  }
+  if (hit) cstoryComplete();
+}
+{
+  const _qe = questEvent;
+  questEvent = function (kind, d) { const r = _qe.apply(this, arguments); try { cstoryEvent(kind, d || {}); } catch (e) { console.error(e); } return r; };
+  // achEvent routes kills and dungeon bosses through questEvent already (see 06j); the jester shop marks a meeting
+  const _js = UI.jesterShop;
+  UI.jesterShop = function (tab) {
+    try { cstoryEvent('jester'); } catch (e) { }
+    if (tab !== 'arts') {
+      // add the Eclipse arts tab button to whatever the shop draws
+      const _open = this.open;
+      this.open = function (title, d, opts) { this.open = _open; const t = d.querySelector('.subtabs'); if (t) t.appendChild(UI.btn('🌑 Eclipse arts', () => UI.jesterShop('arts'), '')); return _open.call(this, title, d, opts); };
+      try { return _js.apply(this, arguments); } finally { this.open = _open; }
+    }
+    // the arts tab: draw the shop's weapons tab (for its header and tabs) then swap in the arts list
+    const _open = this.open;
+    this.open = function (title, d, opts) {
+      this.open = _open;
+      const tabs = d.querySelector('.subtabs');
+      if (tabs) { for (const b of tabs.querySelectorAll('button')) b.classList.remove('on'); const ab = UI.btn('🌑 Eclipse arts', () => UI.jesterShop('arts'), 'on'); tabs.appendChild(ab); while (tabs.nextSibling) tabs.nextSibling.remove(); }
+      UI._jTab = 'arts';
+      const vc = UI._jCls && ECLIPSE_ARTS[UI._jCls] ? UI._jCls : (ECLIPSE_ARTS[P.cls] ? P.cls : 'fighter');
+      const ct = h('div', 'subtabs');
+      for (const c in ECLIPSE_ARTS) if (CLASSES[c]) ct.appendChild(UI.btn(`${CLASSES[c].icon} ${CLASSES[c].name}${c === P.cls ? ' (you)' : ''}`, () => { UI._jCls = c; UI.jesterShop('arts'); }, 'small' + (vc === c ? ' on' : '')));
+      d.appendChild(ct);
+      d.appendChild(h('p', 'dim', 'The Eclipse arts are the highest tier of skills in the world, and Ignis is the only one who teaches them. They never drop, and no library or trainer knows them. Each one is a book you read to learn it (your own class only).'));
+      for (const id in ECLIPSE_ARTS[vc]) {
+        const S = SKILLS[id], price = jesterPrice(70000), known = vc === P.cls && P.skills[id];
+        const r = h('div', 'row' + (known ? ' off' : ''), `<span class="big">${S.icon}</span><div><b style="color:${ECLIPSE_COL}">${esc(S.name)}</b><small>${esc(S.desc)} · ${S.mp} MP · ${S.cd}s cooldown</small></div><span class="price">${known ? 'Known' : fmtNum(price) + 'g'}</span>`);
+        if (!known) r.appendChild(UI.btn('Buy', () => { if (P.gold < price) return UI.msg('"Ha! Your purse is lighter than my bells!" — not enough gold.', '#ff9a9a'); if (addItem(P, makeBook('skill', id))) return UI.msg('Bag full.', '#ff9a9a'); P.gold -= price; AUDIO.sfx('buy'); achEvent('jesterBuy'); UI.toast(`🌑 ${S.name} — read the book to learn it.`, ECLIPSE_COL); UI.jesterShop('arts'); }, P.gold >= price ? 'gold small' : 'small'));
+        d.appendChild(r);
+      }
+      return _open.call(this, title, d, opts);
+    };
+    try { return _js.call(this, 'beasts'); } finally { this.open = _open; }
+  };
+  // the Quests tab: a Class story section at the top
+  const _qt = UI.questsTab;
+  UI.questsTab = function () {
+    const d = _qt.call(this), D = cstoryDef(); if (!D) return d;
+    const st = cstory(), box = h('div', 'list');
+    box.appendChild(h('h4', '', `${D.icon} Class story — ${D.name}`));
+    if (st.i >= D.ch.length) box.appendChild(h('p', '', `👑 Complete. You have finished ${D.name}.`));
+    else {
+      const c = D.ch[st.i], o = c.obj, g = objGoal(o) > 1 ? objGoal(o) : (['skillLv', 'learn', 'pets', 'evolved'].includes(o[0]) ? o[1] : 1);
+      box.appendChild(h('div', 'row', `<span class="big">📖</span><div><b>Chapter ${st.i + 1}/${D.ch.length}: ${esc(c.title)}</b><small>${esc(c.text)}</small><small>Objective: ${cstoryObjText(o)}${g > 1 ? ` (${st.prog}/${g})` : ''} · Reward ${fmtNum(c.gold)}g${c.xp ? `, ${fmtNum(c.xp)} XP` : ''}, +1 skill-tree point</small></div>`));
+      box.appendChild(h('p', 'dim', st.on ? 'Following — progress is tracked. Pause any time; you lose nothing.' : '⏸ Paused — nothing is tracked and you won\'t be reminded. Follow it whenever you like.'));
+      box.appendChild(this.btn(st.on ? '⏸ Pause class story' : '▶ Follow class story', () => { st.on = !st.on; st.asked = true; UI.msg(st.on ? `${D.icon} Following ${D.name}.` : `${D.icon} ${D.name} paused.`, '#ffd34a'); UI.openMenu('quests'); }, st.on ? 'small' : 'gold small'));
+    }
+    if (st.i > 0) box.appendChild(this.btn('📚 Read the story so far', () => {
+      const j = h('div', 'list'); D.ch.slice(0, st.i).forEach((c, k) => j.appendChild(h('div', 'row', `<span class="big">✅</span><div><b>${k + 1}. ${esc(c.title)}</b><small>${esc(c.text)}</small></div>`)));
+      j.appendChild(this.btn('← Back', () => UI.openMenu('quests'), 'small')); this.open(`${D.icon} ${D.name}`, j, { pause: true, id: 'cstory' });
+    }, 'small'));
+    d.insertBefore(box, d.firstChild);
+    return d;
+  };
+}
+// once per character: offer the class story, never forced
+{
+  const _sg = typeof startNewGame === 'function' ? startNewGame : null;
+  if (_sg) startNewGame = function () {
+    const r = _sg.apply(this, arguments);
+    setTimeout(() => { try { if (!P || !cstoryDef()) return; const st = cstory(); if (st.asked) return; st.asked = true; const D = cstoryDef();
+      UI.msg(`${D.icon} Your class has its own story: “${D.name}”. Follow it from Quests → Class story whenever you like, or ignore it.`, '#ffd34a'); } catch (e) { } }, 6000);
+    return r;
   };
 }
 
@@ -16381,6 +17447,7 @@ function render(dt) {
   if (world && G.dun && DUNM) for (const l of DUNM.torches) if (dist2(l.x, l.z, target[0], target[2]) < 60 * 60) R.lights.push(Object.assign({}, l, { i: l.i * (1 + Math.sin(R.time * 11 + l.x) * 0.09 + Math.sin(R.time * 17 + l.z) * 0.06) }));
   if (G.started && (night || G.scene !== 'world')) R.lights.push({ x: P.x, y: P.y + 2.5, z: P.z, r: night ? 12 : 7, c: [1, 0.82, 0.55], i: night ? 0.75 : 0.2 });
   if (!world) for (const l of sceneLights) R.lights.push(Object.assign({}, l, { i: (l.i ?? 1) * (1 + Math.sin(R.time * 11 + l.x) * 0.05) }));
+  if (typeof FLASHES !== 'undefined') for (let i = FLASHES.length - 1; i >= 0; i--) { const f = FLASHES[i]; f.t -= dt || 0.016; if (f.t <= 0) { FLASHES.splice(i, 1); continue; } R.lights.unshift({ x: f.x, y: f.y, z: f.z, r: f.r, c: f.c, i: f.i * (f.t / f.max) }); }
   for (const p of G.projs) if (p.element !== 'none' && R.lights.length < 16) R.lights.push({ x: p.x, y: p.y, z: p.z, r: 6, c: p.col, i: 1.2 });
   // ---- prepare actors (animate once) ----
   const list = [];

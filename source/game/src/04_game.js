@@ -274,7 +274,7 @@ function randomBook(e) {
   }
   // class books: favour own class; mage books favour monster element school
   const own = Math.random() < 0.65 ? P.cls : Object.keys(CLASSES)[(Math.random() * Object.keys(CLASSES).length) | 0];
-  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon);
+  let pool = Object.keys(SKILLS).filter(k => SKILLS[k].cls === own && !SKILLS[k].dungeon && !SKILLS[k].jester);
   if (own === 'mage' && Math.random() < 0.6) { const el = pool.filter(k => SKILLS[k].school === e.element); if (el.length) pool = el; }
   return makeBook('skill', pool[(Math.random() * pool.length) | 0]);
 }
@@ -361,7 +361,7 @@ function addSkillXp(id, amt) {
 function addBuff(list, id, v, dur) { const ex = list.find(b => b.id === id); if (ex) { ex.t = dur; ex.v = v; } else list.push({ id, v, t: dur, max: dur }); }
 function castSkill(caster, id, lv, aim) {
   const sk = skillAt(id, lv), isP = caster === P;
-  const atk = isP ? pStats().atk : caster.atk * (1 + buffSum(caster, 'str'));
+  const atk = isP ? pStats().atk * (typeof spellMult === 'function' ? spellMult(id) : 1) : caster.atk * (1 + buffSum(caster, 'str'));
   const element = sk.element || 'none';
   const dir = aim.ang, cx = caster.x, cz = caster.z, cy = (caster.y || 0) + 1.1;
   const col = element !== 'none' ? EL[element].col : [1, 0.95, 0.8];
@@ -453,7 +453,7 @@ function playerAttack() {
     slashFx(P.x, P.y, P.z, dir, C.range, C.attack === 'whip' ? [0.9, 0.7, 0.4] : [1, 1, 1]);
     for (const t of targetsNear(P.x, P.z, C.range, 'ally')) { const a = Math.atan2(t.x - P.x, t.z - P.z); if (Math.abs(angDiff(dir, a)) < 1.0) applyHit(P, t, st.atk, { knock: 1.5, dir }); }
   } else if (C.attack === 'arrow') fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.2, P.z + Math.cos(dir) * 0.6, dir, { speed: 30, dmg: st.atk, size: 0.3, arrow: true, range: C.range });
-  else fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.3, P.z + Math.cos(dir) * 0.6, dir, { speed: 22, dmg: st.atk * 0.9, size: 0.35, col: [0.7, 0.6, 1], range: C.range });
+  else fireProj(P, P.x + Math.sin(dir) * 0.6, P.y + 1.3, P.z + Math.cos(dir) * 0.6, dir, { speed: 24, dmg: st.atk * 1.15, size: 0.42, col: [0.7, 0.6, 1], range: C.range, mbolt: true });
 }
 function useSlot(i) {
   const id = P.slots[i]; if (!id || G.scene !== 'world') return;
