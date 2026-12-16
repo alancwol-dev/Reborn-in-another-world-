@@ -93,7 +93,7 @@ const NET = {
   payload() {
     const st = pStats();
     const g = {
-      v: 1, role: this.state, name: cleanName(P.name), cls: P.cls, lv: P.lv, hp: Math.round(P.hp), mhp: st.maxHp, sc: G.scene,
+      v: 1, role: this.state, name: cleanName(P.name), cls: P.cls, lv: P.lv, hp: Math.round(P.hp), mhp: st.maxHp, sc: typeof netScene === 'function' ? netScene() : G.scene,
       look: [P.look.skin, P.look.hair, P.look.hairStyle, P.look.fem ? 1 : 0, P.look.eye || 0x3a6ad0, typeof xbI === 'function' && xbI() ? 1 : 0], arm: [P.eq.head?.tier ?? -1, P.eq.body?.tier ?? -1, P.eq.feet?.tier ?? -1, P.eq.weapon?.tier ?? 0],
       x: r2(P.x), z: r2(P.z), r: r2(P.rot), w: r2(P.walk), at: P.attackT > 0 ? 1 : 0, dead: G.dead ? 1 : 0,
       pets: G.ents.filter(e => e.pet && !e.faint).map(e => [MON_TYPES.indexOf(e.type), ELEMENTS.indexOf(e.element), evoStage(e.evolved), r1(e.x), r1(e.z), r2(e.rot), r2(e.walk)]),
@@ -126,7 +126,7 @@ const NET = {
       const r = this.remote[k], p = r.p;
       this.syncProxy(r, p, dt);
       // events from this peer
-      this.each(r, 'fx', p.fx, ev => { if (r.proxy && p.sc === G.scene) replayFx(r.proxy, ev); });
+      this.each(r, 'fx', p.fx, ev => { if (r.proxy && p.sc === (typeof netScene === 'function' ? netScene() : G.scene)) replayFx(r.proxy, ev); });
       this.each(r, 'chat', p.chat ? [p.chat] : [], ev => UI.msg(`💬 ${cleanName(p.name)}: ${String(ev[1]).slice(0, 120)}`, '#bfe8ff'));
       if (this.isHost()) this.each(r, 'hits', p.hits, ev => {
         const mon = G.ents.find(e => e.nid === num(ev[1]) && !e.dead && !e.pet); if (!mon || !r.agent) return;
@@ -226,7 +226,7 @@ const NET = {
   // visuals: remote players & their beasts join the actor list
   drawList(list, decalsFn) {
     for (const k in this.remote) {
-      const r = this.remote[k], q = r.proxy; if (!q || q.sc !== G.scene || q.dead) continue;
+      const r = this.remote[k], q = r.proxy; if (!q || q.sc !== (typeof netScene === 'function' ? netScene() : G.scene) || q.dead) continue;
       animHumanoid(q.model, q.walk, q.phase, q.attackT); q.model.pos = [q.x, q.y, q.z]; q.model.rot[1] = q.rot;
       list.push({ node: q.model }); decalsFn(q.x, q.y, q.z, 0.55);
       rings.flat(q.x, q.y + 0.06, q.z, 0.75, [0.4, 0.75, 1, 0.55]);

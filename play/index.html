@@ -357,6 +357,23 @@ body.touchui .label.prompt b{display:none}
 .onlinegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
 .onlinecard{display:flex;flex-direction:column;align-items:center;padding:10px 6px;border-radius:12px;background:rgba(60,45,90,.35);border:1px solid rgba(200,170,255,.25)}
 .onlinecard .big{font-size:30px}.onlinecard b{font-size:24px;color:#ffd34a;line-height:1.1}.onlinecard small{opacity:.85}.onlinecard.none{opacity:.45}
+
+#evtbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:30;background:linear-gradient(90deg,rgba(60,20,90,.88),rgba(110,40,30,.88));border:1px solid rgba(255,211,74,.55);color:#fff;padding:5px 14px;border-radius:18px;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.4);pointer-events:auto;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#evtbar b{color:#ffd34a}#evtbar small{opacity:.8}
+.evtarrow{display:inline-block;transition:transform .2s;color:#ffd34a}
+#reel{position:fixed;right:calc(env(safe-area-inset-right,0px) + 24px);top:50%;transform:translateY(-50%);z-index:35;display:none;flex-direction:column;align-items:center;gap:6px;background:rgba(10,20,35,.82);border:1px solid rgba(127,212,255,.5);border-radius:12px;padding:10px 12px;color:#cfe8ff}
+#reel .rtrack{position:relative;width:46px;height:240px;border-radius:8px;background:linear-gradient(#1c4a6a,#0c2234);overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+#reel .rzone{position:absolute;left:3px;right:3px;background:rgba(120,220,120,.35);border:2px solid rgba(160,255,160,.6);border-radius:6px}
+#reel .rzone.in{background:rgba(120,255,140,.6);box-shadow:0 0 10px rgba(140,255,160,.8)}
+#reel .rfish{position:absolute;left:0;right:0;text-align:center;font-size:22px;line-height:22px;margin-bottom:-11px}
+#reel .rprog{position:absolute;right:9px;top:10px;bottom:52px;width:8px;background:rgba(255,255,255,.12);border-radius:4px}
+#reel{padding-right:28px}
+#reel .rprog div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#ffd34a,#ff8a3a);border-radius:4px}
+#reel small{font-size:11px;opacity:.8;max-width:110px;text-align:center}
+.comfy{background:rgba(255,211,74,.07);border:1px solid rgba(255,211,74,.25);border-radius:10px;padding:8px 10px;margin:4px 0 8px;display:flex;flex-direction:column;gap:4px}
+.comfy .cbar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.comfy .cbar div{height:100%;background:linear-gradient(90deg,#ffb04a,#ffd34a,#fff2a0);border-radius:4px}
+.comfy small{display:block;line-height:1.35}
 </style>
 </head>
 <body>
@@ -4258,6 +4275,103 @@ for (const cls in ULT_ALL) Object.defineProperty(CLASS_ULTS, cls, {
 });
 
 // ============================================================================
+//  HARVEST II — more to catch, grow and cook.
+//    • 9 new fish and 5 legendary fish (one per kind of water), with trophies
+//    • 8 new crops (seeds at every General Store)
+//    • 15 new dishes, each with its own "Meal" effect on top of Well Fed
+// ============================================================================
+Object.assign(ITEMS, {
+  // fish
+  pike: { name: 'River Pike', cat: 'material', value: 24, icon: '🐟', desc: 'A toothy river predator.' },
+  perch: { name: 'Golden Perch', cat: 'material', value: 12, icon: '🐠', desc: 'A striped lake fish.' },
+  bog_eel: { name: 'Bog Eel', cat: 'material', value: 20, icon: '🪱', desc: 'Slippery, and very good smoked.' },
+  ghost_pike: { name: 'Ghost Pike', cat: 'material', value: 55, icon: '👻', desc: 'Pale as mist. Only bites at night in the swamps.' },
+  crystal_carp: { name: 'Crystal Carp', cat: 'material', value: 45, icon: '💎', desc: 'Its scales are clear as ice.' },
+  sunscale: { name: 'Sunscale', cat: 'material', value: 50, icon: '🌞', desc: 'A fish from desert oases, warm to the touch.' },
+  pufferfish: { name: 'Pufferfish', cat: 'material', value: 35, icon: '🐡', desc: 'Handle with care.' },
+  lionfish: { name: 'Lionfish', cat: 'material', value: 45, icon: '🦁', desc: 'Beautiful and spiny.' },
+  anglerfish: { name: 'Deep Anglerfish', cat: 'material', value: 85, icon: '🔦', desc: 'Comes up from the deep at night, lure glowing.' },
+  // legendaries
+  old_mossjaw: { name: 'Old Mossjaw', cat: 'material', value: 900, icon: '🐊', legendFish: true, desc: 'A legendary pike older than Elderwood. Lakes and rivers.' },
+  bog_king: { name: 'The Bog King', cat: 'material', value: 900, icon: '👑', legendFish: true, desc: 'A legendary catfish the size of a boat. Swamps.' },
+  frostjaw: { name: 'Frostjaw', cat: 'material', value: 1000, icon: '🥶', legendFish: true, desc: 'A legendary fish of living ice. Frozen waters.' },
+  mirage_koi: { name: 'Mirage Koi', cat: 'material', value: 1000, icon: '🌈', legendFish: true, desc: 'A legendary koi that shimmers in and out of sight. Desert oases.' },
+  abyssal_leviathan: { name: 'Abyssal Leviathan', cat: 'material', value: 1500, icon: '🐋', legendFish: true, desc: 'The legend of the deep sea itself. Open ocean.' },
+  // crops
+  carrot: { name: 'Carrot', cat: 'ingredient', value: 4, icon: '🥕', desc: 'Crunchy and sweet.' },
+  potato: { name: 'Potato', cat: 'ingredient', value: 4, icon: '🥔', desc: 'Goes with everything.' },
+  tomato: { name: 'Tomato', cat: 'ingredient', value: 6, icon: '🍅', desc: 'Sun-ripened.' },
+  corn: { name: 'Corn', cat: 'ingredient', value: 6, icon: '🌽', desc: 'Sweet golden corn.' },
+  chili: { name: 'Fire Chili', cat: 'ingredient', value: 9, icon: '🌶️', desc: 'Dangerously hot.' },
+  grapes: { name: 'Grapes', cat: 'ingredient', value: 10, icon: '🍇', desc: 'Plump and juicy.' },
+  starfruit: { name: 'Starfruit', cat: 'ingredient', value: 22, icon: '⭐', desc: 'Glows faintly. Rare.' },
+  dragonfruit: { name: 'Dragonfruit', cat: 'ingredient', value: 30, icon: '🐉', desc: 'Grown from a seed said to come from dragon country. Rare.' },
+  // seeds
+  seed_carrot: { name: 'Carrot Seeds', cat: 'seed', value: 2, buy: 8, icon: '🥕', crop: 'carrot', desc: 'Plant in a farm plot.' },
+  seed_potato: { name: 'Seed Potatoes', cat: 'seed', value: 2, buy: 8, icon: '🥔', crop: 'potato', desc: 'Plant in a farm plot.' },
+  seed_tomato: { name: 'Tomato Seeds', cat: 'seed', value: 3, buy: 12, icon: '🍅', crop: 'tomato', desc: 'Plant in a farm plot.' },
+  seed_corn: { name: 'Corn Seeds', cat: 'seed', value: 3, buy: 12, icon: '🌽', crop: 'corn', desc: 'Plant in a farm plot.' },
+  seed_chili: { name: 'Chili Seeds', cat: 'seed', value: 4, buy: 16, icon: '🌶️', crop: 'chili', desc: 'Plant in a farm plot.' },
+  seed_grape: { name: 'Grape Vine', cat: 'seed', value: 5, buy: 20, icon: '🍇', crop: 'grape', desc: 'Plant in a farm plot.' },
+  seed_star: { name: 'Starfruit Seed', cat: 'seed', value: 15, buy: 60, icon: '⭐', crop: 'star', desc: 'Rare. Slow to grow.' },
+  seed_dragon: { name: 'Dragonfruit Seed', cat: 'seed', value: 20, buy: 80, icon: '🐉', crop: 'dragon', desc: 'Rare. Very slow to grow.' },
+});
+Object.assign(CROPS, {
+  carrot: { name: 'Carrot', item: 'carrot', n: [3, 6], hours: 8, col: 0xf08a20, seed: 'seed_carrot', lv: 1 },
+  potato: { name: 'Potato', item: 'potato', n: [3, 6], hours: 10, col: 0xc8a060, seed: 'seed_potato', lv: 1 },
+  tomato: { name: 'Tomato', item: 'tomato', n: [3, 5], hours: 12, col: 0xe03020, seed: 'seed_tomato', lv: 2 },
+  corn: { name: 'Corn', item: 'corn', n: [2, 4], hours: 14, col: 0xf0d040, seed: 'seed_corn', lv: 3 },
+  chili: { name: 'Fire Chili', item: 'chili', n: [2, 5], hours: 12, col: 0xd02010, seed: 'seed_chili', lv: 4 },
+  grape: { name: 'Grape Vine', item: 'grapes', n: [3, 6], hours: 18, col: 0x7a3aa0, seed: 'seed_grape', lv: 5 },
+  star: { name: 'Starfruit', item: 'starfruit', n: [1, 3], hours: 26, col: 0xf8e870, seed: 'seed_star', lv: 9 },
+  dragon: { name: 'Dragonfruit', item: 'dragonfruit', n: [1, 2], hours: 32, col: 0xf04090, seed: 'seed_dragon', lv: 12 },
+});
+const EXTRA_SEEDS = ['seed_carrot', 'seed_potato', 'seed_tomato', 'seed_corn', 'seed_chili', 'seed_grape', 'seed_star', 'seed_dragon'];
+// new bites: [id, weight, minFishingLv]
+FISH_TABLE.fresh.push(['pike', 18, 3], ['perch', 26, 1]);
+FISH_TABLE.swamp.push(['bog_eel', 22, 2]);
+FISH_TABLE.snow.push(['crystal_carp', 14, 6]);
+(FISH_TABLE.desert || (FISH_TABLE.desert = [])).push(['sunscale', 14, 6]);
+FISH_TABLE.ocean.push(['pufferfish', 16, 4], ['lionfish', 12, 7]);
+const NIGHT_FISH = { swamp: 'ghost_pike', ocean: 'anglerfish' };
+const LEGEND_FISH = { fresh: 'old_mossjaw', swamp: 'bog_king', snow: 'frostjaw', desert: 'mirage_koi', ocean: 'abyssal_leviathan' };
+// trophies for the wall (each one makes a home comfier)
+for (const k in LEGEND_FISH) { const id = LEGEND_FISH[k]; FURNITURE['trophy_' + id] = { name: ITEMS[id].name + ' Trophy', price: 0, icon: ITEMS[id].icon, w: 2, d: 1, wall: true, mats: { [id]: 1 }, comfy: 12 }; }
+
+// ---------------- dishes with Meal effects ----------------
+// meal: what eating it does for 10 minutes (stronger with better cooking quality)
+const MEAL_KEYS = { str: 'attack', def: 'defence', spd: 'speed', crit: 'crit', aspd: 'attack speed', xp: 'XP', hpr: 'HP regen', mpr: 'MP regen' };
+const DISHES = {
+  carrot_soup: ['Carrot & Potato Soup', '🥣', 140, 0, { hpr: 0.004 }, { carrot: 2, potato: 1 }],
+  baked_potato: ['Loaded Baked Potato', '🥔', 130, 0, { def: 0.12 }, { potato: 2, raw_meat: 1 }],
+  tomato_pasta: ['Tomato Pasta', '🍝', 150, 40, { str: 0.12 }, { tomato: 2, wheat: 2 }],
+  corn_chowder: ['Corn Chowder', '🍲', 170, 30, { def: 0.1, hpr: 0.002 }, { corn: 2, potato: 1, perch: 1 }],
+  chili_con_carne: ['Chili con Carne', '🌶️', 200, 0, { str: 0.15, crit: 0.05 }, { chili: 2, raw_meat: 2, tomato: 1 }],
+  grape_juice: ['Fresh Grape Juice', '🧃', 0, 150, { mpr: 0.006 }, { grapes: 3 }],
+  fruit_salad: ['Rainbow Fruit Salad', '🥗', 120, 80, { spd: 0.12, aspd: 0.08 }, { grapes: 2, berries: 2, starfruit: 1 }],
+  starfruit_tart: ['Starfruit Tart', '🥧', 160, 120, { xp: 0.2 }, { starfruit: 2, wheat: 1, berries: 2 }],
+  dragonfruit_sorbet: ['Dragonfruit Sorbet', '🍧', 180, 120, { crit: 0.1, aspd: 0.1 }, { dragonfruit: 1, ice_fish: 1 }],
+  pike_fillet: ['Pan-fried Pike', '🐟', 220, 0, { str: 0.1, def: 0.08 }, { pike: 1, potato: 1 }],
+  eel_skewer: ['Smoked Eel Skewers', '🍢', 200, 40, { aspd: 0.1 }, { bog_eel: 1, chili: 1 }],
+  seafood_platter: ['Seafood Platter', '🦞', 300, 150, { str: 0.1, mpr: 0.004 }, { lionfish: 1, pufferfish: 1, corn: 1 }],
+  angler_curry: ['Abyssal Angler Curry', '🍛', 350, 100, { str: 0.2, crit: 0.08 }, { anglerfish: 1, chili: 2, potato: 1 }],
+  crystal_sashimi: ['Crystal Sashimi', '🍣', 260, 200, { xp: 0.15, mpr: 0.004 }, { crystal_carp: 1, seaweed: 1 }],
+  sunscale_grill: ['Sunscale Grill', '🔥', 280, 60, { str: 0.12, spd: 0.08 }, { sunscale: 1, tomato: 1 }],
+  legend_banquet: ['Legendary Banquet', '👑', 1200, 800, { str: 0.3, def: 0.25, spd: 0.15, crit: 0.1, xp: 0.3 }, { dragonfruit: 2, starfruit: 2, legend_any: 1 }],
+};
+for (const id in DISHES) {
+  const [name, icon, heal, mana, meal, need] = DISHES[id];
+  const eff = Object.entries(meal).map(([k, v]) => `+${k === 'hpr' || k === 'mpr' ? (v * 100).toFixed(1) + '%/s' : Math.round(v * 100) + '%'} ${MEAL_KEYS[k]}`).join(', ');
+  ITEMS[id] = { name, cat: 'consumable', value: Math.round(10 + heal / 4 + mana / 4 + Object.values(meal).reduce((a, b) => a + b, 0) * 300), icon, heal: heal || undefined, mana: mana || undefined, meal, mealT: id === 'legend_banquet' ? 1800 : 600, fq: 1,
+    desc: `${heal ? `Restores ${heal} HP${mana ? ` and ${mana} MP` : ''}. ` : mana ? `Restores ${mana} MP. ` : ''}Meal (${id === 'legend_banquet' ? 30 : 10} min): ${eff}.` };
+  if (id === 'legend_banquet') { for (const L of Object.values(LEGEND_FISH)) RECIPES.push({ out: id, n: 2, need: { dragonfruit: 2, starfruit: 2, [L]: 1 } }); }
+  else RECIPES.push({ out: id, n: 1, need });
+}
+// the inn sells a few of the new dishes
+if (typeof CITY_SHOP_EXTRA !== 'undefined' && CITY_SHOP_EXTRA.inn) CITY_SHOP_EXTRA.inn.push('carrot_soup', 'tomato_pasta', 'grape_juice');
+Object.assign(PET_FOODS, { pike: [0, 4], perch: [0, 3], carrot: [0, 2], potato: [0, 2] });
+
+// ============================================================================
 //  WORLD — biomes, terrain chunks, props, forage nodes, cities, day/night
 // ============================================================================
 var STRUCTS = [];
@@ -7971,7 +8085,7 @@ const NET = {
   payload() {
     const st = pStats();
     const g = {
-      v: 1, role: this.state, name: cleanName(P.name), cls: P.cls, lv: P.lv, hp: Math.round(P.hp), mhp: st.maxHp, sc: G.scene,
+      v: 1, role: this.state, name: cleanName(P.name), cls: P.cls, lv: P.lv, hp: Math.round(P.hp), mhp: st.maxHp, sc: typeof netScene === 'function' ? netScene() : G.scene,
       look: [P.look.skin, P.look.hair, P.look.hairStyle, P.look.fem ? 1 : 0, P.look.eye || 0x3a6ad0, typeof xbI === 'function' && xbI() ? 1 : 0], arm: [P.eq.head?.tier ?? -1, P.eq.body?.tier ?? -1, P.eq.feet?.tier ?? -1, P.eq.weapon?.tier ?? 0],
       x: r2(P.x), z: r2(P.z), r: r2(P.rot), w: r2(P.walk), at: P.attackT > 0 ? 1 : 0, dead: G.dead ? 1 : 0,
       pets: G.ents.filter(e => e.pet && !e.faint).map(e => [MON_TYPES.indexOf(e.type), ELEMENTS.indexOf(e.element), evoStage(e.evolved), r1(e.x), r1(e.z), r2(e.rot), r2(e.walk)]),
@@ -8004,7 +8118,7 @@ const NET = {
       const r = this.remote[k], p = r.p;
       this.syncProxy(r, p, dt);
       // events from this peer
-      this.each(r, 'fx', p.fx, ev => { if (r.proxy && p.sc === G.scene) replayFx(r.proxy, ev); });
+      this.each(r, 'fx', p.fx, ev => { if (r.proxy && p.sc === (typeof netScene === 'function' ? netScene() : G.scene)) replayFx(r.proxy, ev); });
       this.each(r, 'chat', p.chat ? [p.chat] : [], ev => UI.msg(`💬 ${cleanName(p.name)}: ${String(ev[1]).slice(0, 120)}`, '#bfe8ff'));
       if (this.isHost()) this.each(r, 'hits', p.hits, ev => {
         const mon = G.ents.find(e => e.nid === num(ev[1]) && !e.dead && !e.pet); if (!mon || !r.agent) return;
@@ -8104,7 +8218,7 @@ const NET = {
   // visuals: remote players & their beasts join the actor list
   drawList(list, decalsFn) {
     for (const k in this.remote) {
-      const r = this.remote[k], q = r.proxy; if (!q || q.sc !== G.scene || q.dead) continue;
+      const r = this.remote[k], q = r.proxy; if (!q || q.sc !== (typeof netScene === 'function' ? netScene() : G.scene) || q.dead) continue;
       animHumanoid(q.model, q.walk, q.phase, q.attackT); q.model.pos = [q.x, q.y, q.z]; q.model.rot[1] = q.rot;
       list.push({ node: q.model }); decalsFn(q.x, q.y, q.z, 0.55);
       rings.flat(q.x, q.y + 0.06, q.z, 0.75, [0.4, 0.75, 1, 0.55]);
@@ -9487,6 +9601,7 @@ function saveIndex() { try { return JSON.parse(localStorage.getItem(SAVE_INDEX))
 function writeIndex(ix) { try { localStorage.setItem(SAVE_INDEX, JSON.stringify(ix)); return true; } catch (e) { return false; } }
 function locationName() {
   if (!P) return '';
+  if (G.scene === 'house' && G.sceneCity === '__guild') return 'Guild Hall';
   if (G.scene === 'house') return 'Home in ' + (CITIES.find(c => c.id === G.sceneCity)?.name || '');
   if (G.scene === 'realm') return 'Pocket Realm';
   const c = insideCity(P.x, P.z, 2); return c ? c.name : BIOMES[biomeAt(P.x, P.z)].name;
@@ -10806,13 +10921,14 @@ function buildSceneMesh() {
     sb.box(0, 2.5, D / 2 + 0.2, 3, 0.9, 0.4, wall);
     sb.mat(8); sb.box(0, 0, D / 2 + 0.35, 2.2, 2.5, 0.12, hexRGB(0x6a4428)); sb.mat(0); sb.box(0.7, 1.15, D / 2 + 0.26, 0.12, 0.12, 0.1, hexRGB(0xd8b04a));
     for (const x of [-3.6, 3.6]) { sb.box(x, 1.2, D / 2 + 0.01, 1.6, 1.3, 0.05, hexRGB(0xbfe0ff)); sb.box(x, 1.2, D / 2 - 0.01, 0.08, 1.3, 0.05, tim); }
-    sb.mat(7); sb.box(0, 3.4, 0, W + 0.8, 0.25, D + 0.8, wall.map(v => v * 0.9));
-    sb.mat(8); for (let i = -3; i <= 3; i++) sb.box(i * 2, 3.15, 0, 0.3, 0.25, D, tim);
-    sb.box(0, 3.1, 0, W, 0.3, 0.35, tim);
+    const CL = FINISHES.ceiling ? FINISHES.ceiling[hd.ceiling || 'plaster'] || FINISHES.ceiling.plaster : null, cc = CL ? hexRGB(CL.col) : wall.map(v => v * 0.9), cb = CL ? hexRGB(CL.beam) : tim;
+    sb.mat(CL ? CL.mat : 7); sb.box(0, 3.4, 0, W + 0.8, 0.25, D + 0.8, cc);
+    sb.mat(CL && CL.mat === 10 ? 10 : 8); for (let i = -Math.floor(W / 4); i <= Math.floor(W / 4); i++) sb.box(i * 2, 3.15, 0, 0.3, 0.25, D, cb);
+    sb.box(0, 3.1, 0, W, 0.3, 0.35, cb);
     sb.mat(0);
     freeMesh(sceneShell); sceneShell = sb.build();
   } else if (G.scene === 'realm') {
-    const R0 = realmRadius(), grass = hexRGB(0x5aa04a), dirt = hexRGB(0x7a5a3a);
+    const R0 = realmRadius(), grass = hexRGB(typeof realmGroundCol === 'function' ? realmGroundCol() : 0x5aa04a), dirt = hexRGB(0x7a5a3a);
     const N = Math.ceil(R0 / 2) + 1;
     for (let j = -N; j < N; j++) for (let i = -N; i < N; i++) {
       const cx = i * 2 + 1, cz = j * 2 + 1; if (cx * cx + cz * cz > R0 * R0) continue;
@@ -11071,7 +11187,7 @@ const UI = {
     const hr = Math.floor(G.time), mn = Math.floor((G.time % 1) * 60);
     $('#clock').innerHTML = `${isNight(G.time) ? '🌙' : '☀️'} Day ${G.day} · ${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}`;
     const city = G.scene === 'world' ? insideCity(P.x, P.z, 2) : null;
-    $('#bname').textContent = G.scene === 'house' ? 'Your Home' : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
+    $('#bname').textContent = G.scene === 'house' ? (G.sceneCity === '__guild' ? 'Guild Hall' : 'Your Home') : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
     this.drawMinimap();
   },
   // ---------- minimap ----------
@@ -11445,8 +11561,8 @@ const UI = {
   shopStock(type, city) {
     const out = []; const tiers = city.tiers;
     if (type === 'potion') { for (const id of ['hp_potion', 'mp_potion', 'hp_potion2', 'mp_potion2', 'antidote', 'beast_treat']) out.push({ id, price: ITEMS[id].buy }); }
-    if (type === 'general') { for (const id of ['raw_meat', 'healing_herb', 'mushroom', 'berries', 'timber', 'stone_chunk', 'seed_wheat', 'seed_herb', 'seed_berry', 'seed_sun', 'seed_pumpkin', 'seed_moon', 'seed_frost', 'seed_glow']) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 }); }
-    if (type === 'carpenter') { out.push({ id: 'timber', price: ITEMS.timber.buy }); out.push({ id: 'stone_chunk', price: ITEMS.stone_chunk.buy }); out.push({ id: 'iron_ore', price: ITEMS.iron_ore.buy }); for (const m of DECOR_SHOP[city.id] || []) out.push({ id: m, price: ITEMS[m].buy }); for (const f in FURNITURE) out.push({ furn: f, price: FURNITURE[f].price, mats: FURNITURE[f].mats }); }
+    if (type === 'general') { for (const id of ['raw_meat', 'healing_herb', 'mushroom', 'berries', 'timber', 'stone_chunk', 'seed_wheat', 'seed_herb', 'seed_berry', 'seed_sun', 'seed_pumpkin', 'seed_moon', 'seed_frost', 'seed_glow', ...(typeof EXTRA_SEEDS !== 'undefined' ? EXTRA_SEEDS : [])]) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 }); }
+    if (type === 'carpenter') { out.push({ id: 'timber', price: ITEMS.timber.buy }); out.push({ id: 'stone_chunk', price: ITEMS.stone_chunk.buy }); out.push({ id: 'iron_ore', price: ITEMS.iron_ore.buy }); for (const m of DECOR_SHOP[city.id] || []) out.push({ id: m, price: ITEMS[m].buy }); for (const f in FURNITURE) if (typeof furnUnlocked !== 'function' || furnUnlocked(f)) out.push({ furn: f, price: FURNITURE[f].price, mats: FURNITURE[f].mats }); }
     if (type === 'weapon' || type === 'armor') for (const id of ['coal', 'leather', 'iron_ore']) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 });
     if (type === 'weapon') { for (const t of tiers) for (const w of CLASS_WEAPONS[P.cls].concat(['sword', 'bow', 'staff', 'whip']).filter((v, i, a) => a.indexOf(v) === i).slice(0, 10)) { const pv = makeWeapon(w, t, mulberry(city.x + G.day * 13 + t * 7 + w.length)); out.push({ obj: () => JSON.parse(JSON.stringify(Object.assign({}, pv, { uid: _equipUid++ }))), preview: pv }); } }
     if (type === 'armor') { for (const t of tiers) for (const s of ['head', 'body', 'feet', 'acc', 'shield']) { const pv = makeArmor(s, t, mulberry(city.z + G.day * 17 + t * 5 + s.length)); out.push({ obj: () => JSON.parse(JSON.stringify(Object.assign({}, pv, { uid: _equipUid++ }))), preview: pv }); } for (const r in RINGS) out.push({ ring: r, price: RINGS[r].price }); }
@@ -11592,11 +11708,12 @@ const UI = {
     if (realm) {
       d.appendChild(h('h4', '', '🧱 Build pieces (cost materials + gold)'));
       const br = h('div', 'chips');
-      for (const k in BUILD_PIECES) { const B = BUILD_PIECES[k]; const ok = hasMats(B.cost) && P.gold >= B.gold; const b = this.btn(`${B.icon} ${B.name}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off')); br.appendChild(b); }
+      for (const k in BUILD_PIECES) { if (typeof pieceUnlocked === 'function' && !pieceUnlocked(k)) continue; const B = BUILD_PIECES[k]; const ok = hasMats(B.cost) && P.gold >= B.gold; const b = this.btn(`${B.icon} ${B.name}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off')); br.appendChild(b); }
       d.appendChild(br);
       const L = P.realm.level, N = REALM_LEVELS[L + 1];
       d.appendChild(h('h4', '', `🌌 Realm size: ${REALM_LEVELS[L].r * 2}m (level ${L + 1}/${REALM_LEVELS.length})`));
-      if (N) { d.appendChild(h('p', '', `Expand to ${N.r * 2}m: ${Object.entries(N.cost).map(([m, n]) => `${ITEMS[m].icon}${ITEMS[m].name} ${countItem(P, m)}/${n}`).join(', ')} + ${N.gold}g`)); d.appendChild(this.btn('Expand realm', () => { if (upgradeRealm()) this.buildPanel(); }, hasMats(N.cost) && P.gold >= N.gold ? 'gold' : 'off')); }
+      if (N && N.npc) d.appendChild(h('p', 'dim', '🧙 Talk to Orrin the Realmwright (by the portal) to expand the realm further.'));
+      if (N && !N.npc) { d.appendChild(h('p', '', `Expand to ${N.r * 2}m: ${Object.entries(N.cost).map(([m, n]) => `${ITEMS[m].icon}${ITEMS[m].name} ${countItem(P, m)}/${n}`).join(', ')} + ${N.gold}g`)); d.appendChild(this.btn('Expand realm', () => { if (upgradeRealm()) this.buildPanel(); }, hasMats(N.cost) && P.gold >= N.gold ? 'gold' : 'off')); }
     }
     this.open(realm ? '🌌 Build your Realm' : '🏡 Decorate', d, { pause: true, id: 'build', wide: true });
   },
@@ -11805,7 +11922,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.13';
+const GAME_VERSION = '1.14';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -12175,20 +12292,22 @@ UI.buildPanel = function () {
   _origBuildPanel.call(this);
   if (G.scene !== 'house') return;
   const body = $('#modal .pbody'); if (!body) return;
-  const hd = homeData(); hd.floor = hd.floor || 'wood'; hd.wall = hd.wall || 'plaster';
+  const hd = homeData(); hd.floor = hd.floor || 'wood'; hd.wall = hd.wall || 'plaster'; hd.ceiling = hd.ceiling || 'plaster';
   const sec = h('div', 'list');
-  sec.appendChild(h('h4', '', '🧱 Floors & walls'));
-  for (const kind of ['floor', 'wall']) {
+  sec.appendChild(h('h4', '', '🧱 Floors, walls & ceilings'));
+  const KN = { floor: 'Floor', wall: 'Walls', ceiling: 'Ceiling' };
+  for (const kind of ['floor', 'wall', 'ceiling'].filter(k => FINISHES[k])) {
     const chips = h('div', 'chips');
     for (const k in FINISHES[kind]) {
+      if (typeof finishUnlocked === 'function' && !finishUnlocked(kind, k) && hd[kind] !== k) continue;
       const F = FINISHES[kind][k], cur = hd[kind] === k, ok = hasMats(F.cost) && P.gold >= F.gold;
       const costTxt = Object.entries(F.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ') + (F.gold ? ` ${F.gold}g` : '') || 'free';
       chips.appendChild(this.btn(`<span class="sw" style="background:#${F.col.toString(16).padStart(6, '0')}"></span> ${F.name}<small>${cur ? 'Current' : costTxt || 'Free'}</small>`, () => {
         if (cur) return; if (!ok) { UI.msg('Not enough materials or gold.', '#ff9a9a'); return; }
-        takeMats(F.cost); P.gold -= F.gold; hd[kind] = k; buildSceneMesh(); UI.msg(`${kind === 'floor' ? 'Floor' : 'Walls'} changed to ${F.name}.`, '#8fe38f'); UI.buildPanel();
+        takeMats(F.cost); P.gold -= F.gold; hd[kind] = k; buildSceneMesh(); UI.msg(`${KN[kind]} changed to ${F.name}.`, '#8fe38f'); UI.buildPanel();
       }, 'chip' + (cur ? ' on' : ok ? '' : ' off')));
     }
-    sec.appendChild(h('div', 'dim', kind === 'floor' ? 'Floor' : 'Walls')); sec.appendChild(chips);
+    sec.appendChild(h('div', 'dim', KN[kind])); sec.appendChild(chips);
   }
   body.appendChild(sec);
 };
@@ -12798,7 +12917,7 @@ function wakeAtBed() {
 {
   const _rest = restAtInn;
   restAtInn = function (free) {
-    const S = G.scene === 'house' ? { k: 'house', city: G.sceneCity } : G.scene === 'realm' ? { k: 'realm' } : { k: 'inn', city: P.lastInn };
+    const S = G.scene === 'house' && G.sceneCity !== '__guild' ? { k: 'house', city: G.sceneCity } : G.scene === 'realm' ? { k: 'realm' } : { k: 'inn', city: P.lastInn };
     const changed = JSON.stringify(S) !== JSON.stringify(P.spawn || {}); P.spawn = S;
     const r = _rest.apply(this, arguments);
     if (changed) UI.msg(`📍 Respawn point set: if you fall, you'll wake up at ${spawnLabel(S)}.`, '#8fe3ff');
@@ -13055,7 +13174,7 @@ Object.assign(DEFAULT_PAD, { mount: -1, talents: -1, codex: -1, photo: -1 });
 const rnd1 = a => a[(Math.random() * a.length) | 0];
 const pickW = list => { let s = 0; for (const x of list) s += x[1]; let r = Math.random() * s; for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; } return list[0][0]; };
 const weekEvent = () => WEEK_EVENTS[((G.day || 1) - 1) % 7];
-const evNow = id => G.started && weekEvent().id === id;
+function evNow(id) { return G.started && weekEvent().id === id; }
 
 // ---------------- player modifiers: talents + prestige ----------------
 function playerMods() {
@@ -13197,7 +13316,7 @@ function reelIn() {
 }
 function fishingTick(dt) {
   const f = G.fishing; if (!f) return;
-  if (Math.hypot(P.x - f.px, P.z - f.pz) > 0.6 || G.scene !== 'world') { G.fishing = null; UI.msg('You stop fishing.', '#aaaaaa'); return; }
+  if (Math.hypot(P.x - f.px, P.z - f.pz) > 0.6 || (G.scene !== 'world' && !f.realm)) { G.fishing = null; UI.msg('You stop fishing.', '#aaaaaa'); return; }
   P.rot = Math.atan2(f.x - P.x, f.z - P.z);
   const y = WATER_Y + 0.05 + Math.sin(R.time * 3) * 0.04 - (f.bite ? 0.12 : 0);
   rings.flat(f.x, y, f.z, f.bite ? 0.35 : 0.18, f.bite ? [1, 0.4, 0.3, 0.95] : [1, 1, 1, 0.9]);
@@ -17530,6 +17649,7 @@ function render(dt) {
   else Object.assign(R.env, { fog: [0.08, 0.05, 0.16], sunCol: [0.7, 0.62, 0.95], sky: [0.42, 0.38, 0.62], ground: [0.2, 0.15, 0.3], sunDir: [0.4, 0.85, 0.3], fogNear: 60, fogFar: 160, shadowStr: 0.9, clouds: 0, exposure: 0.85, grade: [1.0, 0.95, 1.1], night: 1, wind: 0.3, sat: 1.1 });
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
   if (world && G.dun && DUNM && DUNM.style && DUNM.style.env) Object.assign(R.env, DUNM.style.env);
+  if (G.scene === 'realm' && typeof realmSkyEnv === 'function') { const se = realmSkyEnv(); if (se) Object.assign(R.env, se); }
   const night = world && (isNight(G.time) || !!G.dun);
   R.env.mistH = target[1] - 1.3; if (!world) R.env.mist = 0;
   R.focus = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]) * 0.98; R.focusR = (G.started ? 4.5 : 1.2) * Math.max(1, G.camZoom);
@@ -18077,7 +18197,7 @@ const VOICE = {
     for (const k in this.peers) {
       const P0 = this.peers[k], q = NET.remote[k] && NET.remote[k].proxy; if (!P0.gain || !ctx) continue;
       let v = 0, pan = 0;
-      if (q && q.sc === G.scene && !q.dead) {
+      if (q && q.sc === (typeof netScene === 'function' ? netScene() : G.scene) && !q.dead) {
         const dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz);
         v = clamp(1 - (d - this.NEAR) / (this.FAR - this.NEAR), 0, 1); v = v * v * this.vol;
         const yaw = G.camYaw || 0, rx = -Math.cos(yaw), rz = Math.sin(yaw);
@@ -18228,6 +18348,1185 @@ UI.onlineTab = function () {
     return _om.apply(this, arguments);
   };
 }
+
+// ============================================================================
+//  PUBLIC WORLD EVENTS — every 30 minutes (on the real clock, UTC) a public
+//  event starts for everyone playing at the same moment, with no server:
+//  every game works out the same schedule from the time. Events last 12
+//  minutes and are announced 5 minutes ahead.
+//    🐉 Dragon Assault · ⚔️ Monster Invasion · ☄️ Meteor Shower ·
+//    🐇 Golden Hare Hunt — near a city, with contribution scores, a live
+//    leaderboard of everyone taking part (class and level only) and
+//    Bronze / Silver / Gold rewards.
+//    🌟 Hour of Heroes (+50% XP) · 🎣 Fishing Frenzy · 🌕 Harvest Moon —
+//    world-wide bonuses.
+//  In a party the host's game runs the monsters; everyone scores.
+// ============================================================================
+const EVT_SLOT = 30 * 60e3, EVT_LEN = 12 * 60e3, EVT_WARN = 5 * 60e3;
+const EVT_TYPES = [
+  { id: 'dragon', w: 2, loc: true, name: 'Dragon Assault', icon: '🐉', desc: 'A colossal dragon descends on the land outside a city. Everyone who fights it is rewarded by how much damage they deal.' },
+  { id: 'invasion', w: 2, loc: true, name: 'Monster Invasion', icon: '⚔️', desc: 'Three waves of monsters, led by a warlord, march on a city. Hold them off!' },
+  { id: 'meteor', w: 1.5, loc: true, name: 'Meteor Shower', icon: '☄️', desc: 'Meteors rain down near a city. Grab the glowing star fragments before they fade, and beware what crawls out of the craters.' },
+  { id: 'hares', w: 1.5, loc: true, name: 'Golden Hare Hunt', icon: '🐇', desc: 'Golden hares stuffed with treasure race across the fields near a city. Catch them if you can!' },
+  { id: 'heroes', w: 1, loc: false, name: 'Hour of Heroes', icon: '🌟', desc: '+50% XP from everything, everywhere, for everyone.' },
+  { id: 'frenzy', w: 1, loc: false, name: 'Fishing Frenzy', icon: '🎣', desc: 'Fish bite twice as fast and rare fish are far more common, everywhere.' },
+  { id: 'harvest', w: 1, loc: false, name: 'Harvest Moon', icon: '🌕', desc: 'Crops grow twice as fast, everywhere.' },
+];
+const evtHash = n => { let x = (n * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x >>> 0; };
+// the event of a given slot: same answer on every computer
+function evtOfSlot(slot) {
+  const h = evtHash(slot), tot = EVT_TYPES.reduce((a, t) => a + t.w, 0); let r = (h % 10000) / 10000 * tot, T = EVT_TYPES[0];
+  for (const t of EVT_TYPES) { if (r < t.w) { T = t; break; } r -= t.w; }
+  // no repeats back to back
+  if (slot > 0 && T.id === evtOfSlotRaw(slot - 1)) T = EVT_TYPES[(EVT_TYPES.indexOf(T) + 1 + (h >>> 8) % (EVT_TYPES.length - 1)) % EVT_TYPES.length];
+  const city = CITIES[(h >>> 12) % CITIES.length], ang = ((h >>> 4) % 360) / 180 * Math.PI;
+  return { slot, T, city, ang, start: slot * EVT_SLOT, end: slot * EVT_SLOT + EVT_LEN };
+}
+function evtOfSlotRaw(slot) { const h = evtHash(slot), tot = EVT_TYPES.reduce((a, t) => a + t.w, 0); let r = (h % 10000) / 10000 * tot; for (const t of EVT_TYPES) { if (r < t.w) return t.id; r -= t.w; } return EVT_TYPES[0].id; }
+const evtSlotNow = () => Math.floor(Date.now() / EVT_SLOT);
+function evtCurrent() { const s = evtSlotNow(), E = evtOfSlot(s); return Date.now() < E.end ? E : null; }
+function evtNext() { return evtOfSlot(evtSlotNow() + 1); }
+const evtActive = id => { const E = evtCurrent(); return !!(E && E.T.id === id); };
+const fmtMS = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${m}:${String(s).padStart(2, '0')}`; };
+// where a located event happens: a dry spot 60m outside the city
+function evtSpot(E) {
+  if (E._spot) return E._spot;
+  for (let k = 0; k < 16; k++) { const a = E.ang + k * 0.4, x = E.city.x + Math.cos(a) * 62, z = E.city.z + Math.sin(a) * 62; if (terrainHeight(x, z) > WATER_Y + 0.6) return (E._spot = [x, z]); }
+  return (E._spot = [E.city.x + 60, E.city.z]);
+}
+// the event boss: a world boss record so it gets the boss bar, rewards and achievements
+const EVT_DRAGON = { id: 'evt_dragon', biome: 'event', type: 'drake', element: 'fire', name: 'Ashwing, Terror of the Skies', scale: 2.9, x: 0, z: 0, evt: true };
+BOSSES.push(EVT_DRAGON);
+
+// ---------------- runtime state ----------------
+const EVT = { slot: -1, score: 0, kills: 0, spawned: false, waves: 0, waveT: 0, meteors: [], picks: [], warned: {}, rewarded: {}, lastTick: 0, near: false };
+const evtTier = s => s >= 120 ? 3 : s >= 45 ? 2 : s > 0 ? 1 : 0;
+const EVT_TIERS = [null, { name: 'Bronze', col: '#d8935a', icon: '🥉' }, { name: 'Silver', col: '#cfd8e0', icon: '🥈' }, { name: 'Gold', col: '#ffd34a', icon: '🥇' }];
+function evtAddScore(n, why) {
+  const E = evtCurrent(); if (!E || !E.T.loc || n <= 0) return;
+  if (EVT.slot !== E.slot) evtReset(E);
+  const t0 = evtTier(EVT.score); EVT.score += n; const t1 = evtTier(EVT.score);
+  if (t1 > t0) UI.toast(`${EVT_TIERS[t1].icon} ${E.T.name}: ${EVT_TIERS[t1].name} contribution reached!`, EVT_TIERS[t1].col);
+}
+function evtReset(E) { Object.assign(EVT, { slot: E.slot, score: 0, kills: 0, spawned: false, waves: 0, waveT: 0, meteors: [], picks: [] }); }
+function evtMonLv() { return Math.max(1, (P.lv || 1) + 2); }
+function evtSpawn(type, x, z, opts = {}) {
+  if (!MONSTERS[type]) type = 'wolf';
+  const M = MONSTERS[type];
+  const e = spawnMonster(type, x, z, opts.lv || evtMonLv(), opts.element || null, M.passive ? 'neutral' : 'enemy', opts);
+  e.evt = EVT.slot; e.aggroR = 60; e.target = M.passive ? null : P; return e;
+}
+const biomeFoes = b => ({ forest: ['wolf', 'boar', 'bear', 'spider'], plains: ['wolf', 'boar', 'bandit', 'hawk'], desert: ['scorpion', 'bandit', 'golem'], snow: ['yeti', 'wolf', 'wisp'], swamp: ['serpent', 'spider', 'slime'], mountain: ['golem', 'hawk', 'bear'] }[b] || ['wolf', 'boar', 'bandit']).filter(t => MONSTERS[t]);
+function evtTick(dt) {
+  const E = evtCurrent(), now = Date.now();
+  // announcements
+  const N = evtNext(), toN = N.start - now;
+  if (toN < EVT_WARN && toN > 0 && !EVT.warned[N.slot]) { EVT.warned[N.slot] = 1; if (SETTINGS.eventAlerts !== false) { UI.toast(`${N.T.icon} ${N.T.name} in 5 minutes${N.T.loc ? ` near ${N.city.name}` : ''}!`, '#ffd34a'); UI.msg(`${N.T.icon} Public event soon: ${N.T.name}${N.T.loc ? ` outside ${N.city.name}` : ''}. ${N.T.desc}`, '#ffd34a'); } }
+  if (!E) { evtFinish(); return; }
+  if (EVT.slot !== E.slot) { evtFinish(); evtReset(E); if (SETTINGS.eventAlerts !== false) { UI.toast(`${E.T.icon} ${E.T.name} has begun${E.T.loc ? ` near ${E.city.name}` : ''}!`, '#ffd34a'); AUDIO.sfx('ach', 0.6); } }
+  // world-wide bonuses
+  // Harvest Moon: one extra game-hour of growth per game-hour (twice as fast)
+  if (E.T.id === 'harvest') { const add = dt * 24 / (12 * 60); for (const k in farmState()) { const f = farmState()[k]; if (f && f.t0 != null) f.t0 -= add; } }
+  if (!E.T.loc || G.scene !== 'world' || G.dun || !P) return;
+  const [ex, ez] = evtSpot(E), d = Math.hypot(P.x - ex, P.z - ez);
+  EVT.near = d < 150;
+  if (!EVT.near || NET.isGuest()) return;   // a party's host runs the monsters
+  const lv = evtMonLv(), foes = biomeFoes(E.city.biome);
+  if (E.T.id === 'dragon' && !EVT.spawned) {
+    EVT.spawned = true;
+    const e = spawnMonster('drake', ex, ez, lv + 3, 'fire', 'enemy', { stage: 2 });
+    const bs = bossStats(EVT_DRAGON, lv + 3), party = 1 + Object.keys(NET.remote).length * 0.6;
+    Object.assign(e, { boss: EVT_DRAGON, name: EVT_DRAGON.name, maxHp: Math.round(bs.maxHp * 1.2 * party), hp: Math.round(bs.maxHp * 1.2 * party), def: bs.def, atk: bs.atk * 1.1, r: e.r * EVT_DRAGON.scale * 0.85, evt: E.slot, aggroR: 70 });
+    e.model.scl = [EVT_DRAGON.scale, EVT_DRAGON.scale, EVT_DRAGON.scale];
+    emit(ex, groundY(ex, ez) + 4, ez, 90, [1, 0.5, 0.15], { speed: 8, up: 6, life: 1.4, size: 0.5 }); AUDIO.sfx('roar', 1);
+    UI.msg(`🐉 ${EVT_DRAGON.name} lands outside ${E.city.name}!`, '#ff8a5a');
+  }
+  if (E.T.id === 'invasion') {
+    EVT.waveT -= dt;
+    const alive = G.ents.filter(e => e.evt === E.slot && !e.dead).length;
+    if (EVT.waves < 3 && (EVT.waveT <= 0 || (alive === 0 && EVT.waves > 0))) {
+      EVT.waves++; EVT.waveT = 75;
+      const n = 6 + EVT.waves * 2;
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * 14; evtSpawn(rnd1(foes), ex + Math.cos(a) * r, ez + Math.sin(a) * r, { elite: i === 0 && EVT.waves === 3 ? 3 : i < EVT.waves - 1 ? 1 : 0 }); }
+      UI.toast(`⚔️ Invasion wave ${EVT.waves}/3${EVT.waves === 3 ? ' — the warlord leads it!' : ''}`, '#ff8a5a');
+    }
+  }
+  if (E.T.id === 'meteor') {
+    EVT.waveT -= dt;
+    if (EVT.waveT <= 0) {
+      EVT.waveT = 6 + Math.random() * 5;
+      const a = Math.random() * 6.28, r = Math.random() * 40, x = ex + Math.cos(a) * r, z = ez + Math.sin(a) * r, y = groundY(x, z);
+      if (typeof fallingStar === 'function') fallingStar(x, y, z, [1, 0.55, 0.2], 1.4, 1.6);
+      G.pending.push({ t: 1.4, fn: () => {
+        if (typeof elementBurst === 'function') elementBurst('fire', x, y, z, 3, true); if (typeof flash === 'function') flash(x, y + 2, z, [1, 0.6, 0.3], 18, 3, 0.4);
+        UI.shakeT = Math.max(UI.shakeT || 0, 0.3); AUDIO.sfx('boom', 0.8, { x, y, z });
+        for (const e of G.ents) if (!e.dead && dist2(e.x, e.z, x, z) < 9 && e.team === 'enemy') { e.hp -= e.maxHp * 0.2; }
+        if (dist2(P.x, P.z, x, z) < 9) applyHit({ team: 'enemy', name: 'Meteor', x, z }, P, pStats().maxHp * 0.12, { noCrit: true });
+        EVT.picks.push({ x, z, t: 50, kind: Math.random() < 0.15 ? 'core' : 'frag' });
+        if (Math.random() < 0.3) evtSpawn(MONSTERS.golem ? 'golem' : rnd1(foes), x, z, { element: 'fire' });
+      } });
+    }
+  }
+  if (E.T.id === 'hares' && EVT.waveT <= 0) {
+    EVT.waveT = 40;
+    const live = G.ents.filter(e => e.evt === E.slot && e.goldHare && !e.dead).length;
+    for (let i = live; i < 6; i++) { const a = Math.random() * 6.28, r = 10 + Math.random() * 35, e = evtSpawn(MONSTERS.rabbit ? 'rabbit' : 'deer', ex + Math.cos(a) * r, ez + Math.sin(a) * r); e.goldHare = true; e.name = 'Golden Hare'; e.spd *= 1.5; e.maxHp = e.hp = Math.round(e.maxHp * 3); e.model.scl = [1.4, 1.4, 1.4]; }
+  } else if (E.T.id === 'hares') EVT.waveT -= dt;
+  // shiny trails on hares, fading pickups
+  for (const e of G.ents) if (e.goldHare && !e.dead && Math.random() < dt * 20) emit(e.x, e.y + 0.4, e.z, 1, [1, 0.85, 0.3], { speed: 0.3, up: 1, life: 0.6, size: 0.12, boost: 2 });
+  for (const p of EVT.picks) p.t -= dt; EVT.picks = EVT.picks.filter(p => p.t > 0);
+}
+function evtFinish() {
+  // pay out once per event, by contribution
+  if (EVT.slot < 0 || EVT.rewarded[EVT.slot] || !EVT.score) return;
+  const E = evtOfSlot(EVT.slot); if (Date.now() < E.end && evtCurrent()) return;
+  EVT.rewarded[EVT.slot] = 1; P.evtLog = P.evtLog || {}; P.evtLog[E.T.id] = (P.evtLog[E.T.id] || 0) + 1;
+  const tier = evtTier(EVT.score), T = EVT_TIERS[tier], lv = P.lv || 1, gold = Math.round(lv * 35 * tier + 200), xp = Math.round(xpNeed(lv) * 0.08 * tier);
+  P.gold += gold; gainXP(xp);
+  const gk = Object.keys(GEM_KINDS); addItem(P, `gem_${rnd1(gk)}_${Math.min(3, tier)}`, tier);
+  if (tier >= 2) addItem(P, 'star_metal', tier);
+  let extra = '';
+  if (tier === 3) { const ws = CLASS_WEAPONS[P.cls], w = makeWeapon(rnd1(ws), clamp(Math.floor(lv / 12) + 2, 1, MAX_TIER)); if (!addItem(P, w)) extra = ` and ${w.name || 'a weapon'}`; }
+  UI.toast(`${T.icon} ${E.T.name} over — ${T.name} reward!`, T.col);
+  UI.msg(`${E.T.icon} ${E.T.name} complete. Your contribution: ${EVT.score} (${T.name}). Rewards: ${fmtNum(gold)}g, ${fmtNum(xp)} XP, gems${tier >= 2 ? ', star metal' : ''}${extra}.`, T.col);
+}
+{
+  // scoring: damage and kills on event monsters
+  const _ah = applyHit;
+  applyHit = function (src, tgt, base, opt) {
+    const hp0 = tgt && tgt.hp, r = _ah.apply(this, arguments);
+    try {
+      if (tgt && tgt !== P && (src === P || (src && src.pet) || (src && src.summon)) && hp0 > 0) {
+        const E = evtCurrent();
+        if (E && E.T.loc && (tgt.evt === E.slot || (tgt.mirror && EVT.near)) && tgt.maxHp) {
+          const dealt = Math.max(0, hp0 - Math.max(0, tgt.hp)) || (tgt.mirror ? base * 0.5 : 0);
+          evtAddScore(tgt.boss ? dealt / tgt.maxHp * 150 : dealt / tgt.maxHp * 4, 'dmg');
+        }
+      }
+    } catch (e) { }
+    return r;
+  };
+  const _ke = killEnt;
+  killEnt = function (e, src) {
+    const r = _ke.apply(this, arguments);
+    try {
+      const E = evtCurrent();
+      if (E && e && e.evt === E.slot) {
+        evtAddScore(e.boss ? 30 : e.goldHare ? 15 : e.elite ? 10 : 3, 'kill');
+        if (e.goldHare) { const g = Math.round((P.lv || 1) * 25 + 100); P.gold += g; UI.float(e.x, e.y + 1.5, e.z, `+${fmtNum(g)}g 🐇`, '#ffd34a'); AUDIO.sfx('coin', 0.8); if (Math.random() < 0.4) addItem(P, `gem_${rnd1(Object.keys(GEM_KINDS))}_2`, 1); }
+        if (e.boss === EVT_DRAGON) { UI.toast(`🐉 ${EVT_DRAGON.name} has fallen!`, '#ffd34a'); addItem(P, 'drake_scale', 6); }
+      }
+    } catch (err) { }
+    return r;
+  };
+  // Hour of Heroes
+  const _gx = gainXP;
+  gainXP = function (n) { if (evtActive('heroes') && n > 0) arguments[0] = Math.round(n * 1.5); return _gx.apply(this, arguments); };
+  // Fishing Frenzy counts as a derby
+  const _ev = evNow;
+  evNow = function (id) { if (id === 'derby' && evtActive('frenzy')) return true; return _ev.apply(this, arguments); };
+  // meteor fragments: walk up and interact
+  const _fi = findInteract;
+  findInteract = function () {
+    if (G.scene === 'world') for (const p of EVT.picks) if (dist2(p.x, p.z, P.x, P.z) < 2.6 * 2.6) return { type: 'evtpick', p, label: p.kind === 'core' ? '☄️ Take the meteor core' : '✨ Pick up the star fragment' };
+    return _fi();
+  };
+  const _di = doInteract;
+  doInteract = function () {
+    const it = G.interact;
+    if (it && it.type === 'evtpick') {
+      const p = it.p; EVT.picks = EVT.picks.filter(q => q !== p);
+      if (p.kind === 'core') { addItem(P, 'star_metal', 2); addItem(P, `gem_${rnd1(Object.keys(GEM_KINDS))}_2`, 1); evtAddScore(20); UI.float(P.x, P.y + 2.4, P.z, '☄️ Meteor core!', '#ffd34a'); }
+      else { addItem(P, Math.random() < 0.5 ? 'star_metal' : 'crystal', 1); P.gold += 40 + (P.lv || 1) * 4; evtAddScore(8); UI.float(P.x, P.y + 2.4, P.z, '✨ Star fragment', '#ffe080'); }
+      AUDIO.sfx('pickup', 0.8); return;
+    }
+    return _di();
+  };
+  // draw glowing fragments
+  const _da = drawActors;
+  drawActors = function (list) {
+    if (G.scene === 'world' && R.pass !== 'shadow') for (const p of EVT.picks) {
+      const y = groundY(p.x, p.z) + 0.5 + Math.sin(R.time * 3 + p.x) * 0.15, c = p.kind === 'core' ? [1, 0.55, 0.2] : [1, 0.9, 0.5];
+      sprites.sprite(p.x, y, p.z, p.kind === 'core' ? 0.9 : 0.55, [...c, 0.95]); sprites.sprite(p.x, y, p.z, p.kind === 'core' ? 2.4 : 1.4, [...c, 0.25]);
+      if (Math.random() < 0.15) emit(p.x, y, p.z, 1, c, { speed: 0.4, up: 1.2, life: 0.8, size: 0.1, boost: 2 });
+    }
+    return _da(list);
+  };
+  // our score rides on the online-count presence, which makes the live leaderboard
+  const _me = ONLINE.me;
+  ONLINE.me = function () { const o = JSON.parse(_me.call(this)); const E = evtCurrent(); if (E && E.T.loc && EVT.slot === E.slot && EVT.score > 0) { o.e = E.slot; o.s = Math.round(EVT.score); } return JSON.stringify(o); };
+}
+setInterval(() => { try { if (G.started && P) { const E = evtCurrent(); if (E && E.T.loc && EVT.score > 0 && performance.now() - (EVT._pub || 0) > 20000) { EVT._pub = performance.now(); ONLINE.beat(); } } } catch (e) { } }, 5000);
+// keep the online list's scores (the parser drops unknown fields)
+{
+  const _st = ONLINE.start;
+  ONLINE.start = function () {
+    const r = _st.apply(this, arguments); const ws = this.ws; if (!ws || ws._evtHook) return r; ws._evtHook = true;
+    ws.addEventListener('message', ev => { try {
+      const { out } = MQTT.parse(new Uint8Array(ev.data));
+      for (const p of out) { if (p.type !== 3) continue; const tl = (p.body[0] << 8) | p.body[1], topic = MQTT.td.decode(p.body.subarray(2, 2 + tl)); let pos = 2 + tl; if ((p.flags >> 1) & 3) pos += 2; const id = topic.slice(ONLINE.TOPIC.length).slice(0, 24), b = p.body.subarray(pos); if (!b.length) continue; const o = JSON.parse(MQTT.td.decode(b)); setTimeout(() => { if (ONLINE.list[id] && o) { ONLINE.list[id].e = num(o.e) | 0; ONLINE.list[id].s = clamp(num(o.s) | 0, 0, 99999); } }, 0); }
+    } catch (e) { } });
+    return r;
+  };
+}
+// ---------------- the banner and the panel ----------------
+function evtBanner() {
+  let el = document.getElementById('evtbar');
+  const E = evtCurrent(), on = G.started && P && E && G.scene === 'world' && !G.dun && SETTINGS.eventBanner !== false;
+  if (!on) { if (el) el.style.display = 'none'; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'evtbar'; el.onclick = () => UI.eventPanel(); document.body.appendChild(el); }
+  el.style.display = 'block';
+  let where = '';
+  if (E.T.loc) { const [ex, ez] = evtSpot(E), dx = ex - P.x, dz = ez - P.z, d = Math.hypot(dx, dz), yaw = G.camYaw || 0, a = Math.atan2(dx, dz) - yaw; where = d < 30 ? ' · 📍 here!' : ` · <span class="evtarrow" style="transform:rotate(${(-a + Math.PI) * 180 / Math.PI}deg)">⬆</span> ${Math.round(d)}m to ${esc(E.city.name)}`; }
+  const tier = evtTier(EVT.slot === E.slot ? EVT.score : 0);
+  el.innerHTML = `<b>${E.T.icon} ${E.T.name}</b> <small>${fmtMS(E.end - Date.now())} left${where}${E.T.loc ? ` · score ${Math.round(EVT.slot === E.slot ? EVT.score : 0)}${tier ? ' ' + EVT_TIERS[tier].icon : ''}` : ''}</small>`;
+}
+setInterval(() => { try { evtBanner(); } catch (e) { } }, 500);
+UI.eventPanel = function () {
+  const d = h('div', 'list'), E = evtCurrent(), N = evtNext();
+  if (E) {
+    d.appendChild(h('h3', '', `${E.T.icon} ${E.T.name} — now${E.T.loc ? ` near ${esc(E.city.name)}` : ''}`));
+    d.appendChild(h('p', '', `${E.T.desc} <b>${fmtMS(E.end - Date.now())}</b> left.`));
+    if (E.T.loc) {
+      const sc = EVT.slot === E.slot ? Math.round(EVT.score) : 0, t = evtTier(sc);
+      d.appendChild(h('p', '', `Your contribution: <b>${sc}</b> ${t ? `<span style="color:${EVT_TIERS[t].col}">${EVT_TIERS[t].icon} ${EVT_TIERS[t].name}</span>` : '(none yet)'} · Silver at 45, Gold at 120. Rewards are paid when the event ends: gold, XP and gems; Silver adds star metal; Gold adds a weapon.`));
+      const board = Object.values(ONLINE.list).filter(x => x.e === E.slot && x.s > 0).sort((a, b) => b.s - a.s).slice(0, 10);
+      d.appendChild(h('h4', '', `🏆 Live leaderboard (${board.length} taking part)`));
+      if (!board.length) d.appendChild(h('p', 'dim', ONLINE.state === 'on' ? 'Nobody has scored yet — be the first!' : 'The leaderboard needs the online connection.'));
+      board.forEach((x, i) => d.appendChild(h('div', 'row', `<span class="big">${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)}</span><div><b>${CLASSES[x.c] ? CLASSES[x.c].icon + ' ' + CLASSES[x.c].name : '?'} · Lv ${x.l}</b></div><span class="price">${x.s}</span>`)));
+    }
+  } else d.appendChild(h('p', 'dim', 'No public event right now.'));
+  d.appendChild(h('h4', '', '⏭️ Coming up'));
+  for (let k = 0; k < 4; k++) { const X = evtOfSlot(evtSlotNow() + 1 + k); d.appendChild(h('div', 'row', `<span class="big">${X.T.icon}</span><div><b>${X.T.name}</b><small>${X.T.loc ? `Near ${esc(X.city.name)} · ` : 'Everywhere · '}in ${fmtMS(X.start - Date.now())}</small></div>`)); }
+  d.appendChild(h('p', 'dim', 'A public event starts every 30 minutes on the real clock, for everyone playing at that moment. Each lasts 12 minutes.'));
+  d.appendChild(this.btn(SETTINGS.eventAlerts === false ? '🔔 Turn event alerts on' : '🔕 Turn event alerts off', () => { SETTINGS.eventAlerts = SETTINGS.eventAlerts === false; saveSettings(); this.eventPanel(); }, 'small'));
+  this.open('🎪 Public events', d, { pause: false, id: 'events' });
+};
+{
+  // tick from the game loop; Online tab shows the schedule too
+  const _up = updateProjs;
+  updateProjs = function (dt) { const r = _up.apply(this, arguments); try { if (G.started && P) evtTick(dt); } catch (e) { console.error(e); } return r; };
+  const _ot = UI.onlineTab;
+  UI.onlineTab = function () {
+    const d = _ot.apply(this, arguments), E = evtCurrent(), N = evtNext();
+    const box = h('div', 'row', `<span class="big">${E ? E.T.icon : N.T.icon}</span><div><b>${E ? `${E.T.name} — happening now${E.T.loc ? ` near ${esc(E.city.name)}` : ''}` : `Next public event: ${N.T.name}`}</b><small>${E ? `${fmtMS(E.end - Date.now())} left` : `in ${fmtMS(N.start - Date.now())}${N.T.loc ? ` near ${esc(N.city.name)}` : ''}`}</small></div>`);
+    box.appendChild(this.btn('Details', () => this.eventPanel(), 'small')); d.insertBefore(box, d.children[1] || null);
+    return d;
+  };
+  const _pm = UI.pauseMenu;
+  UI.pauseMenu = function () {
+    const _open = this.open;
+    this.open = function (title, d, opts) { this.open = _open; const E = evtCurrent(), N = evtNext(), set = [...d.querySelectorAll('button')].find(b => /Achievements/.test(b.textContent)); d.insertBefore(UI.btn(`🎪 Public events<small>${E ? `${E.T.icon} ${E.T.name} now · ${fmtMS(E.end - Date.now())} left` : `Next: ${N.T.icon} ${N.T.name} in ${fmtMS(N.start - Date.now())}`}</small>`, () => UI.eventPanel(), 'menuitem'), set || null); return _open.call(this, title, d, opts); };
+    try { return _pm.apply(this, arguments); } finally { this.open = _open; }
+  };
+}
+
+// ============================================================================
+//  HARVEST II (gameplay) — a reeling minigame, legendary fish, night fish,
+//  fish sizes and records, Meal effects from the new dishes, and models for
+//  the new crops.
+// ============================================================================
+// ---------------- the reeling minigame ----------------
+// When a fish bites, press Interact to hook it, then HOLD Interact (or the
+// mouse button / a finger on the screen) to raise the green zone and keep the
+// fish inside it until the bar fills. Let go to sink. Bigger fights = better fish.
+const REEL = { on: false, hold: false };
+addEventListener('pointerdown', () => { if (REEL.on) REEL.hold = true; });
+addEventListener('pointerup', () => { REEL.hold = false; });
+addEventListener('touchstart', () => { if (REEL.on) REEL.hold = true; }, { passive: true });
+addEventListener('touchend', () => { REEL.hold = false; }, { passive: true });
+function waterKind(f) { if (f.realm) return 'fresh'; const depth = terrainHeight(f.x, f.z), b = G.biome; return depth < -3 ? 'ocean' : b === 'swamp' ? 'swamp' : b === 'snow' ? 'snow' : b === 'desert' ? 'desert' : 'fresh'; }
+function startReel(f) {
+  const lv = craftSkill('fish').lv, kind = waterKind(f);
+  // legendary chance: needs Fishing 10, better with level, bait and the master rod
+  const legendId = LEGEND_FISH[kind], legendCh = lv >= 10 ? (0.006 + lv * 0.0006) * (f.bait ? 1.5 : 1) * (countItem(P, 'master_rod') ? 1.5 : 1) * (evNow('derby') ? 2 : 1) : 0;
+  const legend = Math.random() < legendCh;
+  const fight = legend ? 1 : clamp(Math.random() * Math.random() * 1.1 + 0.15, 0.15, 0.95);   // most fish are easy, some fight hard
+  Object.assign(f, { mini: true, legend: legend ? legendId : null, fight, kind, fishY: 0.5, fishV: 0, zoneY: 0.3, zoneV: 0, prog: 0.3, zoneH: clamp(0.3 - fight * 0.12 + lv * 0.004 + (countItem(P, 'master_rod') ? 0.05 : 0), 0.14, 0.36), t: 0 });
+  REEL.on = true; REEL.hold = true;
+  if (legend) { UI.toast(`✨ Something ENORMOUS is on the line!`, '#ffd34a'); AUDIO.sfx('roar', 0.4); UI.shakeT = 0.3; }
+  let el = document.getElementById('reel');
+  if (!el) { el = document.createElement('div'); el.id = 'reel'; el.innerHTML = '<div class="rtrack"><div class="rzone"></div><div class="rfish">🐟</div></div><div class="rprog"><div></div></div><small>Hold Interact / click / touch to reel</small>'; document.body.appendChild(el); }
+  el.style.display = 'flex'; el.querySelector('.rfish').textContent = legend ? ITEMS[legendId].icon : fight > 0.7 ? '🦈' : '🐟';
+}
+function reelTick(dt) {
+  const f = G.fishing; if (!f || !f.mini) return false;
+  const el = document.getElementById('reel'); f.t += dt;
+  // the fish darts about; harder fights move faster and more often
+  if (Math.random() < dt * (1 + f.fight * 4)) f.fishV = (Math.random() - 0.5) * (0.6 + f.fight * 2.2);
+  f.fishY = clamp(f.fishY + f.fishV * dt, 0.03, 0.97); if (f.fishY <= 0.03 || f.fishY >= 0.97) f.fishV *= -0.6;
+  // the player's zone rises while held, falls when released
+  const hold = REEL.hold || aHeld('interact') || (typeof mouse !== 'undefined' && mouse.down);
+  f.zoneV = clamp(f.zoneV + (hold ? 2.6 : -2.2) * dt, -1.2, 1.2); f.zoneY += f.zoneV * dt;
+  if (f.zoneY < 0) { f.zoneY = 0; f.zoneV = Math.max(0, f.zoneV) * 0.3; } if (f.zoneY > 1 - f.zoneH) { f.zoneY = 1 - f.zoneH; f.zoneV = Math.min(0, f.zoneV) * 0.3; }
+  const inside = f.fishY >= f.zoneY && f.fishY <= f.zoneY + f.zoneH;
+  f.prog = clamp(f.prog + (inside ? 0.32 - f.fight * 0.08 : -(0.18 + f.fight * 0.12)) * dt, 0, 1);
+  if (el) {
+    el.querySelector('.rzone').style.bottom = (f.zoneY * 100) + '%'; el.querySelector('.rzone').style.height = (f.zoneH * 100) + '%';
+    el.querySelector('.rzone').classList.toggle('in', inside);
+    el.querySelector('.rfish').style.bottom = (f.fishY * 100) + '%';
+    el.querySelector('.rprog div').style.height = (f.prog * 100) + '%';
+  }
+  if (Math.random() < dt * 6) emit(f.x + (Math.random() - 0.5), WATER_Y + 0.1, f.z + (Math.random() - 0.5), 2, [0.8, 0.9, 1], { speed: 1.2, up: 1.5, life: 0.4, size: 0.1 });
+  if (f.prog >= 1) { reelDone(true); return true; }
+  if (f.prog <= 0) { reelDone(false); return true; }
+  return true;
+}
+function reelDone(ok) {
+  const f = G.fishing; REEL.on = false; const el = document.getElementById('reel'); if (el) el.style.display = 'none';
+  if (!f) return;
+  f.mini = false;
+  if (!ok) { G.fishing = null; UI.msg(f.legend ? `💔 The ${ITEMS[f.legend].name} snapped your line and vanished into the depths…` : 'The fish wriggled free!', '#aaaaaa'); AUDIO.sfx('splash', 0.6); return; }
+  if (f.legend) {
+    G.fishing = null; const id = f.legend;
+    if (addItem(P, id, 1)) { UI.msg('Your bag is full!', '#ff9a9a'); return; }
+    craftXp('fish', 150); gainXP(xpNeed(P.lv) * 0.05); achEvent('fish');
+    P.fishLog = P.fishLog || {}; P.fishLog[id] = (P.fishLog[id] || 0) + 1; recordFish(id, f);
+    ultBanner('LEGENDARY CATCH', ITEMS[id].name); UI.toast(`🏆 You caught ${ITEMS[id].name}!`, '#ffd34a');
+    UI.msg(`🏆 ${ITEMS[id].name}! Mount it as a trophy at home (Build → it needs the fish), cook it into a Legendary Banquet, or sell it for a fortune.`, '#ffd34a');
+    emit(f.x, WATER_Y + 0.4, f.z, 60, [1, 0.9, 0.4], { speed: 4, up: 5, life: 1, size: 0.2, boost: 2 });
+    return;
+  }
+  // a normal catch: the original picker, with night fish added and a better table for hard fights
+  const before = Object.assign({}, P.fishLog || {});
+  if (isNight(G.time) && NIGHT_FISH[f.kind] && Math.random() < 0.25 && craftSkill('fish').lv >= 4) {
+    G.fishing = null; const id = NIGHT_FISH[f.kind];
+    if (addItem(P, id, 1)) { UI.msg('Your bag is full!', '#ff9a9a'); return; }
+    craftXp('fish', 25); gainXP(6); achEvent('fish'); P.fishLog = P.fishLog || {}; P.fishLog[id] = (P.fishLog[id] || 0) + 1; recordFish(id, f);
+    UI.float(P.x, P.y + 2.4, P.z, `${ITEMS[id].icon} ${ITEMS[id].name}!`, '#ffd34a'); AUDIO.sfx('splash', 0.7); return;
+  }
+  REEL.derby = f.fight > 0.55;
+  try { _reelOrig(); } finally { REEL.derby = false; }
+  for (const id in P.fishLog || {}) if ((P.fishLog[id] || 0) > (before[id] || 0)) recordFish(id, f);
+}
+// fish sizes: bigger fights land bigger fish
+const FISH_BASE_KG = { carp: 2, trout: 1.5, salmon: 4, catfish: 6, ice_fish: 1.2, sand_eel: 1, tuna: 60, swordfish: 90, moonfish: 3, golden_koi: 2.5, pike: 5, perch: 0.8, bog_eel: 2, ghost_pike: 6, crystal_carp: 3, sunscale: 2.5, pufferfish: 1.5, lionfish: 1.2, anglerfish: 12, old_mossjaw: 45, bog_king: 160, frostjaw: 70, mirage_koi: 20, abyssal_leviathan: 900 };
+function recordFish(id, f) {
+  const base = FISH_BASE_KG[id]; if (!base) return;
+  const kg = Math.round(base * (0.6 + Math.random() * 0.6 + (f.fight || 0.3) * 0.6) * 100) / 100;
+  P.fishRec = P.fishRec || {};
+  if (!P.fishRec[id] || kg > P.fishRec[id]) { const had = !!P.fishRec[id]; P.fishRec[id] = kg; if (had) UI.toast(`📏 New record: ${ITEMS[id].name} ${kg} kg!`, '#7fd4ff'); }
+  UI.float(P.x, P.y + 3, P.z, `${kg} kg`, '#bfe8ff');
+}
+let _reelOrig = null;
+{
+  _reelOrig = reelIn;
+  reelIn = function () {
+    const f = G.fishing;
+    if (f && f.mini) return;                             // already fighting it
+    if (f && f.bite) { startReel(f); return; }           // hooked: start the fight
+    return _reelOrig.apply(this, arguments);
+  };
+  const _ft = fishingTick;
+  fishingTick = function (dt) {
+    const f = G.fishing;
+    if (f && f.mini) { if (Math.hypot(P.x - f.px, P.z - f.pz) > 0.6 || (G.scene !== 'world' && !f.realm)) { reelDone(false); G.fishing = null; return; } P.rot = Math.atan2(f.x - P.x, f.z - P.z); rings.flat(f.x, WATER_Y + 0.02, f.z, 0.4 + Math.sin(R.time * 14) * 0.08, [1, 0.5, 0.3, 0.95]); return reelTick(dt); }
+    if (!f && REEL.on) reelDone(false);
+    return _ft.apply(this, arguments);
+  };
+  const _ev = evNow;
+  evNow = function (id) { if (id === 'derby' && REEL.derby) return true; return _ev.apply(this, arguments); };
+}
+// ---------------- meal effects ----------------
+{
+  const _ui = useItem;
+  useItem = function (i) {
+    const it = P.inv[i], I = it && ITEMS[it.id];
+    if (I && I.meal) {
+      const q = FOOD_QUALITY[I.fq || 1] || FOOD_QUALITY[1], k = q.heal || 1, v = {};
+      for (const key in I.meal) v[key] = I.meal[key] * k;
+      addBuff(P.buffs, 'meal', v, I.mealT || 600); P.mealName = I.name;
+      UI.float(P.x, P.y + 3, P.z, `🍽️ ${I.name}`, '#ffd34a');
+    }
+    return _ui.apply(this, arguments);
+  };
+  const _gx = gainXP;
+  gainXP = function (n) { const b = buffSum(P, 'xp'); if (b && n > 0) arguments[0] = Math.round(n * (1 + b)); return _gx.apply(this, arguments); };
+  // regeneration from meals
+  setInterval(() => { try { if (!G.started || !P || G.paused || P.hp <= 0) return; const st = pStats(), hr = buffSum(P, 'hpr'), mr = buffSum(P, 'mpr'); if (hr) P.hp = Math.min(st.maxHp, P.hp + st.maxHp * hr * 0.5); if (mr) P.mp = Math.min(st.maxMp, P.mp + st.maxMp * mr * 0.5); } catch (e) { } }, 500);
+}
+// the new dishes are foods for quality purposes
+for (const id in DISHES) ITEMS[id].fq = 1;
+// ---------------- crop models ----------------
+{
+  const _cm = cropMesh;
+  const NEW = new Set(['carrot', 'potato', 'tomato', 'corn', 'chili', 'grape', 'star', 'dragon']);
+  cropMesh = function (crop, stage) {
+    if (!NEW.has(crop)) return _cm.apply(this, arguments);
+    const k = crop + stage; if (_cropMeshes[k]) return _cropMeshes[k];
+    const C = CROPS[crop], mb = new MB(), green = hexRGB(0x4a9a3a), dark = hexRGB(0x2f6a28), col = hexRGB(C.col), rnd = mulberry(k.length * 131 + stage * 7), s = [0.25, 0.55, 0.85, 1][stage], ripe = stage === 3;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+      const x = -1.0 + c * 1.0 + (rnd() - 0.5) * 0.2, z = -1.35 + r * 0.9;
+      mb.swayW(0.5);
+      if (crop === 'carrot' || crop === 'potato') { for (let q = 0; q < 5; q++) { const a = q / 5 * 6.28; mb.box(x + Math.cos(a) * 0.08, 0.1, z + Math.sin(a) * 0.08, 0.05, 0.4 * s, 0.05, crop === 'carrot' ? hexRGB(0x5ac040) : dark); } if (ripe && crop === 'carrot') mb.cyl(x, 0.04, z, 0.08, 0.1, 0.1, 6, col); if (ripe && crop === 'potato') mb.sphere(x + 0.12, 0.08, z, 0.1, 0.08, 0.1, 6, col); }
+      else if (crop === 'tomato' || crop === 'chili') { mb.box(x, 0.1, z, 0.04, 0.8 * s, 0.04, hexRGB(0x8a6a3a)); mb.sphere(x, 0.1 + 0.55 * s, z, 0.26 * s, 0.3 * s, 0.26 * s, 7, green); if (stage >= 2) for (let q = 0; q < 4; q++) { const a = q * 1.7; const fy = 0.25 + 0.4 * s + (rnd() - 0.5) * 0.2; if (crop === 'tomato') mb.sphere(x + Math.cos(a) * 0.2, fy, z + Math.sin(a) * 0.2, 0.08, 0.08, 0.08, 6, ripe ? col : hexRGB(0x8ac040)); else mb.cyl(x + Math.cos(a) * 0.2, fy - 0.12, z + Math.sin(a) * 0.2, 0.025, 0.04, 0.16, 5, ripe ? col : hexRGB(0x6ab030)); } }
+      else if (crop === 'corn') { mb.box(x, 0.1, z, 0.06, 1.7 * s, 0.06, hexRGB(0x7ab040)); for (let q = 0; q < 3; q++) { const a = q * 2.1 + rnd(); segm(mb, [x, 0.4 + q * 0.4 * s, z], [x + Math.cos(a) * 0.35, 0.6 + q * 0.4 * s, z + Math.sin(a) * 0.35], 0.03, 0.01, green, 3, false); } if (stage >= 2) mb.cyl(x + 0.06, 0.9 * s, z, 0.06, 0.04, 0.3, 6, ripe ? col : hexRGB(0xa0c060)); }
+      else if (crop === 'grape') { if (c === 1) { mb.box(x, 0.1, z, 0.05, 1.3, 0.05, hexRGB(0x7a5a3a)); mb.box(x, 1.3, z, 1.9, 0.04, 0.04, hexRGB(0x7a5a3a)); } mb.sphere(x, 0.9 * s, z, 0.3 * s, 0.2 * s, 0.3 * s, 7, green); if (stage >= 2) for (let q = 0; q < 6; q++) mb.sphere(x + (rnd() - 0.5) * 0.12, 0.75 * s - q * 0.05, z + 0.12 + (rnd() - 0.5) * 0.08, 0.05, 0.05, 0.05, 5, ripe ? col : hexRGB(0x8ac040)); }
+      else if (crop === 'star') { mb.cyl(x, 0.1, z, 0.05, 0.04, 0.9 * s, 6, hexRGB(0x8a6a4a)); mb.sphere(x, 0.1 + 0.9 * s, z, 0.32 * s, 0.26 * s, 0.32 * s, 8, green); if (ripe) { mb.mat(0); mb.glow(0.8); for (let q = 0; q < 3; q++) mb.sphere(x + (rnd() - 0.5) * 0.4, 0.8, z + (rnd() - 0.5) * 0.4, 0.07, 0.07, 0.07, 5, col); mb.glow(0); } }
+      else if (crop === 'dragon') { mb.cyl(x, 0.1, z, 0.1, 0.08, 0.6 * s, 6, hexRGB(0x4a9a5a)); for (let q = 0; q < 3; q++) { const a = q * 2.1; segm(mb, [x, 0.3 + 0.2 * s, z], [x + Math.cos(a) * 0.3 * s, 0.6 * s + 0.2, z + Math.sin(a) * 0.3 * s], 0.06, 0.04, hexRGB(0x4a9a5a), 5, false); } if (ripe) mb.sphere(x, 0.75, z, 0.14, 0.18, 0.14, 7, col); }
+      mb.swayW(0);
+    }
+    return _cropMeshes[k] = mb.build();
+  };
+}
+// ---------------- fishing journal (in the Codex) ----------------
+{
+  const _ct = UI.codexTab;
+  if (_ct) UI.codexTab = function () {
+    const d = _ct.apply(this, arguments);
+    const box = h('div', 'list'), log = P.fishLog || {}, rec = P.fishRec || {};
+    const all = Object.keys(FISH_BASE_KG).filter(id => ITEMS[id]);
+    box.appendChild(h('h3', '', `🎣 Fishing journal — ${all.filter(id => log[id]).length} / ${all.length} species`));
+    for (const id of all) { const I = ITEMS[id], n = log[id] || 0; box.appendChild(h('div', 'row' + (n ? '' : ' off'), `<span class="big">${n ? I.icon : '❔'}</span><div><b>${n ? I.name : '???'}${I.legendFish ? ' <small style="display:inline;color:#ffd34a">LEGENDARY</small>' : ''}</b><small>${n ? `Caught ${n} · record ${rec[id] ? rec[id] + ' kg' : '—'}` : I.legendFish ? 'A legend of ' + (Object.keys(LEGEND_FISH).find(k => LEGEND_FISH[k] === id) || '') + ' waters. Needs Fishing 10.' : 'Not caught yet'}</small></div>`)); }
+    d.appendChild(box); return d;
+  };
+}
+
+// =====================================================================
+//  HOMES II — material building sets (floors, walls, doorways, ceilings, stairs),
+//  the comfort system, Orrin the Realmwright and the party guild hall
+// =====================================================================
+
+// ---------------- material tiers ----------------
+// tier index == comfort level needed to build with it
+const MAT_TIERS = [
+  { k: 'oak', name: 'Oak', icon: '🪵', col: 0xa87848, col2: 0x5a3a22, mat: 8, pat: 'plank', cost: { timber: 2 }, gold: 10 },
+  { k: 'stone', name: 'Stone', icon: '🪨', col: 0x9a948c, col2: 0x6a645c, mat: 9, pat: 'tile', cost: { stone_chunk: 2 }, gold: 20 },
+  { k: 'iron', name: 'Iron', icon: '⚙️', col: 0x7c828a, col2: 0x3e444c, mat: 10, pat: 'plate', cost: { iron_ore: 2, stone_chunk: 1 }, gold: 45 },
+  { k: 'marble', name: 'Marble', icon: '🏛️', col: 0xeae6e0, col2: 0xb4aca2, mat: 9, pat: 'check', cost: { marble: 2 }, gold: 70 },
+  { k: 'crystal', name: 'Crystal', icon: '💎', col: 0x9fd4f0, col2: 0xd8ecf6, mat: 10, pat: 'glass', glow: 0.35, cost: { crystal_glass: 2, enchanted_wood: 1 }, gold: 120 },
+  { k: 'gilded', name: 'Gilded', icon: '👑', col: 0xf2eee6, col2: 0xd8b04a, mat: 10, pat: 'inlay', cost: { marble: 2, gold_ingot: 1 }, gold: 200 },
+  { k: 'celestial', name: 'Celestial', icon: '🌟', col: 0x262c5c, col2: 0xffe39a, mat: 10, pat: 'star', glow: 0.6, cost: { celestial_shard: 1, crystal_glass: 1 }, gold: 320 },
+  { k: 'abyssal', name: 'Abyssal', icon: '🟣', col: 0x1c1424, col2: 0xb060ff, mat: 10, pat: 'rune', glow: 0.75, cost: { obsidian: 2, abyssal_essence: 1 }, gold: 500 },
+];
+const TIER_KINDS = {
+  floor: { name: 'Floor', kind: 'floor', mul: 1, icon: '▦' },
+  wall: { name: 'Wall', kind: 'wall', mul: 1.5, icon: '🧱' },
+  door: { name: 'Doorway', kind: 'wall', mul: 1.5, icon: '🚪', door: true },
+  ceil: { name: 'Ceiling / Upper Floor', kind: 'ceil', mul: 1.5, icon: '⬛' },
+  stair: { name: 'Stairs', kind: 'stair', mul: 3, icon: '🪜' },
+};
+MAT_TIERS.forEach((T, ti) => {
+  for (const tk in TIER_KINDS) {
+    const K = TIER_KINDS[tk], cost = {};
+    for (const m in T.cost) cost[m] = Math.ceil(T.cost[m] * K.mul);
+    BUILD_PIECES[`t_${tk}_${T.k}`] = { name: `${T.name} ${K.name}`, icon: K.icon, cost, gold: Math.round(T.gold * K.mul), kind: K.kind, door: K.door, tier: ti, tset: T.k, tkind: tk, light: (tk === 'ceil' && T.glow) ? true : undefined };
+  }
+});
+const TIER_BY_KEY = Object.fromEntries(MAT_TIERS.map((T, i) => [T.k, i]));
+
+// ---------------- comfort ----------------
+const COMFORT_LEVELS = [
+  { at: 0, name: 'Bare', icon: '🪨' }, { at: 20, name: 'Cosy', icon: '🕯️' }, { at: 50, name: 'Comfy', icon: '🛋️' }, { at: 90, name: 'Homely', icon: '🏡' },
+  { at: 140, name: 'Charming', icon: '🌸' }, { at: 200, name: 'Luxurious', icon: '💎' }, { at: 280, name: 'Palatial', icon: '🏰' }, { at: 380, name: 'Legendary', icon: '👑' },
+];
+function comfortLevelOf(s) { let L = 0; COMFORT_LEVELS.forEach((c, i) => { if (s >= c.at) L = i; }); return L; }
+function furnComfy(F) { return F.comfy != null ? F.comfy : clamp(Math.round(Math.sqrt(F.price || 100) / 4), 1, 14); }
+function comfortScore(hd) {
+  if (!hd || !hd.items) return 0;
+  let s = 0; const seen = {}, lights = { n: 0 };
+  let pieces = 0;
+  for (const it of hd.items) {
+    if (it.k === 'f') {
+      const F = FURNITURE[it.id]; if (!F) continue;
+      seen[it.id] = (seen[it.id] || 0) + 1;
+      s += furnComfy(F) / seen[it.id];            // duplicates matter less and less
+      if (F.light) lights.n++;
+    } else {
+      const B = BUILD_PIECES[it.id]; if (!B) continue;
+      if (pieces >= 160) continue; pieces++;
+      s += B.tier != null ? 0.35 + B.tier * 0.3 : B.bp ? 4 + (B.creq || 0) : B.kind === 'deco' ? 1.5 : 0.3;
+      if (B.light) lights.n++;
+    }
+  }
+  s += Object.keys(seen).length * 2;                 // variety
+  s += Math.min(10, lights.n) * 1.2;                 // a well-lit home
+  for (const kind of ['floor', 'wall', 'ceiling']) { const k = hd[kind]; const F = k && FINISHES[kind] && FINISHES[kind][k]; if (F) s += (F.tier || 0) * 6 + (F.gold ? 3 : 0); }
+  return Math.round(s);
+}
+function allHomes() { const L = []; for (const c in (P.houses || {})) if (P.houses[c]) L.push(P.houses[c]); if (P.realm) L.push(P.realm); if (P.guildHall) L.push(P.guildHall); return L; }
+function comfortBest() { if (P.comfortBest == null) P.comfortBest = Math.max(0, ...allHomes().map(comfortScore)); return P.comfortBest; }
+function comfortTier() { return comfortLevelOf(comfortBest()); }
+function recomputeComfort() {
+  const before = comfortTier(); P.comfortBest = null; const L = comfortTier();
+  if (L > before) {
+    const C = COMFORT_LEVELS[L]; AUDIO.sfx('ach', 0.8);
+    UI.toast(`${C.icon} Comfort level ${L}: ${C.name}! New building options unlocked.`, '#ffd34a');
+    UI.msg(`🛋️ Unlocked: ${comfortUnlocksAt(L).join(', ') || 'more space'}`, '#ffd34a');
+  }
+}
+function comfortUnlocksAt(L) {
+  const out = [];
+  const T = MAT_TIERS[L]; if (T && L > 0) out.push(`${T.icon} ${T.name} building set`);
+  for (const f in FURNITURE) if (FURNITURE[f].creq === L) out.push(`${FURNITURE[f].icon} ${FURNITURE[f].name}`);
+  for (const kind in FINISHES) for (const k in FINISHES[kind]) if (FINISHES[kind][k].tier === L && FINISHES[kind][k].gated) out.push(`${FINISHES[kind][k].name} ${kind}`);
+  for (const b in BUILD_PIECES) if (BUILD_PIECES[b].bp && BUILD_PIECES[b].creq === L) out.push(`📐 ${BUILD_PIECES[b].name} blueprint`);
+  for (const R of REALM_LEVELS) if (R.npc && R.creq === L) out.push(`🌌 realm expansion to ${R.r * 2} m`);
+  return out;
+}
+function furnUnlocked(f) { const F = FURNITURE[f]; return !F || !F.creq || comfortTier() >= F.creq; }
+function finishUnlocked(kind, k) { const F = FINISHES[kind] && FINISHES[kind][k]; return !F || !F.gated || comfortTier() >= F.tier; }
+function pieceUnlocked(k) { const B = BUILD_PIECES[k]; if (!B) return false; if (B.tier != null || B.bp) return false; /* shown in their own sections */ return true; }
+function tierPieceOk(k) { const B = BUILD_PIECES[k]; return B && comfortTier() >= B.tier; }
+function bpOk(k) { const B = BUILD_PIECES[k]; return B && B.bp && P.realm && P.realm.unlocks && P.realm.unlocks['bp_' + k] && comfortTier() >= (B.creq || 0); }
+
+// house finishes for every tier (new ones are comfort-gated; older ones stay open)
+Object.assign(FINISHES.floor, {
+  iron: { name: 'Riveted Iron', col: 0x7c828a, mat: 10, cost: { iron_ore: 16 }, gold: 500, tier: 2, gated: true },
+  crystal_f: { name: 'Crystal Glass', col: 0x9fd4f0, mat: 10, cost: { crystal_glass: 10, enchanted_wood: 4 }, gold: 1400, tier: 4, gated: true },
+  gilded_f: { name: 'Gilded Marble', col: 0xf2e6c8, mat: 10, cost: { marble: 12, gold_ingot: 4 }, gold: 2400, tier: 5, gated: true },
+  celestial_f: { name: 'Celestial Starstone', col: 0x2e3466, mat: 10, cost: { celestial_shard: 6, crystal_glass: 6 }, gold: 4000, tier: 6, gated: true },
+  abyssal_f: { name: 'Abyssal Runestone', col: 0x221a2c, mat: 10, cost: { obsidian: 10, abyssal_essence: 4 }, gold: 6500, tier: 7, gated: true },
+});
+Object.assign(FINISHES.wall, {
+  iron_w: { name: 'Iron Plating', col: 0x6e747c, mat: 10, cost: { iron_ore: 18 }, gold: 500, tier: 2, gated: true },
+  crystal_w: { name: 'Crystal Panes', col: 0xa8d8f0, mat: 10, cost: { crystal_glass: 12, enchanted_wood: 4 }, gold: 1500, tier: 4, gated: true },
+  gilded_w: { name: 'Gilded Panelling', col: 0xe8d8a8, mat: 10, cost: { marble: 10, gold_ingot: 5 }, gold: 2600, tier: 5, gated: true },
+  celestial_w: { name: 'Night-Sky Silk', col: 0x2a3070, mat: 7, cost: { celestial_shard: 6, silk: 6 }, gold: 4200, tier: 6, gated: true },
+  abyssal_w: { name: 'Abyssal Stone', col: 0x1e1626, mat: 10, cost: { obsidian: 12, abyssal_essence: 4 }, gold: 7000, tier: 7, gated: true },
+});
+FINISHES.ceiling = {
+  plaster: { name: 'Plaster', col: 0xd8ccb4, beam: 0x5a3a22, mat: 7, cost: {}, gold: 0, tier: 0 },
+  oak: { name: 'Oak Boards', col: 0x9a6a3e, beam: 0x4a2e1a, mat: 8, cost: { timber: 16 }, gold: 150, tier: 0 },
+  stone: { name: 'Vaulted Stone', col: 0x8a847c, beam: 0x5e5850, mat: 9, cost: { stone_chunk: 18 }, gold: 300, tier: 1, gated: true },
+  iron: { name: 'Iron Girders', col: 0x6e747c, beam: 0x33383e, mat: 10, cost: { iron_ore: 16 }, gold: 500, tier: 2, gated: true },
+  marble: { name: 'Coffered Marble', col: 0xe6e0d6, beam: 0xc0b6a8, mat: 9, cost: { marble: 12 }, gold: 900, tier: 3, gated: true },
+  crystal: { name: 'Crystal Skylight', col: 0xbfe6fa, beam: 0x8ab0c8, mat: 10, cost: { crystal_glass: 12 }, gold: 1500, tier: 4, gated: true },
+  gilded: { name: 'Gilded Fresco', col: 0xf0e2b8, beam: 0xd8b04a, mat: 10, cost: { gold_ingot: 5, marble: 6 }, gold: 2600, tier: 5, gated: true },
+  celestial: { name: 'Starry Vault', col: 0x1e2450, beam: 0xffe39a, mat: 10, cost: { celestial_shard: 6 }, gold: 4200, tier: 6, gated: true },
+  abyssal: { name: 'Abyssal Dome', col: 0x1a1222, beam: 0xb060ff, mat: 10, cost: { abyssal_essence: 4, obsidian: 8 }, gold: 7000, tier: 7, gated: true },
+};
+
+// comfort-gated furniture
+Object.assign(FURNITURE, {
+  armchair: { name: 'Armchair', price: 350, icon: '💺', w: 1, d: 1, creq: 1, comfy: 7, desc: 'Deep and soft.' },
+  sofa: { name: 'Sofa', price: 650, icon: '🛋️', w: 3, d: 1, creq: 1, comfy: 10 },
+  tea_table: { name: 'Tea Table', price: 300, icon: '🫖', w: 1, d: 1, creq: 1, comfy: 6 },
+  potted_palm: { name: 'Potted Palm', price: 280, icon: '🌴', w: 1, d: 1, creq: 1, comfy: 6 },
+  grandfather_clock: { name: 'Grandfather Clock', price: 900, icon: '🕰️', w: 1, d: 1, creq: 2, comfy: 10, mats: { timber: 6, iron_ore: 2 } },
+  globe: { name: 'Explorer\'s Globe', price: 800, icon: '🌍', w: 1, d: 1, creq: 2, comfy: 9 },
+  tapestry: { name: 'Woven Tapestry', price: 700, icon: '🧶', w: 2, d: 1, wall: true, creq: 2, comfy: 9, mats: { silk: 2 } },
+  piano: { name: 'Grand Piano', price: 2600, icon: '🎹', w: 2, d: 2, creq: 3, comfy: 16, mats: { enchanted_wood: 3 } },
+  bathtub: { name: 'Claw-foot Bathtub', price: 1800, icon: '🛁', w: 2, d: 1, creq: 3, comfy: 14, mats: { marble: 3, gold_ingot: 1 } },
+  hearth_rug: { name: 'Hearth Rug', price: 900, icon: '🟫', w: 3, d: 2, flat: true, creq: 3, comfy: 8, mats: { silk: 3 } },
+  harp: { name: 'Golden Harp', price: 3200, icon: '🪕', w: 1, d: 1, creq: 4, comfy: 16, mats: { gold_ingot: 2 } },
+  moon_lamp: { name: 'Moon Lamp', price: 2400, icon: '🌕', w: 1, d: 1, creq: 4, comfy: 14, light: true, mats: { crystal_glass: 3 } },
+  gold_hoard: { name: 'Dragon\'s Hoard', price: 9000, icon: '💰', w: 2, d: 2, creq: 5, comfy: 20, mats: { gold_ingot: 6 } },
+  royal_sofa: { name: 'Royal Chaise', price: 6000, icon: '🛋️', w: 3, d: 1, creq: 5, comfy: 20, mats: { silk: 4, gold_ingot: 2 } },
+  celestial_globe: { name: 'Celestial Orrery', price: 14000, icon: '🪐', w: 1, d: 1, creq: 6, comfy: 24, light: true, mats: { celestial_shard: 3, gold_ingot: 2 } },
+  void_aquarium: { name: 'Void Aquarium', price: 22000, icon: '🐙', w: 2, d: 1, creq: 7, comfy: 28, light: true, mats: { abyssal_essence: 2, crystal_glass: 4 } },
+});
+
+// ---------------- Realmwright blueprints & expansions ----------------
+const REALM_BP = {
+  fish_pond: { name: 'Fishing Pond', icon: '🎣', cost: { stone_chunk: 10 }, gold: 300, creq: 1, price: 2500, desc: 'A stocked pond. You can fish in your realm!' },
+  garden_bridge: { name: 'Garden Bridge', icon: '🌉', cost: { timber: 8 }, gold: 150, creq: 1, price: 1500 },
+  gazebo: { name: 'Gazebo', icon: '⛩️', cost: { timber: 12, marble: 2 }, gold: 400, creq: 2, price: 4000 },
+  windmill: { name: 'Windmill', icon: '🌬️', cost: { timber: 20, stone_chunk: 10 }, gold: 600, creq: 3, price: 7000 },
+  waterfall: { name: 'Waterfall Rock', icon: '💦', cost: { stone_chunk: 20, crystal_glass: 2 }, gold: 800, creq: 3, price: 8000 },
+  hot_spring: { name: 'Hot Spring', icon: '♨️', cost: { stone_chunk: 15, marble: 4 }, gold: 1200, creq: 4, price: 12000, desc: 'Soak to fully heal and become Rested.' },
+  crystal_tree: { name: 'Crystal Tree', icon: '🌳', cost: { crystal_glass: 6, enchanted_wood: 4 }, gold: 1500, creq: 4, price: 15000, light: true },
+  sky_lantern: { name: 'Sky Lanterns', icon: '🏮', cost: { silk: 3, gold_ingot: 1 }, gold: 900, creq: 5, price: 20000, light: true },
+  star_well: { name: 'Star Well', icon: '✨', cost: { celestial_shard: 3, marble: 6 }, gold: 2500, creq: 6, price: 40000, light: true, desc: 'Draw a wish once a day.' },
+  void_gate: { name: 'Void Gate', icon: '🌀', cost: { abyssal_essence: 3, obsidian: 8 }, gold: 5000, creq: 7, price: 80000, light: true },
+};
+for (const k in REALM_BP) { const B = REALM_BP[k]; BUILD_PIECES[k] = { name: B.name, icon: B.icon, cost: B.cost, gold: B.gold, kind: 'deco', bp: true, creq: B.creq, light: B.light }; }
+REALM_LEVELS.push(
+  { r: 24, cost: { timber: 250, stone_chunk: 250, adamantite: 10 }, gold: 45000, npc: true, creq: 3 },
+  { r: 28, cost: { marble: 40, crystal_glass: 20, celestial_shard: 5 }, gold: 80000, npc: true, creq: 4 },
+  { r: 32, cost: { gold_ingot: 20, celestial_shard: 12, obsidian: 20 }, gold: 150000, npc: true, creq: 5 },
+  { r: 36, cost: { abyssal_essence: 8, celestial_shard: 20, gold_ingot: 30 }, gold: 300000, npc: true, creq: 6 },
+);
+const REALM_SKIES = {
+  twilight: { name: 'Twilight (default)', price: 0, env: null },
+  dawn: { name: 'Rose Dawn', price: 3000, env: { sky: [0.88, 0.64, 0.56], fog: [0.55, 0.38, 0.4], sunCol: [1, 0.82, 0.62], ground: [0.32, 0.25, 0.24], grade: [1.08, 0.98, 0.94], exposure: 0.95 } },
+  day: { name: 'Endless Summer', price: 5000, env: { sky: [0.55, 0.75, 1.0], fog: [0.62, 0.76, 0.92], sunCol: [1, 0.97, 0.9], ground: [0.3, 0.32, 0.25], grade: [1, 1, 1], exposure: 1.0, sat: 1.05 } },
+  starlit: { name: 'Starlit Night', price: 6000, env: { sky: [0.05, 0.07, 0.18], fog: [0.03, 0.04, 0.1], sunCol: [0.45, 0.52, 0.85], ground: [0.08, 0.08, 0.15], grade: [0.95, 0.98, 1.1], exposure: 0.85 } },
+  aurora: { name: 'Aurora', price: 12000, env: { sky: [0.12, 0.34, 0.38], fog: [0.05, 0.16, 0.2], sunCol: [0.55, 0.95, 0.82], ground: [0.1, 0.18, 0.2], grade: [0.95, 1.08, 1.05], exposure: 0.95 } },
+  ember: { name: 'Ember Sunset', price: 12000, env: { sky: [0.5, 0.18, 0.12], fog: [0.28, 0.08, 0.06], sunCol: [1, 0.58, 0.32], ground: [0.22, 0.1, 0.08], grade: [1.1, 0.95, 0.88], exposure: 0.95 } },
+};
+const REALM_GROUNDS = { meadow: ['Meadow', 0x5aa04a, 0], autumn: ['Autumn Gold', 0x9a7a40, 2000], moss: ['Deep Moss', 0x3e6a3a, 2000], sand: ['Sun Sand', 0xd8c08a, 3000], snow: ['Fresh Snow', 0xe8eef2, 4000], crimson: ['Crimson Bloom', 0x9a3040, 6000], crystal: ['Crystal Frost', 0x8ab8e0, 9000], void: ['Void Velvet', 0x2e2448, 14000] };
+const REALM_WEATHER = { none: ['Clear', 0, null], fireflies: ['Fireflies', 2500, [1, 0.9, 0.4]], petals: ['Falling Petals', 3500, [1, 0.6, 0.75]], snow: ['Gentle Snow', 4000, [0.95, 0.97, 1]], embers: ['Drifting Embers', 6000, [1, 0.55, 0.2]], motes: ['Arcane Motes', 9000, [0.7, 0.5, 1]] };
+function realmU() { if (!P.realm) P.realm = { level: 0, items: [] }; if (!P.realm.unlocks) P.realm.unlocks = {}; return P.realm.unlocks; }
+function realmGroundCol() { const g = P && P.realm && P.realm.ground; return (REALM_GROUNDS[g] || REALM_GROUNDS.meadow)[1]; }
+function realmSkyEnv() { const s = P && P.realm && P.realm.sky; return s && REALM_SKIES[s] ? REALM_SKIES[s].env : null; }
+
+// ---------------- meshes ----------------
+const HOME_MESH = {};
+function tierTiles(mb, T, y, th) {
+  const c = hexRGB(T.col), c2 = hexRGB(T.col2); mb.mat(T.mat);
+  switch (T.pat) {
+    case 'plank': for (let i = 0; i < 5; i++) mb.box(-0.8 + i * 0.4, y, 0, 0.38, th, 2, c.map(v => v * (0.86 + (i % 2) * 0.14 + (i === 2 ? 0.05 : 0)))); mb.box(0, y, -0.5, 2, th + 0.005, 0.03, c2); mb.box(0, y, 0.5, 2, th + 0.005, 0.03, c2); break;
+    case 'tile': mb.box(0, y, 0, 2, th * 0.8, 2, c2); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) mb.box(-0.5 + i, y, -0.5 + j, 0.95, th, 0.95, c.map(v => v * (0.9 + ((i + j) % 2) * 0.1))); break;
+    case 'plate': mb.box(0, y, 0, 2, th, 2, c); for (const sx of [-1, 1]) { mb.box(sx * 0.5, y, 0, 0.04, th + 0.01, 2, c2); mb.box(0, y, sx * 0.5, 2, th + 0.01, 0.04, c2); } for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) mb.cyl(-0.85 + i * 0.567, y + th, -0.85 + j * 0.567, 0.04, 0.04, 0.02, 5, c2); break;
+    case 'check': for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) mb.box(-0.75 + i * 0.5, y, -0.75 + j * 0.5, 0.5, th, 0.5, (i + j) % 2 ? c : c2); break;
+    case 'glass': mb.box(0, y, 0, 2, th * 0.8, 2, c2); mb.glow(T.glow || 0); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) mb.box(-0.5 + i, y, -0.5 + j, 0.9, th, 0.9, c); mb.glow(0); break;
+    case 'inlay': mb.box(0, y, 0, 2, th, 2, c); mb.mat(10); for (const s of [-1, 1]) { mb.box(s * 0.9, y, 0, 0.08, th + 0.01, 2, c2); mb.box(0, y, s * 0.9, 2, th + 0.01, 0.08, c2); } mb.setM(M4.trs(0, y, 0, 0, Math.PI / 4, 0, 1, 1, 1)); mb.box(0, 0, 0, 0.6, th + 0.012, 0.6, c2); mb.box(0, 0, 0, 0.4, th + 0.016, 0.4, c); mb.setM(null); break;
+    case 'star': { mb.box(0, y, 0, 2, th, 2, c); mb.glow(T.glow || 0); const r = mulberry(31); for (let i = 0; i < 9; i++) { const s = 0.04 + r() * 0.05; mb.box(-0.85 + r() * 1.7, y, -0.85 + r() * 1.7, s, th + 0.01, s, c2); } mb.glow(0); for (const s of [-1, 1]) { mb.box(s * 0.97, y, 0, 0.06, th + 0.005, 2, c2.map(v => v * 0.7)); } break; }
+    case 'rune': mb.box(0, y, 0, 2, th, 2, c); mb.glow(T.glow || 0); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; mb.box(Math.cos(a) * 0.62, y, Math.sin(a) * 0.62, 0.1, th + 0.01, 0.1, c2); } mb.box(0, y, 0, 0.9, th + 0.008, 0.05, c2); mb.box(0, y, 0, 0.05, th + 0.008, 0.9, c2); mb.glow(0); break;
+  }
+  mb.mat(0);
+}
+function tierWall(mb, T, door) {
+  const c = hexRGB(T.col), c2 = hexRGB(T.col2), z = -0.9, gl = T.glow || 0;
+  const seg = (x0, x1, y0, y1, col, depth = 0.24) => mb.box((x0 + x1) / 2, y0, z, x1 - x0, y1 - y0, depth, col);
+  mb.mat(T.mat);
+  const spans = door ? [[-1, -0.6], [0.6, 1]] : [[-1, 1]];
+  for (const [x0, x1] of spans) {
+    switch (T.pat) {
+      case 'plank': { const n = Math.round((x1 - x0) / 0.4); for (let i = 0; i < n; i++) seg(x0 + i * (x1 - x0) / n, x0 + (i + 1) * (x1 - x0) / n - 0.01, 0, 3, c.map(v => v * (0.86 + (i % 2) * 0.14))); break; }
+      case 'tile': for (let r = 0; r < 5; r++) { const off = (r % 2) * 0.25; let x = x0 - off; while (x < x1) { const a = Math.max(x0, x), b = Math.min(x1, x + 0.5); if (b - a > 0.05) seg(a + 0.01, b - 0.01, r * 0.6 + 0.01, r * 0.6 + 0.59, c.map(v => v * (0.88 + hash2(Math.round(x * 4), r, 3) * 0.16)), 0.28); x += 0.5; } seg(x0, x1, r * 0.6, r * 0.6 + 0.6, c2, 0.2); } break;
+      default: seg(x0, x1, 0, 3, c);
+    }
+  }
+  if (door) { seg(-1, 1, 2.3, 3, T.pat === 'tile' ? c.map(v => v * 0.95) : c, 0.26); mb.mat(T.mat === 10 ? 10 : 9); seg(-0.62, -0.56, 0, 2.3, c2, 0.3); seg(0.56, 0.62, 0, 2.3, c2, 0.3); seg(-0.62, 0.62, 2.24, 2.32, c2, 0.3); }
+  // trims & accents
+  mb.mat(T.mat === 7 ? 9 : T.mat);
+  seg(-1.02, 1.02, 2.84, 3, c2, 0.3);
+  for (const [x0, x1] of spans) seg(x0, x1, 0, 0.16, c2, 0.3);
+  if (T.pat === 'plate') for (const [x0, x1] of spans) { seg(x0, x1, 1.0, 1.06, c2, 0.27); seg(x0, x1, 2.0, 2.06, c2, 0.27); for (let x = x0 + 0.15; x < x1; x += 0.3) for (const y of [0.5, 1.5, 2.5]) mb.cyl(x, y, z + 0.13, 0.035, 0.035, 0.03, 5, c2); }
+  if (T.pat === 'check') for (const [x0, x1] of spans) { seg(x0, x1, 0, 1.0, c2.map(v => v * 1.05), 0.28); seg(x0, x1, 1.0, 1.06, c2.map(v => v * 0.85), 0.3); }
+  if (T.pat === 'glass') { mb.glow(gl); for (const [x0, x1] of spans) seg(x0 + 0.08, x1 - 0.08, 0.3, 2.7, c, 0.26); mb.glow(0); for (const [x0, x1] of spans) { seg(x0, x0 + 0.08, 0, 3, c2, 0.3); seg(x1 - 0.08, x1, 0, 3, c2, 0.3); seg(x0, x1, 1.45, 1.53, c2, 0.3); } }
+  if (T.pat === 'inlay') { mb.mat(10); for (const [x0, x1] of spans) { seg(x0, x1, 1.0, 1.08, c2, 0.3); seg(x0, x0 + 0.1, 0, 3, c2, 0.3); seg(x1 - 0.1, x1, 0, 3, c2, 0.3); } if (!door) { mb.setM(M4.trs(0, 1.9, z + 0.13, 0, 0, Math.PI / 4, 1, 1, 1)); mb.box(0, -0.18, 0, 0.36, 0.36, 0.04, c2); mb.setM(null); } }
+  if (T.pat === 'star') { mb.glow(gl); const r = mulberry(door ? 9 : 17); for (let i = 0; i < 12; i++) { const x = -0.9 + r() * 1.8, y = 0.3 + r() * 2.4; if (door && Math.abs(x) < 0.65 && y < 2.3) continue; const s = 0.03 + r() * 0.05; mb.box(x, y, z + 0.13, s, s, 0.02, c2); } mb.glow(0); }
+  if (T.pat === 'rune') { mb.glow(gl); if (!door) { mb.box(0, 0.4, z + 0.13, 0.05, 2.2, 0.02, c2); mb.setM(M4.trs(0, 1.5, z + 0.13, 0, 0, Math.PI / 4, 1, 1, 1)); mb.box(0, -0.25, 0, 0.5, 0.5, 0.02, c2); mb.setM(null); } else { mb.box(-0.6, 0.2, z + 0.14, 0.04, 2.1, 0.02, c2); mb.box(0.6, 0.2, z + 0.14, 0.04, 2.1, 0.02, c2); mb.box(0, 2.6, z + 0.14, 1.4, 0.04, 0.02, c2); } mb.glow(0); }
+  mb.mat(0);
+}
+function tierCeil(mb, T) {
+  const c = hexRGB(T.col), c2 = hexRGB(T.col2);
+  mb.mat(T.mat).box(0, 2.84, 0, 2, 0.14, 2, c.map(v => v * 0.8));
+  tierTiles(mb, T, 2.96, 0.05);
+  mb.mat(T.mat === 7 ? 9 : T.mat); mb.box(0, 2.72, 0, 2, 0.12, 0.18, c2); mb.box(0, 2.72, 0, 0.18, 0.12, 2, c2); mb.mat(0);
+  if (T.glow) { mb.glow(1.0); mb.sphere(0, 2.5, 0, 0.16, 0.16, 0.16, 8, c2); mb.glow(0); mb.cyl(0, 2.6, 0, 0.02, 0.02, 0.15, 4, c2); }
+}
+function tierStair(mb, T) {
+  const c = hexRGB(T.col), c2 = hexRGB(T.col2);
+  mb.mat(T.mat);
+  for (let s = 0; s < 6; s++) { const zc = 1 - (s + 0.5) / 3, hgt = (s + 1) * 0.5; mb.box(0, 0, zc, 1.6, hgt, 0.34, c.map(v => v * (0.86 + (s % 2) * 0.12))); mb.box(0, hgt - 0.05, zc + 0.02, 1.62, 0.06, 0.34, c2); }
+  mb.mat(T.mat === 10 ? 10 : 8);
+  for (const sx of [-0.88, 0.88]) {
+    mb.cyl(sx, 0, 0.9, 0.06, 0.06, 1.1, 6, c2); mb.cyl(sx, 3, -0.9, 0.06, 0.06, 1.0, 6, c2);
+    mb.setM(M4.trs(sx, 2.0, 0, Math.atan2(3, 2), 0, 0, 1, 1, 1)); mb.box(0, 0, 0, 0.08, 0.08, 3.5, c2); mb.setM(null);
+    for (let s = 0; s < 6; s++) mb.box(sx, (s + 1) * 0.5, 1 - (s + 0.5) / 3, 0.04, 0.9, 0.04, c2);
+  }
+  if (T.glow) { mb.glow(T.glow); for (let s = 0; s < 6; s++) mb.box(0, (s + 1) * 0.5 - 0.02, 1 - (s + 1) / 3 + 0.02, 1.3, 0.025, 0.03, c2); mb.glow(0); }
+  mb.mat(0);
+}
+MAT_TIERS.forEach(T => {
+  HOME_MESH[`t_floor_${T.k}`] = mb => tierTiles(mb, T, 0, 0.12);
+  HOME_MESH[`t_wall_${T.k}`] = mb => tierWall(mb, T, false);
+  HOME_MESH[`t_door_${T.k}`] = mb => tierWall(mb, T, true);
+  HOME_MESH[`t_ceil_${T.k}`] = mb => tierCeil(mb, T);
+  HOME_MESH[`t_stair_${T.k}`] = mb => tierStair(mb, T);
+});
+const HX = hexRGB;
+Object.assign(HOME_MESH, {
+  armchair(mb) { const cl = HX(0x7a3a3a), w = HX(0x5a3a22); mb.mat(8); for (const sx of [-1, 1]) for (const sz of [-1, 1]) mb.box(sx * 0.32, 0, sz * 0.3, 0.08, 0.2, 0.08, w); mb.mat(0); mb.bbox(0, 0.2, 0, 0.8, 0.28, 0.78, cl, 0.08); mb.bbox(0, 0.48, 0.05, 0.62, 0.12, 0.62, cl.map(v => v * 1.12), 0.05); mb.bbox(0, 0.48, -0.32, 0.8, 0.62, 0.16, cl, 0.07); for (const sx of [-1, 1]) mb.bbox(sx * 0.36, 0.48, 0, 0.12, 0.26, 0.78, cl.map(v => v * 0.92), 0.05); },
+  sofa(mb) { const cl = HX(0x3e5a7a), w = HX(0x4a3020); mb.mat(8); for (const sx of [-1, 1]) for (const sz of [-1, 1]) mb.box(sx * 1.3, 0, sz * 0.3, 0.08, 0.16, 0.08, w); mb.mat(0); mb.bbox(0, 0.16, 0, 2.8, 0.3, 0.82, cl, 0.08); for (let i = 0; i < 3; i++) mb.bbox(-0.88 + i * 0.88, 0.46, 0.06, 0.84, 0.14, 0.64, cl.map(v => v * 1.12), 0.06); mb.bbox(0, 0.46, -0.33, 2.8, 0.6, 0.18, cl, 0.07); for (const sx of [-1, 1]) mb.bbox(sx * 1.32, 0.46, 0, 0.16, 0.28, 0.82, cl.map(v => v * 0.9), 0.06); mb.bbox(-0.9, 0.6, -0.12, 0.35, 0.3, 0.12, HX(0xe0c060), 0.06); },
+  tea_table(mb) { const w = HX(0x6a4428); mb.mat(8).cyl(0, 0, 0, 0.2, 0.25, 0.05, 8, w); mb.cyl(0, 0.05, 0, 0.05, 0.05, 0.55, 6, w); mb.cyl(0, 0.6, 0, 0.42, 0.42, 0.05, 14, w); mb.mat(9); mb.sphere(0, 0.76, 0, 0.12, 0.1, 0.12, 8, HX(0xf0f0f4)); mb.cyl(0.12, 0.76, 0, 0.02, 0.03, 0.12, 4, HX(0xf0f0f4)); for (const a of [1.2, 3.6]) mb.cyl(Math.cos(a) * 0.26, 0.65, Math.sin(a) * 0.26, 0.05, 0.04, 0.06, 8, HX(0xf0f0f4)); mb.mat(0); },
+  potted_palm(mb) { mb.cyl(0, 0, 0, 0.26, 0.32, 0.5, 8, HX(0xc0703a)); mb.cyl(0, 0.5, 0, 0.06, 0.05, 1.3, 6, HX(0x7a5a3a)); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; mb.setM(M4.trs(0, 1.75, 0, 0.9, a, 0, 1, 1, 1)); mb.box(0, 0, 0.35, 0.16, 0.02, 0.75, HX(0x3a8a3a).map(v => v * (0.9 + (i % 2) * 0.15))); mb.setM(null); } },
+  grandfather_clock(mb) { const w = HX(0x4a2a18), g = HX(0xd8b04a); mb.mat(8).box(0, 0, 0, 0.62, 2.2, 0.42, w); mb.box(0, 2.2, 0, 0.7, 0.25, 0.46, w.map(v => v * 0.8)); mb.mat(0); mb.cyl(0, 1.62, 0.22, 0.24, 0.24, 0.02, 14, HX(0xf4ecd8)); mb.setM(M4.trs(0, 1.62, 0.22, Math.PI / 2, 0, 0, 1, 1, 1)); mb.cyl(0, 0, 0, 0.26, 0.26, 0.015, 14, g); mb.setM(null); mb.box(0, 1.62, 0.24, 0.02, 0.18, 0.01, [0.1, 0.1, 0.1]); mb.box(0.05, 1.62, 0.24, 0.12, 0.02, 0.01, [0.1, 0.1, 0.1]); mb.box(0, 0.3, 0.215, 0.4, 1.0, 0.01, HX(0x2a1a10)); mb.mat(10).box(0, 0.5, 0.22, 0.02, 0.7, 0.02, g); mb.cyl(0, 0.42, 0.22, 0.1, 0.1, 0.03, 10, g); mb.mat(0); },
+  globe(mb) { const w = HX(0x5a3a22), g = HX(0xd8b04a); mb.mat(8).cyl(0, 0, 0, 0.3, 0.3, 0.06, 10, w); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28; mb.setM(M4.trs(Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15, 0, -a, 0.2, 1, 1, 1)); mb.box(0, 0, 0, 0.05, 0.75, 0.05, w); mb.setM(null); } mb.mat(0); mb.sphere(0, 1.05, 0, 0.34, 0.34, 0.34, 12, HX(0x3a7ac0)); const r = mulberry(5); for (let i = 0; i < 6; i++) { const a = r() * 6.28, e = r() - 0.5; mb.sphere(Math.cos(a) * Math.cos(e) * 0.3, 1.05 + Math.sin(e) * 0.3, Math.sin(a) * Math.cos(e) * 0.3, 0.12, 0.09, 0.12, 6, HX(0x5aa04a)); } mb.mat(10); mb.setM(M4.trs(0, 1.05, 0, 0, 0, 0.4, 1, 1, 1)); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; mb.box(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0, 0.04, 0.04, 0.04, g); } mb.setM(null); mb.mat(0); },
+  tapestry(mb) { const g = HX(0xd8b04a); mb.mat(10).cyl(-1, 2.5, 0.06, 0.03, 0.03, 0, 4, g); mb.setM(M4.trs(0, 2.55, 0.06, 0, 0, Math.PI / 2, 1, 1, 1)); mb.cyl(0, -1, 0, 0.035, 0.035, 2, 6, g); mb.setM(null); mb.mat(0); mb.box(0, 0.6, 0.05, 1.7, 1.9, 0.03, HX(0x8a2a3a)); mb.box(0, 0.75, 0.065, 1.5, 1.6, 0.02, HX(0xc04848)); for (let i = 0; i < 4; i++) mb.box(0, 0.95 + i * 0.35, 0.078, 1.3, 0.06, 0.01, g); mb.setM(M4.trs(0, 1.55, 0.08, 0, 0, Math.PI / 4, 1, 1, 1)); mb.box(0, -0.2, 0, 0.4, 0.4, 0.01, HX(0x3a5a9a)); mb.setM(null); for (let i = 0; i < 9; i++) mb.box(-0.8 + i * 0.2, 0.5, 0.05, 0.03, 0.12, 0.02, g); },
+  piano(mb) { const k = HX(0x141218), w = [0.96, 0.95, 0.92]; mb.mat(10); for (const p of [[-0.75, -0.6], [0.75, -0.6], [0, 0.7]]) mb.box(p[0], 0, p[1], 0.1, 0.72, 0.1, k); mb.bbox(0, 0.72, 0, 1.8, 0.36, 1.7, k, 0.12); mb.setM(M4.trs(0, 1.08, -0.75, -0.55, 0, 0, 1, 1, 1)); mb.box(0, 0, 0.8, 1.78, 0.04, 1.6, k); mb.setM(null); mb.cyl(0.8, 1.08, -0.6, 0.015, 0.015, 0.9, 4, HX(0xd8b04a)); mb.mat(0); mb.box(0, 0.9, 0.86, 1.6, 0.06, 0.22, w); for (let i = 0; i < 16; i++) if (i % 7 !== 2 && i % 7 !== 6) mb.box(-0.72 + i * 0.1, 0.95, 0.8, 0.05, 0.04, 0.12, [0.05, 0.05, 0.05]); mb.mat(8).box(0, 0, 1.35, 0.9, 0.45, 0.36, k); mb.mat(0); },
+  bathtub(mb) { const g = HX(0xd8b04a); mb.mat(10); for (const sx of [-0.75, 0.75]) for (const sz of [-0.3, 0.3]) mb.sphere(sx, 0.08, sz, 0.08, 0.1, 0.08, 6, g); mb.mat(9); mb.bbox(0, 0.12, 0, 1.9, 0.62, 0.9, HX(0xf4f2ee), 0.25); mb.mat(0); mb.glow(0.15).box(0, 0.6, 0, 1.6, 0.08, 0.66, HX(0x8ad0f0)).glow(0); for (let i = 0; i < 6; i++) mb.sphere(-0.5 + i * 0.2, 0.7, (i % 2 - 0.5) * 0.3, 0.1, 0.07, 0.1, 6, [1, 1, 1]); mb.mat(10).cyl(0.8, 0.7, 0, 0.03, 0.03, 0.3, 5, g); mb.mat(0); },
+  hearth_rug(mb) { mb.box(0, 0, 0, 2.9, 0.04, 1.9, HX(0x6a3a2a)); mb.box(0, 0.006, 0, 2.6, 0.04, 1.6, HX(0xc08a4a)); mb.box(0, 0.012, 0, 2.2, 0.04, 1.2, HX(0x8a3a2a)); for (let i = 0; i < 5; i++) mb.box(-0.8 + i * 0.4, 0.018, 0, 0.18, 0.04, 0.9, HX(0xe0c070)); for (let i = 0; i < 14; i++) for (const s of [-1, 1]) mb.box(-1.3 + i * 0.2, 0, s * 1.0, 0.04, 0.02, 0.14, HX(0xe0c070)); },
+  harp(mb) { const g = HX(0xd8b04a); mb.mat(10); mb.box(-0.2, 0, 0, 0.5, 0.1, 0.3, g); mb.setM(M4.trs(-0.35, 0.1, 0, 0, 0, -0.08, 1, 1, 1)); mb.box(0, 0, 0, 0.1, 1.7, 0.1, g); mb.setM(null); mb.setM(M4.trs(-0.1, 0.1, 0, 0, 0, -0.62, 1, 1, 1)); mb.box(0, 0, 0, 0.09, 1.0, 0.09, g); mb.setM(null); mb.sphere(0.0, 1.75, 0, 0.36, 0.1, 0.08, 8, g); mb.mat(0); mb.glow(0.3); for (let i = 0; i < 8; i++) { const x = -0.28 + i * 0.07; mb.box(x, 0.12 + i * 0.07, 0, 0.008, 1.5 - i * 0.12, 0.008, [1, 0.95, 0.8]); } mb.glow(0); },
+  moon_lamp(mb) { const s = HX(0x8a8aa0); mb.mat(10).cyl(0, 0, 0, 0.25, 0.3, 0.08, 10, s); mb.cyl(0, 0.08, 0, 0.04, 0.04, 1.1, 6, s); mb.setM(M4.trs(0, 1.2, 0, 0, 0, 0, 1, 1, 1)); mb.cyl(0, 0, 0, 0.1, 0.06, 0.1, 8, s); mb.setM(null); mb.mat(0); mb.glow(1.1).sphere(0, 1.55, 0, 0.32, 0.32, 0.32, 12, HX(0xf0f0ff)).glow(0); mb.sphere(0.1, 1.62, 0.25, 0.06, 0.06, 0.03, 6, HX(0xc8c8d8)); mb.sphere(-0.12, 1.45, 0.26, 0.05, 0.05, 0.03, 6, HX(0xc8c8d8)); },
+  gold_hoard(mb) { const g = HX(0xe8c050), r = mulberry(41); mb.mat(10); mb.sphere(0, 0, 0, 0.95, 0.55, 0.95, 10, g, 0.15, r); for (let i = 0; i < 40; i++) { const a = r() * 6.28, d = r() * 0.9; mb.cyl(Math.cos(a) * d, 0.3 * (1 - d) + r() * 0.15, Math.sin(a) * d, 0.08, 0.08, 0.02, 7, g.map(v => v * (0.9 + r() * 0.2))); } mb.bbox(0.35, 0.25, -0.35, 0.6, 0.4, 0.45, HX(0x5a3a22), 0.05); mb.box(0.35, 0.62, -0.35, 0.62, 0.06, 0.47, g); mb.mat(0); mb.glow(0.7); const gc = [0xe04050, 0x40a0e0, 0x50c070, 0xa060e0]; for (let i = 0; i < 8; i++) { const a = r() * 6.28, d = r() * 0.7; mb.sphere(Math.cos(a) * d, 0.35 * (1 - d) + 0.12, Math.sin(a) * d, 0.07, 0.07, 0.07, 5, HX(gc[i % 4])); } mb.glow(0); mb.mat(10).setM(M4.trs(-0.3, 0.45, 0.25, 0.3, 0.4, 0.5, 1, 1, 1)); mb.cyl(0, 0, 0, 0.12, 0.16, 0.3, 8, g); mb.setM(null); mb.mat(0); },
+  royal_sofa(mb) { const cl = HX(0x5a2a7a), g = HX(0xd8b04a); mb.mat(10); for (const sx of [-1, 1]) for (const sz of [-1, 1]) mb.sphere(sx * 1.3, 0.08, sz * 0.32, 0.07, 0.1, 0.07, 6, g); mb.mat(0); mb.bbox(0, 0.16, 0, 2.8, 0.3, 0.86, cl, 0.1); mb.bbox(0.3, 0.46, 0.05, 2.1, 0.14, 0.7, cl.map(v => v * 1.15), 0.07); mb.setM(M4.trs(-1.2, 0.46, 0, 0, 0, 0.4, 1, 1, 1)); mb.bbox(0, 0, 0, 0.3, 0.75, 0.86, cl, 0.12); mb.setM(null); mb.bbox(-0.2, 0.46, -0.36, 2.0, 0.5, 0.14, cl, 0.07); mb.mat(10); mb.box(0, 0.44, 0.43, 2.82, 0.05, 0.02, g); mb.box(-0.2, 0.95, -0.36, 2.0, 0.05, 0.16, g); mb.mat(0); mb.bbox(0.8, 0.6, -0.15, 0.36, 0.3, 0.12, g, 0.06); },
+  celestial_globe(mb) { const g = HX(0xd8b04a); mb.mat(10).cyl(0, 0, 0, 0.3, 0.22, 0.12, 10, HX(0x2a2e5a)); mb.cyl(0, 0.12, 0, 0.04, 0.04, 0.6, 6, g); mb.mat(0); mb.glow(1.0).sphere(0, 1.1, 0, 0.16, 0.16, 0.16, 10, HX(0xffe39a)).glow(0); mb.mat(10); for (let k = 0; k < 3; k++) { mb.setM(M4.trs(0, 1.1, 0, k * 0.9, k * 0.7, 0, 1, 1, 1)); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.28; mb.box(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42, 0.04, 0.03, 0.04, g); } mb.setM(null); } mb.mat(0); mb.glow(0.6); for (let k = 0; k < 4; k++) { const a = k * 1.7; mb.sphere(Math.cos(a) * 0.42, 1.1 + Math.sin(a * 2) * 0.2, Math.sin(a) * 0.42, 0.05 + k * 0.01, 0.05 + k * 0.01, 0.05 + k * 0.01, 6, HX([0x9adfff, 0xff9a7a, 0xb08aff, 0x9aff9a][k])); } mb.glow(0); },
+  void_aquarium(mb) { mb.mat(10).box(0, 0, 0, 1.9, 0.7, 0.8, HX(0x1a1222)); mb.box(0, 1.7, 0, 1.94, 0.08, 0.84, HX(0x1a1222)); mb.mat(0); mb.glow(0.35).box(0, 0.7, 0, 1.8, 1.0, 0.7, HX(0x3a1a6a)).glow(0); mb.box(0, 0.7, 0, 1.7, 0.1, 0.6, HX(0x2a2030)); mb.glow(0.9); const r = mulberry(3); for (let i = 0; i < 6; i++) mb.sphere(-0.7 + r() * 1.4, 0.95 + r() * 0.6, -0.2 + r() * 0.4, 0.07, 0.05, 0.12, 6, HX(i % 2 ? 0xb060ff : 0x60ffd0)); mb.glow(0); mb.sphere(0.4, 1.0, 0, 0.16, 0.14, 0.16, 8, HX(0x8a3aa0)); for (let i = 0; i < 6; i++) mb.cyl(0.4 + Math.cos(i) * 0.1, 0.75, Math.sin(i) * 0.1, 0.02, 0.01, 0.28, 4, HX(0x8a3aa0)); },
+  // ---- realm blueprints (2x2 cells) ----
+  fish_pond(mb) { const s = HX(0x8a847c); mb.mat(9); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; mb.sphere(Math.cos(a) * 0.9, 0.08, Math.sin(a) * 0.9, 0.22, 0.14, 0.2, 6, s.map(v => v * (0.9 + (i % 3) * 0.06))); } mb.mat(0); mb.glow(0.1).cyl(0, -0.05, 0, 0.82, 0.82, 0.14, 16, HX(0x2a7ac0)).glow(0); mb.cyl(-0.3, 0.1, 0.3, 0.2, 0.2, 0.01, 8, HX(0x3a9a3a)); mb.sphere(-0.3, 0.13, 0.3, 0.05, 0.04, 0.05, 5, HX(0xf0a0c0)); for (const p of [[0.3, -0.2], [0.1, 0.4]]) mb.box(p[0], 0.1, p[1], 0.18, 0.03, 0.06, HX(0xff8030)); mb.mat(8); for (let i = 0; i < 4; i++) mb.cyl(0.85, 0, -0.5 + i * 0.12, 0.015, 0.015, 0.7 + i * 0.08, 3, HX(0x5a8a3a)); mb.mat(0); },
+  garden_bridge(mb) { const w = HX(0xa04a3a); mb.mat(8); for (let i = 0; i < 9; i++) { const t = -1 + i * 0.25, y = 0.5 * (1 - t * t); mb.box(0, y, t, 1.3, 0.08, 0.24, HX(0x9a6a3e)); } for (const sx of [-0.62, 0.62]) { for (let i = 0; i < 5; i++) { const t = -1 + i * 0.5; mb.box(sx, 0.5 * (1 - t * t), t, 0.08, 0.6, 0.08, w); } for (let i = 0; i < 8; i++) { const t = -1 + i * 0.25 + 0.125; mb.box(sx, 0.5 * (1 - t * t) + 0.55, t, 0.06, 0.06, 0.27, w); } } mb.mat(0); mb.glow(0.1).box(0, 0, 0, 2, 0.04, 2, HX(0x3a8ad0)).glow(0); },
+  gazebo(mb) { const w = HX(0xf0ece4), rf = HX(0x5a7a9a); mb.mat(9).cyl(0, 0, 0, 0.98, 0.98, 0.15, 8, HX(0xc8c0b8)); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; mb.cyl(Math.cos(a) * 0.85, 0.15, Math.sin(a) * 0.85, 0.06, 0.06, 2.4, 6, w); } mb.mat(0); mb.cyl(0, 2.55, 0, 1.15, 0.1, 0.7, 6, rf); mb.sphere(0, 3.3, 0, 0.1, 0.1, 0.1, 6, HX(0xd8b04a)); mb.mat(8); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + 0.52; mb.box(Math.cos(a) * 0.82, 0.6, Math.sin(a) * 0.82, 0.08, 0.08, 0.08, w); } mb.mat(0); mb.cyl(0, 0.15, 0, 0.35, 0.35, 0.05, 8, HX(0x8a5a33)); mb.cyl(0, 0.2, 0, 0.05, 0.05, 0.5, 5, HX(0x8a5a33)); },
+  windmill(mb) { const s = HX(0xd8d0c0), w = HX(0x7a4a2a); mb.mat(9).cyl(0, 0, 0, 0.9, 0.6, 3.2, 8, s); mb.mat(0); mb.cyl(0, 3.2, 0, 0.75, 0.05, 0.9, 8, HX(0x8a3a2e)); mb.box(0, 0, 0.62, 0.5, 1.0, 0.1, w); mb.box(0, 1.9, 0.68, 0.35, 0.35, 0.05, HX(0xbfe0ff)); mb.setM(M4.trs(0, 2.9, 0.85, 0, 0, 0.3, 1, 1, 1)); mb.cyl(0, 0, 0, 0.12, 0.12, 0.2, 8, w); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; mb.setM(M4.trs(0, 2.9, 0.92, 0, 0, a + 0.3, 1, 1, 1)); mb.box(0, 0.1, 0, 0.08, 1.6, 0.04, w); mb.box(0.18, 0.5, 0, 0.3, 1.15, 0.02, [0.95, 0.92, 0.85]); } mb.setM(null); },
+  waterfall(mb) { const s = HX(0x7a7470), r = mulberry(13); mb.mat(9); mb.sphere(0, 0.9, -0.3, 1.0, 1.0, 0.7, 8, s, 0.25, r); mb.sphere(-0.6, 0.5, 0, 0.5, 0.5, 0.5, 6, s.map(v => v * 0.9), 0.25, r); mb.sphere(0.6, 0.4, 0.1, 0.45, 0.4, 0.45, 6, s.map(v => v * 1.05), 0.25, r); mb.mat(0); mb.glow(0.35); mb.box(0, 0.2, 0.4, 0.5, 1.6, 0.05, HX(0x9adfff)); mb.glow(0.1).cyl(0, 0, 0.6, 0.7, 0.7, 0.1, 12, HX(0x3a8ad0)); mb.glow(0); for (let i = 0; i < 5; i++) mb.sphere(-0.3 + i * 0.15, 0.12, 0.45 + (i % 2) * 0.1, 0.1, 0.06, 0.1, 5, [1, 1, 1]); mb.sphere(0, 1.8, -0.3, 0.6, 0.25, 0.5, 6, HX(0x3a8a3a), 0.3, r); },
+  hot_spring(mb) { const s = HX(0x6a6460); mb.mat(9); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; mb.sphere(Math.cos(a) * 0.92, 0.12, Math.sin(a) * 0.92, 0.22, 0.2, 0.22, 6, s.map(v => v * (0.85 + (i % 3) * 0.08))); } mb.mat(0); mb.glow(0.3).cyl(0, 0, 0, 0.85, 0.85, 0.2, 16, HX(0x6ad0d8)).glow(0); mb.cyl(0, 0, 0, 0.95, 0.95, 0.05, 16, HX(0x4a4440)); },
+  crystal_tree(mb) { mb.mat(10).cyl(0, 0, 0, 0.22, 0.12, 1.8, 6, HX(0xc8d8e8)); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; mb.setM(M4.trs(0, 1.2 + i * 0.15, 0, 0, a, 0.7, 1, 1, 1)); mb.cyl(0, 0, 0, 0.06, 0.03, 0.8, 5, HX(0xc8d8e8)); mb.setM(null); } mb.mat(0); mb.glow(0.8); const r = mulberry(21); for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = 0.3 + r() * 0.7, y = 1.6 + r() * 1.3; mb.setM(M4.trs(Math.cos(a) * d, y, Math.sin(a) * d, r(), r() * 6, r(), 1, 1, 1)); mb.cyl(0, 0, 0, 0.12, 0, 0.35, 5, HX(i % 3 ? 0x9adfff : 0xd0a0ff)); mb.cyl(0, 0, 0, 0.12, 0, -0.2, 5, HX(i % 3 ? 0x9adfff : 0xd0a0ff)); mb.setM(null); } mb.glow(0); },
+  sky_lantern(mb) { mb.mat(8); for (const sx of [-0.8, 0.8]) mb.cyl(sx, 0, 0, 0.06, 0.06, 2.6, 5, HX(0x5a3a22)); mb.box(0, 2.5, 0, 1.8, 0.08, 0.08, HX(0x5a3a22)); mb.mat(0); mb.glow(1.0); for (let i = 0; i < 3; i++) { const x = -0.5 + i * 0.5, y = 1.75 - (i % 2) * 0.25; mb.cyl(x, y, 0, 0.16, 0.18, 0.4, 8, HX(i % 2 ? 0xff8040 : 0xffc040)); mb.box(x, y + 0.4, 0, 0.01, 2.5 - y - 0.4, 0.01, HX(0x3a2a1a)); } mb.glow(0); },
+  star_well(mb) { const m = HX(0xe8e4de), g = HX(0xd8b04a); mb.mat(9).cyl(0, 0, 0, 0.8, 0.8, 0.75, 12, m); mb.mat(10).cyl(0, 0.75, 0, 0.84, 0.84, 0.08, 12, g); for (const sx of [-0.7, 0.7]) mb.cyl(sx, 0.75, 0, 0.06, 0.06, 1.4, 6, g); mb.setM(M4.trs(0, 2.15, 0, 0, 0, Math.PI / 2, 1, 1, 1)); mb.cyl(0, -0.8, 0, 0.05, 0.05, 1.6, 6, g); mb.setM(null); mb.mat(0); mb.cyl(0, 2.2, 0, 0.95, 0.1, 0.5, 6, HX(0x2a3070)); mb.glow(1.0).cyl(0, 0.6, 0, 0.66, 0.66, 0.08, 12, HX(0xffe39a)).glow(0); mb.box(0, 1.2, 0, 0.01, 0.95, 0.01, HX(0x8a7a5a)); mb.mat(10).cyl(0, 1.0, 0, 0.12, 0.1, 0.2, 8, g); mb.mat(0); },
+  void_gate(mb) { const o = HX(0x1e1626), p = HX(0xb060ff); mb.mat(10); for (const sx of [-0.85, 0.85]) mb.bbox(sx, 0, 0, 0.35, 2.8, 0.45, o, 0.05); mb.bbox(0, 2.8, 0, 2.1, 0.4, 0.5, o, 0.06); mb.mat(0); mb.glow(1.2); mb.box(0, 0.05, 0, 1.3, 2.7, 0.04, HX(0x5a1a9a)); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; mb.box(Math.cos(a) * 0.45, 1.4 + Math.sin(a) * 0.9, 0.04, 0.1, 0.1, 0.02, p); } for (const sx of [-0.85, 0.85]) for (let k = 0; k < 4; k++) mb.box(sx, 0.4 + k * 0.6, 0.24, 0.12, 0.25, 0.02, p); mb.glow(0); },
+});
+// trophies for legendary fish
+for (const k in LEGEND_FISH) {
+  const id = LEGEND_FISH[k], col = { fresh: 0x5a8a4a, swamp: 0x4a5a3a, snow: 0x9ac8e0, desert: 0xe0a040, ocean: 0x3a3a8a }[k];
+  HOME_MESH['trophy_' + id] = mb => { mb.mat(8).bbox(0, 0.9, 0, 1.6, 0.8, 0.08, HX(0x4a2e1a), 0.04); mb.mat(10).box(0, 0.9, 0.05, 0.4, 0.1, 0.02, HX(0xd8b04a)); mb.mat(0); mb.sphere(0, 1.35, 0.14, 0.6, 0.24, 0.12, 10, HX(col)); mb.setM(M4.trs(0.62, 1.35, 0.14, 0, 0, 0, 1, 1, 1)); mb.cyl(0, -0.2, 0, 0.02, 0.22, 0.4, 4, HX(col).map(v => v * 0.8)); mb.setM(null); mb.sphere(-0.42, 1.4, 0.22, 0.04, 0.04, 0.03, 5, [0.05, 0.05, 0.05]); mb.box(-0.1, 1.55, 0.14, 0.4, 0.12, 0.03, HX(col).map(v => v * 0.8)); };
+}
+{
+  const _fm = furnitureMesh;
+  furnitureMesh = function (id) {
+    if (furnMeshCache[id]) return furnMeshCache[id];
+    const g = HOME_MESH[id];
+    if (g) { const mb = new MB(); try { g(mb); } catch (e) { console.warn('mesh', id, e); } mb.setM(null); mb.mat(0); mb.glow(0); return furnMeshCache[id] = mb.build(); }
+    return _fm.apply(this, arguments);
+  };
+}
+
+// ---------------- upper floors: stairs & ceilings ----------------
+let SCENE_LV = new Map();   // "gx,gz" -> { stair: [ux,uz], ceil: true }
+function lvKey(gx, gz) { return gx + ',' + gz; }
+function buildLevelMap() {
+  SCENE_LV = new Map(); const hd = homeData(); if (!hd || G.scene !== 'realm') return;
+  for (const it of hd.items) {
+    if (it.k !== 'b' || (it.ly || 0)) continue; const B = BUILD_PIECES[it.id]; if (!B) continue;
+    if (B.kind !== 'stair' && B.kind !== 'ceil') continue;
+    const k = lvKey(it.gx, it.gz), e = SCENE_LV.get(k) || {};
+    if (B.kind === 'ceil') e.ceil = true;
+    else { const p = M4.pt(M4.trs(0, 0, 0, 0, it.rot * Math.PI / 2, 0, 1, 1, 1), 0, 0, -1); e.stair = [p[0], p[2]]; }
+    SCENE_LV.set(k, e);
+  }
+}
+function playerLevel() { return P.y > 2.0 ? 1 : 0; }
+{
+  const _sg = sceneGround;
+  sceneGround = function (x, z, cy) {
+    if (G.scene !== 'realm' || !SCENE_LV.size) return _sg.apply(this, arguments);
+    if (cy === undefined) cy = P ? P.y : 0;
+    const gx = Math.floor(x / 2), gz = Math.floor(z / 2), e = SCENE_LV.get(lvKey(gx, gz));
+    if (!e) return 0;
+    if (e.stair) { const dx = x - (gx * 2 + 1), dz = z - (gz * 2 + 1), t = clamp(dx * e.stair[0] + dz * e.stair[1], -1, 1), hgt = (t + 1) * 1.5; if (!(e.ceil && cy > 2.4 && hgt < 2.2)) return hgt; }
+    if (e.ceil && cy > 2.0) return 3;
+    return 0;
+  };
+}
+// colliders only block on their own level; scene items can sit on an upper floor
+{
+  const _rc = rebuildSceneColliders;
+  rebuildSceneColliders = function () {
+    _rc.apply(this, arguments);
+    const hd = homeData();
+    if (hd) {
+      // rebuild with level tags (upper-floor pieces only block upstairs)
+      sceneColliders = []; sceneLights = [];
+      for (const it of hd.items) {
+        const fp = itemFootprint(it), ly = it.ly || 0, y0 = ly * 3;
+        if (it.k === 'f') {
+          const F = FURNITURE[it.id]; if (!F) continue;
+          if (!F.flat && !F.wall) sceneColliders.push({ x: fp.cx, z: fp.cz, w: fp.w - 0.15, d: fp.d - 0.15, ly });
+          if (F.light) sceneLights.push({ x: fp.cx, y: 1.6 + y0, z: fp.cz, r: 9, c: [1, 0.7, 0.35], i: 1 });
+        } else {
+          const B = BUILD_PIECES[it.id]; if (!B) continue;
+          if (B.kind === 'wall' && !B.door && !B.low) { const odd = it.rot % 2 === 1; const p = M4.pt(M4.trs(fp.cx, 0, fp.cz, 0, fp.ry, 0, 1, 1, 1), 0, 0, -0.9); sceneColliders.push({ x: p[0], z: p[2], w: odd ? 0.35 : 2.1, d: odd ? 2.1 : 0.35, ly }); }
+          if (B.kind === 'wall' && B.door) { const odd = it.rot % 2 === 1; for (const s of [-0.8, 0.8]) { const p = M4.pt(M4.trs(fp.cx, 0, fp.cz, 0, fp.ry, 0, 1, 1, 1), s, 0, -0.9); sceneColliders.push({ x: p[0], z: p[2], w: odd ? 0.35 : 0.42, d: odd ? 0.42 : 0.35, ly }); } }
+          if (B.kind === 'wall' && B.low) { const odd = it.rot % 2 === 1; const p = M4.pt(M4.trs(fp.cx, 0, fp.cz, 0, fp.ry, 0, 1, 1, 1), 0, 0, -0.9); sceneColliders.push({ x: p[0], z: p[2], w: odd ? 0.35 : 2.1, d: odd ? 2.1 : 0.35, ly }); }
+          if (B.kind === 'pillar') sceneColliders.push({ x: fp.cx, z: fp.cz, w: 0.7, d: 0.7, ly });
+          if (it.id === 'tree' || it.id === 'windmill' || it.id === 'crystal_tree') sceneColliders.push({ x: fp.cx, z: fp.cz, r: it.id === 'windmill' ? 0.9 : 0.3, ly });
+          if (it.id === 'star_well' || it.id === 'void_gate') sceneColliders.push({ x: fp.cx, z: fp.cz, r: 0.8, ly });
+          if (B.light) sceneLights.push({ x: fp.cx, y: (B.kind === 'ceil' ? 2.4 : 1.5) + y0, z: fp.cz, r: 10, c: B.tset ? hexRGB(MAT_TIERS[TIER_BY_KEY[B.tset]].col2) : [1, 0.75, 0.4], i: 1 });
+        }
+      }
+    }
+    buildLevelMap();
+    if (hd && !(hd.remote)) { hd.comfort = comfortScore(hd); recomputeComfort(); }
+    if (G.scene === 'house' && G.sceneCity === '__guild' && !ghShared()) GH.rev++;
+  };
+  const _scol = sceneCollide;
+  sceneCollide = function (x, z, r) {
+    const lv = playerLevel(), keep = sceneColliders;
+    sceneColliders = keep.filter(o => (o.ly || 0) === lv);
+    try { return _scol.call(this, x, z, r); } finally { sceneColliders = keep; }
+  };
+}
+// drawing on two levels; hide what's above you in the top-down view
+{
+  const _ds = drawScene;
+  drawScene = function () {
+    const hd = homeData();
+    if (!hd || G.scene !== 'realm' || !hd.items.some(it => it.ly || (BUILD_PIECES[it.id] && BUILD_PIECES[it.id].kind === 'ceil'))) { _ds.apply(this, arguments); return realmExtras(); }
+    // temporarily draw level items ourselves
+    const items = hd.items, low = [], high = [];
+    const hide = !isTPS() && playerLevel() === 0;
+    for (const it of items) { const B = it.k === 'b' && BUILD_PIECES[it.id]; ((it.ly || 0) || (B && B.kind === 'ceil')) ? high.push(it) : low.push(it); }
+    hd.items = low; try { _ds.apply(this, arguments); } finally { hd.items = items; }
+    for (const it of high) {
+      const fp = itemFootprint(it);
+      if (hide && dist2(fp.cx, fp.cz, P.x, P.z) < 7.5 * 7.5) continue;
+      R.drawMesh(furnitureMesh(it.id), M4.trs(fp.cx, (it.ly ? 3 : 0) + (it.k === 'f' ? 0 : -0.02), fp.cz, 0, fp.ry, 0, 1, 1, 1));
+    }
+    realmExtras();
+  };
+}
+// placement on the upper floor
+{
+  const _pv = placementValid;
+  placementValid = function (it) {
+    const hd = homeData();
+    if (G.scene === 'realm' && hd) {
+      if (dist2(itemFootprint(it).cx, itemFootprint(it).cz, ORRIN.x, ORRIN.z) < 1.6 * 1.6) return false;
+      const ly = it.ly != null ? it.ly : playerLevel(), B = it.k === 'b' ? BUILD_PIECES[it.id] : null;
+      if (ly && B && (B.kind === 'ceil' || B.kind === 'stair' || B.kind === 'floor')) return false;
+      if (ly) { const fp = itemFootprint(it), e = SCENE_LV.get(lvKey(Math.floor(fp.cx / 2), Math.floor(fp.cz / 2))); if (!e || !e.ceil) return false; }
+      const items = hd.items; hd.items = items.filter(o => (o.ly || 0) === ly);
+      try { return _pv.call(this, it); } finally { hd.items = items; }
+    }
+    return _pv.apply(this, arguments);
+  };
+  const _dp = doPlace;
+  doPlace = function () {
+    const pl = G.place; if (!pl) return;
+    if (G.scene === 'house' && G.sceneCity === '__guild' && ghShared()) return ghGuestPlace();
+    if (G.scene === 'realm') {
+      const lv = playerLevel(), hd = homeData();
+      if (pl.remove) {   // only pick from your own level
+        const items = hd.items, keep = items.filter(o => (o.ly || 0) !== lv), mine = items.filter(o => (o.ly || 0) === lv);
+        hd.items = mine; try { _dp.call(this); } finally { const left = hd.items; hd.items = keep.concat(left); }
+        rebuildSceneColliders(); return;
+      }
+      if (lv === 1) {
+        const n = hd.items.length; _dp.call(this);
+        if (hd.items.length > n) { hd.items[hd.items.length - 1].ly = 1; rebuildSceneColliders(); }
+        return;
+      }
+    }
+    if (G.scene === 'house' && G.sceneCity === '__guild' && pl.remove) {   // host removing a guest's piece refunds the guest
+      const hd = homeData(), before = hd.items.slice(); _dp.call(this);
+      const gone = before.filter(o => !hd.items.includes(o));
+      for (const o of gone) if (o.o) { P.furnInv[o.id] = Math.max(0, (P.furnInv[o.id] || 1) - 1); const k = peerByName(o.o); if (k) socSend('ghref', k, o.id); else UI.msg(`${o.o} isn't here; their ${FURNITURE[o.id].name} went to you instead.`, '#ffd34a'), P.furnInv[o.id] = (P.furnInv[o.id] || 0) + 1; }
+      return;
+    }
+    return _dp.apply(this, arguments);
+  };
+  const _dg = drawGhost;
+  drawGhost = function () {
+    if (G.scene === 'realm' && playerLevel() === 1 && G.place && !G.place.remove) {
+      const pl = G.place, c = placementCell(), it = { k: pl.k, id: pl.id, gx: c.gx, gz: c.gz, rot: pl.rot, ly: 1 }, fp = itemFootprint(it), ok = placementValid(it);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      R.drawMesh(furnitureMesh(pl.id), M4.trs(fp.cx, 3.02, fp.cz, 0, fp.ry, 0, 1, 1, 1), ok ? [0.3, 1, 0.4, 0.5] : [1, 0.25, 0.25, 0.6], null, 0.65);
+      gl.disable(gl.BLEND); return;
+    }
+    return _dg.apply(this, arguments);
+  };
+}
+
+// ---------------- Orrin the Realmwright ----------------
+const ORRIN = { x: 3.4, z: -2.4, rot: 0, model: null, walk: 0, phase: 0 };
+function realmExtras() {
+  if (G.scene !== 'realm' || R.pass !== 'main') return;
+  // weather
+  const w = P.realm && P.realm.weather, W = w && REALM_WEATHER[w];
+  if (W && W[2] && Math.random() < 0.7) {
+    const x = P.x + (Math.random() - 0.5) * 24, z = P.z + (Math.random() - 0.5) * 24;
+    if (w === 'snow' || w === 'petals') emit(x, 6 + Math.random() * 3, z, 1, W[2], { speed: 0.3, up: -1.2, life: 4, size: w === 'snow' ? 0.07 : 0.09 });
+    else if (w === 'embers') emit(x, 0.3, z, 1, W[2], { speed: 0.4, up: 1.4, life: 2.5, size: 0.06, boost: 2 });
+    else emit(x, 0.6 + Math.random() * 2, z, 1, W[2], { speed: 0.35, up: 0.2, life: 2.2, size: 0.08, boost: 2.5 });
+  }
+  // steam from hot springs, sparkles from wells
+  const hd = homeData(); if (hd && Math.random() < 0.4) for (const it of hd.items) {
+    if (it.id === 'hot_spring' && Math.random() < 0.3) { const fp = itemFootprint(it); emit(fp.cx + (Math.random() - 0.5) * 1.2, 0.3, fp.cz + (Math.random() - 0.5) * 1.2, 1, [0.92, 0.95, 1], { speed: 0.2, up: 1.0, life: 1.8, size: 0.25 }); }
+    if ((it.id === 'star_well' || it.id === 'void_gate' || it.id === 'waterfall') && Math.random() < 0.25) { const fp = itemFootprint(it); emit(fp.cx + (Math.random() - 0.5), it.id === 'waterfall' ? 0.2 : 1.2, fp.cz + (Math.random() - 0.5), 1, it.id === 'void_gate' ? [0.7, 0.4, 1] : it.id === 'waterfall' ? [0.85, 0.95, 1] : [1, 0.9, 0.5], { speed: 0.5, up: 1, life: 1, size: 0.08, boost: 2 }); }
+  }
+}
+{
+  const _da = drawActors;
+  drawActors = function (list) {
+    if (G.scene === 'realm' && G.started) {
+      if (!ORRIN.model) { ORRIN.model = buildHumanoid({ cls: 'mage', fem: false, skin: 0xe8c0a0, hair: 0xe8e8f0, hairStyle: 3, eye: 0x5a8ad0, outfit: 0x3a3a7a, outfit2: 0x22224a, accent: 0xd8b04a, hat: 'wizard', race: 'human', weapon: 'staff', weaponTier: 4 }); ORRIN.model.isHuman = true; }
+      const near = dist2(ORRIN.x, ORRIN.z, P.x, P.z) < 6 * 6;
+      ORRIN.rot += angDiff(ORRIN.rot, near ? Math.atan2(P.x - ORRIN.x, P.z - ORRIN.z) : 0.6) * 0.08;
+      ORRIN.phase += 0.016;
+      animHumanoid(ORRIN.model, 0, ORRIN.phase, 0); ORRIN.model.pos = [ORRIN.x, sceneGround(ORRIN.x, ORRIN.z, 0), ORRIN.z]; ORRIN.model.rot[1] = ORRIN.rot;
+      list = list.concat([{ node: ORRIN.model }]);
+      if (R.pass === 'main') { decals.flat(ORRIN.x, 0.05, ORRIN.z, 0.45, [0, 0, 0, 0.22]); if (Math.random() < 0.06) emit(ORRIN.x + (Math.random() - 0.5) * 0.6, 2.2, ORRIN.z + (Math.random() - 0.5) * 0.6, 1, [0.7, 0.6, 1], { speed: 0.2, up: 0.6, life: 1.2, size: 0.07, boost: 2 }); }
+    }
+    return _da.call(this, list);
+  };
+  const _fi = findInteract;
+  findInteract = function () {
+    if (G.scene === 'realm' && playerLevel() === 0) {
+      if (dist2(ORRIN.x, ORRIN.z, P.x, P.z) < 2.6 * 2.6) return { type: 'orrin', label: '🧙 Talk to Orrin the Realmwright' };
+      const hd = homeData();
+      if (hd) for (const it of hd.items) {
+        if ((it.ly || 0) || it.k !== 'b') continue; const fp = itemFootprint(it), d = dist2(fp.cx, fp.cz, P.x, P.z);
+        if (it.id === 'hot_spring' && d < 2.4 * 2.4) return { type: 'spring', label: '♨️ Soak in the hot spring' };
+        if (it.id === 'star_well' && d < 2.4 * 2.4) return { type: 'starwell', label: (P.realm.wellDay === dayNum() ? '✨ The well rests until tomorrow' : '✨ Draw a wish from the Star Well') };
+      }
+    }
+    if (G.scene === 'house' && G.sceneCity === '__guild' && dist2(0, -ROOM.d / 2 + 1, P.x, P.z) < 2.4 * 2.4) return { type: 'ghboard', label: '🏰 Guild hall banner & ledger' };
+    const r = _fi.apply(this, arguments);
+    if (r && G.scene === 'house' && G.sceneCity === '__guild' && r.type === 'chest') return { type: 'ghchest', label: '🧰 Open the party chest' };
+    return r;
+  };
+  const _di = doInteract;
+  doInteract = function () {
+    const it = G.interact;
+    if (it && it.type === 'orrin') { ORRIN.rot = Math.atan2(P.x - ORRIN.x, P.z - ORRIN.z); return UI.realmwrightPanel(); }
+    if (it && it.type === 'spring') { const st = pStats(); P.hp = st.maxHp; P.mp = st.maxMp; giveRested(true); AUDIO.sfx('splash', 0.5); UI.float(P.x, P.y + 2.4, P.z, '♨️ Ahh…', '#9adfff'); return; }
+    if (it && it.type === 'starwell') {
+      if (P.realm.wellDay === dayNum()) { UI.msg('✨ The Star Well is still gathering light. Come back tomorrow.', '#dddddd'); return; }
+      P.realm.wellDay = dayNum(); const roll = Math.random();
+      if (roll < 0.35) { const g = 500 + P.lv * 40; P.gold += g; UI.toast(`✨ The well grants ${fmtNum(g)} gold!`, '#ffd34a'); }
+      else if (roll < 0.65) { addItem(P, 'celestial_shard', 2); UI.toast('✨ The well grants 2 Celestial Shards!', '#ffe39a'); }
+      else if (roll < 0.85) { addItem(P, `gem_${rnd1(Object.keys(GEM_KINDS))}_3`, 1); UI.toast('✨ The well grants a fine gem!', '#b08aff'); }
+      else { gainXP(Math.round(typeof xpNeed === 'function' ? xpNeed(P.lv) * 0.25 : 300 + P.lv * 30)); UI.toast('✨ The well fills you with insight!', '#7fd4ff'); }
+      emit(P.x, 1.5, P.z, 30, [1, 0.9, 0.5], { speed: 2, up: 2.5, boost: 2 }); AUDIO.sfx('ach', 0.7); return;
+    }
+    if (it && it.type === 'ghboard') return UI.guildHallPanel();
+    if (it && it.type === 'ghchest') { if (NET.online()) return UI.partyChestPanel(); UI.msg('Guild chests open the party chest when you\'re in a party.', '#dddddd'); return; }
+    return _di.apply(this, arguments);
+  };
+}
+function dayNum() { return Math.floor(Date.now() / 86400000); }
+function giveRested(spring) {
+  const L = Math.max(spring ? 3 : 0, comfortLevelOf(homeData() ? comfortScore(homeData()) : 0));
+  if (L < 1) return;
+  const fellow = G.scene === 'house' && G.sceneCity === '__guild' && NET.online() && Object.values(NET.remote).some(r => r.proxy && r.proxy.sc === 'guild');
+  addBuff(P.buffs, 'rested', { xp: 0.02 * L + (fellow ? 0.05 : 0), hpr: 0.001 * L }, 600 + L * 150);
+  UI.float(P.x, P.y + 2.6, P.z, `😌 Rested (${COMFORT_LEVELS[L].name})${fellow ? ' + Fellowship' : ''}`, '#9adfff');
+}
+{
+  const _ls = leaveScene;
+  leaveScene = function () {
+    const was = G.scene, guild = G.scene === 'house' && G.sceneCity === '__guild';
+    if (was !== 'world') giveRested(false);
+    const r = _ls.apply(this, arguments);
+    if (guild) { ROOM.w = 14; ROOM.d = 10; }
+    SCENE_LV = new Map();
+    return r;
+  };
+  const _eh = enterHouse;
+  enterHouse = function () { ROOM.w = 14; ROOM.d = 10; return _eh.apply(this, arguments); };
+}
+
+// realm water for fishing
+{
+  const _wa = waterAhead;
+  waterAhead = function () {
+    if (G.scene === 'realm') {
+      const hd = homeData(); if (!hd || playerLevel()) return null;
+      for (const d of [1.6, 2.4, 3.2]) { const x = P.x + Math.sin(P.rot) * d, z = P.z + Math.cos(P.rot) * d; for (const it of hd.items) if ((it.id === 'fish_pond' || it.id === 'pond') && !(it.ly || 0)) { const fp = itemFootprint(it); if (dist2(fp.cx, fp.cz, x, z) < 0.9 * 0.9) return [fp.cx, fp.cz]; } }
+      return null;
+    }
+    return _wa.apply(this, arguments);
+  };
+  const _sf = startFishing;
+  startFishing = function () { const r = _sf.apply(this, arguments); if (G.scene === 'realm' && G.fishing) G.fishing.realm = true; return r; };
+  const _fi = findInteract;
+  findInteract = function () {
+    const r = _fi.apply(this, arguments);
+    if (G.scene === 'realm' && !G.fishing && (!r || r.type === 'companion') && typeof hasRod === 'function' && hasRod() && waterAhead()) return { type: 'fish', label: '🎣 Cast your line' };
+    return r;
+  };
+}
+
+// ---------------- the guild hall ----------------
+const GH = { rev: 1, q: [], qt: 0, asm: null, reqT: 0, have: 0 };
+function ghMine() { if (!P.guildHall) P.guildHall = { name: `${cleanName(P.name || 'Hero')}'s Guild`, items: [], floor: 'stone', wall: 'stone', ceiling: 'oak', banner: 0 }; return P.guildHall; }
+function ghShared() { return typeof NET !== 'undefined' && NET.isGuest() && !!NET.hostPeer(); }
+function ghData() { if (ghShared()) return G.ghRemote || (G.ghRemote = { name: 'Guild Hall', items: [], floor: 'stone', wall: 'stone', ceiling: 'oak', banner: 0, remote: true }); return ghMine(); }
+function netScene() { if (G.scene === 'world') return 'world'; if (G.scene === 'house' && G.sceneCity === '__guild') return 'guild'; return `${G.scene}:${G.sceneCity || ''}:${cleanName(P.name || '')}`; }
+function peerByName(nm) { for (const k in NET.remote) if (cleanName(NET.remote[k].p.name) === nm) return k; return null; }
+const BANNER_COLS = [0x3a5a9a, 0xa03a3a, 0x3a8a4a, 0x8a3a9a, 0xd8a030, 0x2a2a2a, 0xe8e8e8, 0x3a9aa0];
+{
+  const _hd = homeData;
+  homeData = function () { if (G.scene === 'house' && G.sceneCity === '__guild') return ghData(); return _hd.apply(this, arguments); };
+}
+function enterGuildHall() {
+  if (G.scene === 'world') { if (P.combatT > 0) { UI.msg("You can't do that during combat.", '#ff9a9a'); return; } G.returnPos = [P.x, P.z]; }
+  ROOM.w = 24; ROOM.d = 16;
+  G.scene = 'house'; G.sceneCity = '__guild'; P.x = 0; P.z = ROOM.d / 2 - 1.5; P.rot = Math.PI; P.y = 0;
+  ghMine(); buildSceneMesh(); placePetsNearPlayer(); UI.closeAll();
+  if (ghShared()) { GH.have = 0; ghRequest(true); }
+  UI.toast(`🏰 ${esc(ghData().name)}`, '#ffd34a');
+  UI.msg(ghShared() ? 'Your party leader\'s guild hall. Press B to add your own furniture.' : 'Your guild hall — your party shares it when you host. Press B to decorate. The banner at the back opens the ledger.', '#dddddd');
+}
+function ghRequest(force) {
+  const h = NET.hostPeer(); if (!h) return;
+  if (!force && performance.now() - GH.reqT < 4000) return; GH.reqT = performance.now();
+  socSend('ghreq', h.peer);
+}
+function ghItemsArr(hd) { return hd.items.filter(it => it.k === 'f' && FURNITURE[it.id]).slice(0, 200).map(it => [it.id, it.gx, it.gz, it.rot, it.o || '']); }
+function ghQueueSnapshot(to) {
+  const hd = ghMine(), arr = ghItemsArr(hd);
+  GH.q = GH.q.filter(m => m[1] !== to);
+  GH.q.push(['ghh', to, GH.rev, hd.name, hd.floor, hd.wall, hd.ceiling || 'plaster', hd.banner | 0, arr.length]);
+  for (let i = 0; i < arr.length; i += 8) GH.q.push(['ghc', to, GH.rev, i, arr.slice(i, i + 8)]);
+}
+function ghGuestPlace() {
+  const pl = G.place, hd = ghData(), me = cleanName(P.name), h = NET.hostPeer(); if (!h) return;
+  if (pl.remove) {
+    let best = -1, bd = 2.2 * 2.2;
+    hd.items.forEach((it, i) => { if (it.o !== me) return; const fp = itemFootprint(it); const d = dist2(fp.cx, fp.cz, G.aim[0], G.aim[2]); if (d < bd) { bd = d; best = i; } });
+    if (best < 0) { UI.msg('You can only pick up furniture you placed here.', '#ff9a9a'); return; }
+    const it = hd.items.splice(best, 1)[0]; socSend('ghrm', h.peer, it.id, it.gx, it.gz); rebuildSceneColliders(); return;
+  }
+  if (pl.k !== 'f') { UI.msg('Only furniture can go in the guild hall.', '#ff9a9a'); return; }
+  const c = placementCell(), it = { k: 'f', id: pl.id, gx: c.gx, gz: c.gz, rot: pl.rot, o: me };
+  if (!placementValid(it)) { UI.msg("Can't place that there.", '#ff9a9a'); return; }
+  if (!(P.furnInv[pl.id] > 0)) { UI.msg(`You don't own a ${FURNITURE[pl.id].name}.`, '#ff9a9a'); return; }
+  P.furnInv[pl.id]--; if (!P.furnInv[pl.id]) G.place = null;
+  hd.items.push(it); socSend('ghadd', h.peer, it.id, it.gx, it.gz, it.rot); rebuildSceneColliders();
+  emit(itemFootprint(it).cx, 0.3, itemFootprint(it).cz, 15, [1, 0.9, 0.6], { speed: 2, up: 2 });
+}
+{
+  const _hs = handleSoc;
+  handleSoc = function (from, r, kind, a) {
+    if (!kind.startsWith('gh')) return _hs.apply(this, arguments);
+    const nm = cleanName(r.p.name);
+    if (NET.isHost()) {
+      const hd = ghMine();
+      if (kind === 'ghreq') ghQueueSnapshot(from);
+      if (kind === 'ghadd') {
+        const id = String(a[0]); if (!FURNITURE[id] || hd.items.length >= 200) { if (FURNITURE[id]) socSend('ghref', from, id); return; }
+        hd.items.push({ k: 'f', id, gx: clamp(num(a[1]) | 0, -20, 20), gz: clamp(num(a[2]) | 0, -20, 20), rot: (num(a[3]) | 0) & 3, o: nm });
+        if (G.scene === 'house' && G.sceneCity === '__guild') rebuildSceneColliders(); else GH.rev++;
+      }
+      if (kind === 'ghrm') {
+        const id = String(a[0]), gx = num(a[1]) | 0, gz = num(a[2]) | 0, i = hd.items.findIndex(it => it.id === id && it.gx === gx && it.gz === gz && it.o === nm);
+        if (i >= 0) { hd.items.splice(i, 1); socSend('ghref', from, id); if (G.scene === 'house' && G.sceneCity === '__guild') rebuildSceneColliders(); else GH.rev++; }
+      }
+      return;
+    }
+    if (r.p.role !== 'host') return;
+    if (kind === 'ghref') { const id = String(a[0]); if (FURNITURE[id]) { P.furnInv[id] = (P.furnInv[id] || 0) + 1; UI.msg(`🏰 ${FURNITURE[id].name} returned to you.`, '#8fe38f'); } }
+    if (kind === 'ghh') GH.asm = { rev: num(a[0]), name: cleanName(String(a[1] || 'Guild Hall')).slice(0, 40), floor: String(a[2]), wall: String(a[3]), ceiling: String(a[4]), banner: clamp(num(a[5]) | 0, 0, BANNER_COLS.length - 1), n: clamp(num(a[6]) | 0, 0, 200), items: [], t: performance.now() };
+    if (kind === 'ghc' && GH.asm && num(a[0]) === GH.asm.rev) {
+      for (const x of (Array.isArray(a[2]) ? a[2] : [])) if (Array.isArray(x) && FURNITURE[String(x[0])]) GH.asm.items.push({ k: 'f', id: String(x[0]), gx: num(x[1]) | 0, gz: num(x[2]) | 0, rot: (num(x[3]) | 0) & 3, o: x[4] ? cleanName(String(x[4])) : undefined });
+      if (GH.asm.items.length >= GH.asm.n) ghApplyRemote();
+    }
+    if (kind === 'ghh' && GH.asm && GH.asm.n === 0) ghApplyRemote();
+  };
+}
+function ghApplyRemote() {
+  const A = GH.asm; GH.asm = null; GH.have = A.rev;
+  G.ghRemote = { name: A.name, items: A.items, floor: FINISHES.floor[A.floor] ? A.floor : 'stone', wall: FINISHES.wall[A.wall] ? A.wall : 'stone', ceiling: FINISHES.ceiling[A.ceiling] ? A.ceiling : 'oak', banner: A.banner, remote: true };
+  if (G.scene === 'house' && G.sceneCity === '__guild') buildSceneMesh();
+}
+{
+  const _pl = NET.payload;
+  NET.payload = function () { const g = _pl.apply(this, arguments); if (g && this.isHost()) g.ghr = GH.rev; return g; };
+  const _up = NET.update;
+  NET.update = function (dt) {
+    _up.apply(this, arguments);
+    try {
+      if (!this.online() || !P) return;
+      if (this.isHost() && GH.q.length && (GH.qt -= dt) <= 0) { GH.qt = 0.35; const m = GH.q.shift(); socSend(m[0], m[1], ...m.slice(2)); }
+      if (this.isGuest() && G.scene === 'house' && G.sceneCity === '__guild') { if (GH.asm && performance.now() - GH.asm.t > 6000) GH.asm = null; const h = this.hostPeer(); if (h && h.p.ghr && h.p.ghr !== GH.have && !GH.asm) ghRequest(false); }
+    } catch (e) { }
+  };
+}
+// banner at the back wall
+{
+  const _ds2 = drawScene;
+  drawScene = function () {
+    _ds2.apply(this, arguments);
+    if (G.scene === 'house' && G.sceneCity === '__guild') {
+      const hd = ghData(), c = BANNER_COLS[hd.banner | 0] || BANNER_COLS[0];
+      if (!GH.bmesh || GH.bcol !== c) { if (GH.bmesh) freeMesh(GH.bmesh); const mb = new MB(), g = HX(0xd8b04a); mb.mat(10).cyl(-1.1, 3.0, 0, 0.04, 0.04, 0, 4, g); mb.setM(M4.trs(0, 3.05, 0, 0, 0, Math.PI / 2, 1, 1, 1)); mb.cyl(0, -1.2, 0, 0.05, 0.05, 2.4, 6, g); mb.setM(null); mb.mat(0); mb.box(0, 0.9, 0, 1.8, 2.1, 0.04, HX(c)); mb.tri([-0.9, 0.9, 0.02], [0.9, 0.9, 0.02], [0, 0.4, 0.02], HX(c)); mb.mat(10); mb.box(0, 2.6, 0.03, 1.8, 0.1, 0.02, g); mb.box(0, 0.95, 0.03, 1.8, 0.06, 0.02, g); mb.mat(0); mb.glow(0.4); mb.setM(M4.trs(0, 1.9, 0.04, 0, 0, Math.PI / 4, 1, 1, 1)); mb.box(0, -0.3, 0, 0.6, 0.6, 0.02, g); mb.setM(null); mb.glow(0); mb.mat(8).box(0, 0, 0.6, 1.4, 1.0, 0.6, HX(0x4a2e1a)); mb.mat(0); mb.box(0, 1.0, 0.6, 1.2, 0.04, 0.45, HX(0xf0e6c8)); GH.bmesh = mb.build(); GH.bcol = c; }
+      R.drawMesh(GH.bmesh, M4.trs(0, 0, -ROOM.d / 2 + 0.05, 0, 0, 0, 1, 1, 1));
+    }
+  };
+}
+
+// ---------------- UI ----------------
+function comfortMeterHtml(hd) {
+  const s = comfortScore(hd), L = comfortLevelOf(s), C = COMFORT_LEVELS[L], N = COMFORT_LEVELS[L + 1];
+  const best = comfortBest(), BL = comfortLevelOf(best);
+  const pct = N ? Math.round((s - C.at) / (N.at - C.at) * 100) : 100;
+  return `<div class="comfy"><div><b>${C.icon} Comfort ${s}</b> — ${C.name}${N ? ` <small>(${N.at - s} more for ${N.icon} ${N.name})</small>` : ' <small>(max!)</small>'}</div><div class="cbar"><div style="width:${clamp(pct, 0, 100)}%"></div></div><small>Your best home sets your unlocks: <b>${COMFORT_LEVELS[BL].icon} ${COMFORT_LEVELS[BL].name}</b> (${best}). Comfort comes from furniture (variety beats duplicates), lights, finishes and fancier materials.</small>${COMFORT_LEVELS[BL + 1] ? `<small class="dim">Next unlocks at ${COMFORT_LEVELS[BL + 1].name}: ${comfortUnlocksAt(BL + 1).slice(0, 6).join(', ')}${comfortUnlocksAt(BL + 1).length > 6 ? '…' : ''}</small>` : ''}</div>`;
+}
+{
+  const _bp = UI.buildPanel;
+  UI.buildPanel = function () {
+    _bp.apply(this, arguments);
+    const body = $('#modal .pbody'); if (!body) return;
+    const hd = homeData(); if (!hd) return;
+    if (ghShared() && G.scene === 'house' && G.sceneCity === '__guild') { for (const h4 of body.querySelectorAll('h4')) if (/Floors/.test(h4.textContent)) h4.parentNode.remove(); body.insertBefore(h('p', 'dim', '🏰 You\'re in your party leader\'s guild hall: add or pick up your own furniture. Finishes are up to the leader.'), body.firstChild); }
+    body.insertBefore(h('div', '', comfortMeterHtml(hd)), body.firstChild);
+    if (G.scene !== 'realm') return;
+    const T0 = comfortTier(), sec = h('div', 'list');
+    sec.appendChild(h('h4', '', '🧱 Material sets — floors, walls, doorways, ceilings & stairs'));
+    sec.appendChild(h('p', 'dim', 'Ceilings double as walkable upper floors: place Stairs (the high end points the way you face when you rotate), add Ceilings next to the top step and walk up. Things you build while upstairs go on the upper floor.'));
+    MAT_TIERS.forEach((T, ti) => {
+      const open = T0 >= ti, row = h('div', 'chips');
+      row.appendChild(h('span', 'dim', `${T.icon} <b>${T.name}</b>${open ? '' : ` 🔒 ${COMFORT_LEVELS[ti].name}`}`));
+      for (const tk in TIER_KINDS) {
+        const k = `t_${tk}_${T.k}`, B = BUILD_PIECES[k], ok = open && hasMats(B.cost) && P.gold >= B.gold;
+        row.appendChild(this.btn(`${B.icon} ${TIER_KINDS[tk].name.split(' /')[0]}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { if (!open) { UI.msg(`Reach ${COMFORT_LEVELS[ti].name} comfort to build with ${T.name}.`, '#ff9a9a'); return; } G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off')));
+      }
+      sec.appendChild(row);
+    });
+    const bps = Object.keys(REALM_BP).filter(bpOk);
+    if (bps.length) {
+      sec.appendChild(h('h4', '', '📐 Realmwright blueprints'));
+      const row = h('div', 'chips');
+      for (const k of bps) { const B = BUILD_PIECES[k], ok = hasMats(B.cost) && P.gold >= B.gold; row.appendChild(this.btn(`${B.icon} ${B.name}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off'))); }
+      sec.appendChild(row);
+    } else sec.appendChild(h('p', 'dim', '📐 Orrin the Realmwright (by the portal) sells blueprints for ponds, gazebos, hot springs and more.'));
+    body.appendChild(sec);
+  };
+}
+UI.realmwrightPanel = function (tab = 'expand') {
+  const d = h('div', 'list'), U = realmU(), T0 = comfortTier();
+  d.appendChild(h('p', '', '"Ah, a fellow lover of pocket worlds! I can stretch your realm further than any amulet, paint its sky, change its soil and draw up blueprints. Mind you — a realm grows best when it\'s <i>loved</i>. Make it comfy and I\'ll have more to offer."'));
+  d.appendChild(h('div', '', comfortMeterHtml(P.realm)));
+  const tabs = h('div', 'chips');
+  for (const [k, n] of [['expand', '🌌 Expand'], ['blueprints', '📐 Blueprints'], ['sky', '🌅 Sky'], ['ground', '🌱 Ground'], ['weather', '🌨️ Weather']]) tabs.appendChild(this.btn(n, () => this.realmwrightPanel(k), 'chip' + (tab === k ? ' on' : '')));
+  d.appendChild(tabs);
+  const costTxt = (c, g) => Object.entries(c || {}).map(([m, n]) => `${ITEMS[m] ? ITEMS[m].icon : '?'}${n}`).join(' ') + (g ? ` ${fmtNum(g)}g` : '');
+  if (tab === 'expand') {
+    const L = P.realm.level, N = REALM_LEVELS[L + 1];
+    d.appendChild(h('p', '', `Your realm is <b>${realmRadius()} m</b> across from the portal (level ${L + 1}/${REALM_LEVELS.length}).`));
+    if (!N) d.appendChild(h('p', 'dim', 'Your realm is as vast as I can make it!'));
+    else if (!N.npc) d.appendChild(h('p', 'dim', 'The first expansions come from the Build menu (B). Come back once those are done.'));
+    else {
+      const ok = T0 >= N.creq, row = h('div', 'row', `<span class="big">🌌</span><div><b>Expand to ${N.r * 2} m</b><small>${costTxt(N.cost, N.gold)}${ok ? '' : ` · needs ${COMFORT_LEVELS[N.creq].icon} ${COMFORT_LEVELS[N.creq].name} comfort`}</small></div>`);
+      row.appendChild(this.btn('Expand', () => { if (!ok) { UI.msg(`Orrin: "Make your homes ${COMFORT_LEVELS[N.creq].name} first!"`, '#ff9a9a'); return; } if (upgradeRealm()) { buildSceneMesh(); UI.toast(`🌌 Your realm now reaches ${N.r * 2} m!`, '#b48aff'); } this.realmwrightPanel('expand'); }, ok && hasMats(N.cost) && P.gold >= N.gold ? 'gold' : 'off'));
+      d.appendChild(row);
+    }
+  }
+  if (tab === 'blueprints') for (const k in REALM_BP) {
+    const B = REALM_BP[k], have = U['bp_' + k], ok = T0 >= B.creq;
+    const row = h('div', 'row', `<span class="big">${B.icon}</span><div><b>${B.name}</b><small>${B.desc || 'A unique realm build piece.'} ${have ? '· <b>Owned</b> — find it in the Build menu' : ok ? `· ${fmtNum(B.price)}g` : `· 🔒 ${COMFORT_LEVELS[B.creq].name} comfort`}</small></div>`);
+    if (!have) row.appendChild(this.btn('Buy', () => { if (!ok) return UI.msg(`Reach ${COMFORT_LEVELS[B.creq].name} comfort first.`, '#ff9a9a'); if (P.gold < B.price) return UI.msg('Not enough gold.', '#ff9a9a'); P.gold -= B.price; U['bp_' + k] = true; AUDIO.sfx('ach', 0.6); UI.toast(`📐 Blueprint learned: ${B.name}`, '#ffd34a'); this.realmwrightPanel('blueprints'); }, ok && P.gold >= B.price ? 'gold' : 'off'));
+    d.appendChild(row);
+  }
+  const pick = (title, table, key, getName, getPrice, apply) => {
+    const chips = h('div', 'chips');
+    for (const k in table) {
+      const nm = getName(k), pr = getPrice(k), own = !pr || U[key + '_' + k], cur = (P.realm[key] || Object.keys(table)[0]) === k;
+      chips.appendChild(this.btn(`${nm}<small>${cur ? 'Current' : own ? 'Owned' : fmtNum(pr) + 'g'}</small>`, () => {
+        if (!own) { if (P.gold < pr) return UI.msg('Not enough gold.', '#ff9a9a'); P.gold -= pr; U[key + '_' + k] = true; }
+        P.realm[key] = k; apply && apply(); this.realmwrightPanel(key === 'sky' ? 'sky' : key === 'ground' ? 'ground' : 'weather');
+      }, 'chip' + (cur ? ' on' : own || P.gold >= pr ? '' : ' off')));
+    }
+    d.appendChild(h('h4', '', title)); d.appendChild(chips);
+  };
+  if (tab === 'sky') pick('🌅 Realm sky', REALM_SKIES, 'sky', k => REALM_SKIES[k].name, k => REALM_SKIES[k].price);
+  if (tab === 'ground') pick('🌱 Realm ground', REALM_GROUNDS, 'ground', k => `<span class="sw" style="background:#${REALM_GROUNDS[k][1].toString(16).padStart(6, '0')}"></span> ${REALM_GROUNDS[k][0]}`, k => REALM_GROUNDS[k][2], () => buildSceneMesh());
+  if (tab === 'weather') pick('🌨️ Realm weather', REALM_WEATHER, 'weather', k => REALM_WEATHER[k][0], k => REALM_WEATHER[k][1]);
+  this.open('🧙 Orrin the Realmwright', d, { pause: true, id: 'shop', wide: true });
+};
+UI.guildHallPanel = function () {
+  const d = h('div', 'list'), remote = ghShared(), hd = ghData();
+  d.appendChild(h('p', '', `<b>${esc(hd.name)}</b> ${remote ? '— hosted by your party leader.' : '— your guild hall. When you host a party, everyone shares it.'}`));
+  d.appendChild(h('div', '', comfortMeterHtml(hd)));
+  const here = Object.values(NET.remote || {}).filter(r => r.proxy && r.proxy.sc === 'guild').map(r => esc(cleanName(r.p.name)));
+  d.appendChild(h('p', 'dim', `In the hall: you${here.length ? ', ' + here.join(', ') : ''}. Leaving a comfy hall makes you Rested — with friends here you also get +5% XP Fellowship.`));
+  if (!remote) {
+    const row = h('div', 'row', '<span class="big">✏️</span><div><b>Rename the hall</b></div>');
+    row.appendChild(this.btn('Rename', () => { const n = prompt('Guild hall name', hd.name); if (n) { hd.name = cleanName(n).slice(0, 40) || hd.name; GH.rev++; this.guildHallPanel(); } }));
+    d.appendChild(row);
+    const chips = h('div', 'chips');
+    BANNER_COLS.forEach((c, i) => chips.appendChild(this.btn(`<span class="sw" style="background:#${c.toString(16).padStart(6, '0')}"></span>`, () => { hd.banner = i; GH.rev++; this.guildHallPanel(); }, 'chip' + ((hd.banner | 0) === i ? ' on' : ''))));
+    d.appendChild(h('h4', '', '🚩 Banner colour')); d.appendChild(chips);
+  }
+  if (NET.online()) d.appendChild(this.btn('🧰 Party chest', () => this.partyChestPanel()));
+  d.appendChild(this.btn('🔨 Decorate (B)', () => { this.closeAll(); this.buildPanel(); }));
+  this.open('🏰 Guild Hall', d, { pause: true, id: 'shop' });
+};
+{
+  const _gp = UI.guildPanel;
+  UI.guildPanel = function (city) {
+    const r = _gp.apply(this, arguments);
+    const body = $('#modal .pbody');
+    if (body && P.guild && P.guild.reg) { const b = this.btn('🏰 Enter the Guild Hall', () => enterGuildHall(), 'gold'); b.style.marginBottom = '8px'; body.insertBefore(b, body.firstChild); }
+    return r;
+  };
+}
+// keep comfort numbers fresh in saves made before this update
+setTimeout(() => { try { if (P) P.comfortBest = null; } catch (e) { } }, 0);
 
 </script>
 </body>

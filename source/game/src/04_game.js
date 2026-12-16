@@ -737,6 +737,7 @@ function saveIndex() { try { return JSON.parse(localStorage.getItem(SAVE_INDEX))
 function writeIndex(ix) { try { localStorage.setItem(SAVE_INDEX, JSON.stringify(ix)); return true; } catch (e) { return false; } }
 function locationName() {
   if (!P) return '';
+  if (G.scene === 'house' && G.sceneCity === '__guild') return 'Guild Hall';
   if (G.scene === 'house') return 'Home in ' + (CITIES.find(c => c.id === G.sceneCity)?.name || '');
   if (G.scene === 'realm') return 'Pocket Realm';
   const c = insideCity(P.x, P.z, 2); return c ? c.name : BIOMES[biomeAt(P.x, P.z)].name;

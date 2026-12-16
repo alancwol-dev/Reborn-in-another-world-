@@ -58,13 +58,14 @@ function buildSceneMesh() {
     sb.box(0, 2.5, D / 2 + 0.2, 3, 0.9, 0.4, wall);
     sb.mat(8); sb.box(0, 0, D / 2 + 0.35, 2.2, 2.5, 0.12, hexRGB(0x6a4428)); sb.mat(0); sb.box(0.7, 1.15, D / 2 + 0.26, 0.12, 0.12, 0.1, hexRGB(0xd8b04a));
     for (const x of [-3.6, 3.6]) { sb.box(x, 1.2, D / 2 + 0.01, 1.6, 1.3, 0.05, hexRGB(0xbfe0ff)); sb.box(x, 1.2, D / 2 - 0.01, 0.08, 1.3, 0.05, tim); }
-    sb.mat(7); sb.box(0, 3.4, 0, W + 0.8, 0.25, D + 0.8, wall.map(v => v * 0.9));
-    sb.mat(8); for (let i = -3; i <= 3; i++) sb.box(i * 2, 3.15, 0, 0.3, 0.25, D, tim);
-    sb.box(0, 3.1, 0, W, 0.3, 0.35, tim);
+    const CL = FINISHES.ceiling ? FINISHES.ceiling[hd.ceiling || 'plaster'] || FINISHES.ceiling.plaster : null, cc = CL ? hexRGB(CL.col) : wall.map(v => v * 0.9), cb = CL ? hexRGB(CL.beam) : tim;
+    sb.mat(CL ? CL.mat : 7); sb.box(0, 3.4, 0, W + 0.8, 0.25, D + 0.8, cc);
+    sb.mat(CL && CL.mat === 10 ? 10 : 8); for (let i = -Math.floor(W / 4); i <= Math.floor(W / 4); i++) sb.box(i * 2, 3.15, 0, 0.3, 0.25, D, cb);
+    sb.box(0, 3.1, 0, W, 0.3, 0.35, cb);
     sb.mat(0);
     freeMesh(sceneShell); sceneShell = sb.build();
   } else if (G.scene === 'realm') {
-    const R0 = realmRadius(), grass = hexRGB(0x5aa04a), dirt = hexRGB(0x7a5a3a);
+    const R0 = realmRadius(), grass = hexRGB(typeof realmGroundCol === 'function' ? realmGroundCol() : 0x5aa04a), dirt = hexRGB(0x7a5a3a);
     const N = Math.ceil(R0 / 2) + 1;
     for (let j = -N; j < N; j++) for (let i = -N; i < N; i++) {
       const cx = i * 2 + 1, cz = j * 2 + 1; if (cx * cx + cz * cz > R0 * R0) continue;

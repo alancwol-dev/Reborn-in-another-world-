@@ -155,7 +155,7 @@ function wakeAtBed() {
 {
   const _rest = restAtInn;
   restAtInn = function (free) {
-    const S = G.scene === 'house' ? { k: 'house', city: G.sceneCity } : G.scene === 'realm' ? { k: 'realm' } : { k: 'inn', city: P.lastInn };
+    const S = G.scene === 'house' && G.sceneCity !== '__guild' ? { k: 'house', city: G.sceneCity } : G.scene === 'realm' ? { k: 'realm' } : { k: 'inn', city: P.lastInn };
     const changed = JSON.stringify(S) !== JSON.stringify(P.spawn || {}); P.spawn = S;
     const r = _rest.apply(this, arguments);
     if (changed) UI.msg(`📍 Respawn point set: if you fall, you'll wake up at ${spawnLabel(S)}.`, '#8fe3ff');

@@ -258,6 +258,10 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Seasons</h2>
 <p>A year has four seasons of <span data-gen="seasondays"></span> days each. Seasons tint the world, change the weather, decide which crops grow outdoors and which fish bite, and choose the featured raid.</p>
 <div data-gen="seasons"></div>
+<h2>Public world events</h2>
+<p>Every 30 minutes (on the hour and half past, real time) a public event starts for <b>everyone playing</b> — the schedule is the same on every computer, so the whole world turns up together. A banner at the top of the screen counts down 5 minutes before it starts and points the way. Click the banner (or Pause → World events) to see the next few events and the live leaderboard.</p>
+<p>Events near a city reward you by your contribution: <b>🥉 Bronze</b> for taking part, <b>🥈 Silver</b> and <b>🥇 Gold</b> for doing a lot. Gold can include a rare weapon. Each event lasts 12 minutes.</p>
+<div data-gen="events"></div>
 <h2>Weekly events</h2>
 <p>Events follow a 7-day cycle — one per day.</p>
 <div data-gen="events"></div>
@@ -372,6 +376,8 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <p class="lead">Five crafting skills level up as you use them: Farming, Fishing, Cooking, Alchemy and Smithing.</p>
 <h2>Cooking</h2>
 <p>Cook anywhere from the bag (🍳 Cooking &amp; Alchemy). Higher Cooking makes better dishes — Tasty, Gourmet and Masterwork food heals more and gives a stronger <b>Well Fed</b> buff (one at a time).</p>
+<p><b>Meals:</b> the new farm-and-fish dishes give a 10-minute <b>Meal</b> effect on top of healing — more attack, defence, speed, crit, XP or regeneration. Better cooking quality makes the effect stronger. Only one Meal works at a time.</p>
+<div data-gen="dishes"></div>
 <div data-gen="recipes"></div>
 <h2>Alchemy</h2>
 <div data-gen="brews"></div>
@@ -426,14 +432,38 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Storage chests</h2>
 <p>Every home (each house and the Pocket Realm) gets a free chest. Upgrade it at any Carpenter. Chests can be filtered and sorted, and you can sell straight from them.</p>
 <div data-gen="chests"></div>
+<h2>Comfort</h2>
+<p>Every home has a <b>Comfort</b> score, shown at the top of the build menu. Furniture adds comfort (fancier pieces add more, and a variety of different pieces beats many copies of one), and so do lights, house finishes and building with better materials. Your <b>best</b> home sets your comfort level, and each level unlocks new building options: a new material set, new furniture at the Carpenter, new floors/walls/ceilings for houses, Realmwright blueprints and bigger realm expansions.</p>
+<p>Leaving a comfy home makes you <b>Rested</b>: bonus XP and a little health regeneration for a while — the comfier the home, the stronger and longer it lasts.</p>
+<div data-gen="comfort"></div>
+<h2>Building materials</h2>
+<p>In the Pocket Realm every material comes as a full set: <b>floor, wall, doorway, ceiling and stairs</b>. Each set unlocks at a comfort level. In houses, the same materials are available as floor, wall and ceiling finishes (build menu → Floors, walls &amp; ceilings).</p>
+<div data-gen="mattiers"></div>
+<h2>Upper floors &amp; stairs</h2>
+<p>Ceilings are also <b>walkable upper floors</b>. Place a staircase (press R to turn it — the high end points away from you when it's facing the right way), put ceiling pieces next to its top step, then walk up. Anything you build while you're upstairs goes on the upper floor, and walls only block you on their own floor. In the top-down camera, upper floors near you fade out while you're downstairs so you can see inside.</p>
 <h2>Pocket Realm</h2>
-<p>The Pocket Realm Amulet (armourers, amulet slot) opens a pocket dimension you can enter from anywhere in the world and build freely with floors, walls and decorations. Expand it with gold and materials.</p>
+<p>The Pocket Realm Amulet (armourers, amulet slot) opens a pocket dimension you can enter from anywhere in the world and build freely. The first expansions are bought from the build menu; after that, talk to Orrin.</p>
 <div data-gen="realm"></div>
+<h2>Orrin the Realmwright</h2>
+<p>Orrin lives in your Pocket Realm, next to the portal. He sells:</p>
+<ul>
+<li><b>Expansions</b> beyond the build menu's — each needs a comfort level as well as gold and materials.</li>
+<li><b>Blueprints</b> for special realm pieces. Once bought, they appear in the build menu.</li>
+<li><b>Sky, ground and weather</b> themes for your realm. Buy once, switch any time.</li>
+</ul>
+<div data-gen="realmbp"></div>
+<div data-gen="realmthemes"></div>
+<h2>Guild hall</h2>
+<p>Registered adventurers can enter the <b>Guild Hall</b> from any city's Adventurer's Guild. It's a big hall (24 × 16) to decorate like a house, with a banner and ledger at the back where you rename the hall and pick the banner colour.</p>
+<p>When you <b>host a party</b>, your guild hall becomes the party's hall: guests who enter see your hall and can add their own furniture (and pick up their own pieces again). Chests in the hall open the party chest. Leaving the hall with friends inside adds a <b>Fellowship</b> XP bonus to Rested.</p>
 <h2>Farming</h2>
-<p>Plant seeds in farm plots at home. Crops grow over in-game hours and only outdoors in their seasons — indoors and in the Pocket Realm act as a greenhouse, so anything grows year-round.</p>
+<p>Plant seeds in farm plots at home. The General Store also sells seeds for carrots, potatoes, tomatoes, corn, chillies, grapes, starfruit and dragonfruit. Crops grow over in-game hours and only outdoors in their seasons — indoors and in the Pocket Realm act as a greenhouse, so anything grows year-round.</p>
 <div data-gen="crops"></div>
 <h2>Fishing</h2>
 <p>With a fishing rod in your bag, face water and press E to cast. What you catch depends on the water and the season; the Master Rod, bait and Fishing level improve rare catches, and Fishing Derby days double them.</p>
+<p><b>Reeling:</b> when a fish bites, press E to hook it. Then <b>hold</b> E (or the mouse button, or a finger on the screen) to raise the green zone and let go to sink it. Keep the fish inside the zone until the bar fills. Big fish fight harder. Every catch has a size, and your records are kept in the Codex fishing journal.</p>
+<p><b>Legendary fish:</b> from Fishing level 10, each kind of water hides one legendary fish. They're very rare, fight hard, and can be mounted as trophies at home (they add a lot of comfort). Some fish only bite at night. A Fishing Pond blueprint from Orrin lets you fish in your Pocket Realm.</p>
+<div data-gen="legendfish"></div>
 <div data-gen="fish"></div>
 <h2>Foraging</h2>
 <div data-gen="forage"></div>
@@ -473,6 +503,8 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li><b>Emotes:</b> press Y (or Pause → Emotes) to wave, cheer, dance, bow, laugh, point, sit and more. Every class also has a signature emote: Blade Salute, Trick Shot, Arcane Fireworks, Howl or Spirit Dance. Other players see your emotes.</li>
 <li><b>Proximity voice chat:</b> Pause → Voice chat. Talk to the players near you; voices fade with distance and go silent past 35 m. Use an open mic (press ` to mute) or push-to-talk (hold `). It needs microphone permission; without one you can still listen. A few very strict networks may block voice.</li>
 <li><b>🌍 Online tab:</b> the menu's last tab shows how many people are playing the game right now and their classes and levels. No names are shared, and you can hide yourself from the count.</li>
+<li><b>🏰 Guild hall:</b> the host's guild hall is shared — guests can visit and add their own furniture.</li>
+<li><b>Public world events</b> happen for everyone online at the same time, every 30 minutes. See World &amp; travel.</li>
 <li><b>Dungeons and raids:</b> guests follow the host's dungeon and floor. In raids and the Final Act every player dodges telegraphs for themselves.</li>
 </ul>
 <div class="tip">The host's world is the shared world. If the connection drops, everyone keeps what they earned.</div>
@@ -611,6 +643,13 @@ const GEN={
  mounts:()=>table([{l:'Mount',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Speed',n:1,f:r=>'×'+r.speed},{l:'Where',f:r=>r.jester?'<span class="vio">Ignis</span>':r.tokens?`Coliseum (${r.tokens} tokens)`:esc(D.CITIES.find(c=>c.id===r.city)?.name||'—')},{l:'Price',n:1,f:r=>r.price?fmt(r.price)+'g':'—'},{l:'Notes',f:r=>esc(r.desc)+(r.fly?' Flies.':'')}],Object.values(D.MOUNTS)),
  houselv:()=>String(D.extra.HOUSE_REQ?.level??8), houserank:()=>esc(D.extra.HOUSE_REQ?.rank??'D'),
  chests:()=>table([{l:'Chest level',n:1,f:r=>r.i+1},{l:'Slots',n:1,f:r=>fmt(r.c)},{l:'Upgrade cost',n:1,f:r=>r.i?fmt(D.CHEST_COST[r.i])+'g':'Free'}],D.CHEST_CAPS.map((c,i)=>({c,i}))),
+ events:()=>table([{l:'Event',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Where',f:r=>r.loc?'Near a city':'Everywhere'},{l:'What happens',f:r=>esc(r.desc)}],D.EVT_TYPES||[]),
+ dishes:()=>table([{l:'Dish',f:r=>it(r[0])},{l:'Meal effect (10 min)',f:r=>Object.entries(r[1][4]||{}).map(([k,v])=>`+${Math.round(v*(k==='hpr'||k==='mpr'?2000:100))/ (k==='hpr'||k==='mpr'?10:1)}${k==='hpr'||k==='mpr'?'% max/s':'%'} ${esc((D.MEAL_KEYS||{})[k]||k)}`).join(', ')||'—'},{l:'Ingredients',f:r=>mats(r[1][5]||{})}],Object.entries(D.DISHES||{})),
+ comfort:()=>table([{l:'Level',n:1,f:r=>r.i},{l:'Name',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort',n:1,f:r=>r.at},{l:'Unlocks',f:r=>{ const o=[]; const T=(D.MAT_TIERS||[])[r.i]; if(T&&r.i) o.push(`${T.icon} ${esc(T.name)} building set`); for(const k in D.FURNITURE) if(D.FURNITURE[k].creq===r.i) o.push(esc(D.FURNITURE[k].name)); for(const k in (D.REALM_BP||{})) if(D.REALM_BP[k].creq===r.i) o.push('📐 '+esc(D.REALM_BP[k].name)); for(const x of D.REALM_LEVELS) if(x.npc&&x.creq===r.i) o.push(`🌌 realm size ${x.r}`); return o.join(', ')||'—'; }}],(D.COMFORT_LEVELS||[]).map((x,i)=>({...x,i}))),
+ mattiers:()=>table([{l:'Material',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort level',f:r=>{const C=(D.COMFORT_LEVELS||[])[r.i]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Floor tile cost',f:r=>`${mats(r.cost)} + ${r.gold}g`},{l:'Pieces',f:r=>'Floor, wall, doorway, ceiling, stairs'}],(D.MAT_TIERS||[]).map((x,i)=>({...x,i}))),
+ realmbp:()=>table([{l:'Blueprint',f:r=>`${r[1].icon} <b>${esc(r[1].name)}</b>`},{l:'Comfort',f:r=>{const C=(D.COMFORT_LEVELS||[])[r[1].creq]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Price',n:1,f:r=>fmt(r[1].price)+'g'},{l:'Build cost',f:r=>`${mats(r[1].cost)} + ${r[1].gold}g`},{l:'Notes',f:r=>esc(r[1].desc||'')}],Object.entries(D.REALM_BP||{})),
+ realmthemes:()=>table([{l:'Kind',f:r=>`<b>${r[0]}</b>`},{l:'Options',f:r=>r[1].join(', ')}],[['🌅 Sky',Object.values(D.REALM_SKIES||{}).map(x=>esc(x.name)+(x.price?` (${fmt(x.price)}g)`:''))],['🌱 Ground',Object.values(D.REALM_GROUNDS||{}).map(x=>esc(x[0])+(x[2]?` (${fmt(x[2])}g)`:''))],['🌨️ Weather',Object.values(D.REALM_WEATHER||{}).map(x=>esc(x[0])+(x[1]?` (${fmt(x[1])}g)`:''))]]),
+ legendfish:()=>table([{l:'Water',f:r=>esc(r[0])},{l:'Legendary fish',f:r=>it(r[1])}],Object.entries(D.LEGEND_FISH||{})),
  realm:()=>table([{l:'Realm level',n:1,f:r=>r.i+1},{l:'Size',n:1,f:r=>r.r},{l:'Cost',f:r=>r.i?`${fmt(r.gold)}g ${Object.keys(r.cost||{}).length?'+ '+mats(r.cost):''}`:'Free'}],D.REALM_LEVELS.map((x,i)=>({...x,i}))),
  crops:()=>table([{l:'Crop',f:r=>it(r.item)},{l:'Seed',f:r=>it(r.seed)},{l:'Grows in',n:1,f:r=>r.hours+' h'},{l:'Yield',n:1,f:r=>r.n.join('–')},{l:'Farming level',n:1,k:'lv'},{l:'Seasons',f:r=>(D.CROP_SEASONS[r.k]||[]).map(i=>D.SEASONS[i].icon).join(' ')}],Object.entries(D.CROPS).map(([k,c])=>({k,...c}))),
  fish:()=>table([{l:'Water',f:r=>`<b>${esc(r[0])}</b>`},{l:'Catches (rarest last)',f:r=>r[1].slice().sort((a,b)=>b[1]-a[1]).map(f=>it(f[0])).join(', ')}],Object.entries(D.FISH_TABLE)),

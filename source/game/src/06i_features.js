@@ -8,7 +8,7 @@ Object.assign(DEFAULT_PAD, { mount: -1, talents: -1, codex: -1, photo: -1 });
 const rnd1 = a => a[(Math.random() * a.length) | 0];
 const pickW = list => { let s = 0; for (const x of list) s += x[1]; let r = Math.random() * s; for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; } return list[0][0]; };
 const weekEvent = () => WEEK_EVENTS[((G.day || 1) - 1) % 7];
-const evNow = id => G.started && weekEvent().id === id;
+function evNow(id) { return G.started && weekEvent().id === id; }
 
 // ---------------- player modifiers: talents + prestige ----------------
 function playerMods() {
@@ -150,7 +150,7 @@ function reelIn() {
 }
 function fishingTick(dt) {
   const f = G.fishing; if (!f) return;
-  if (Math.hypot(P.x - f.px, P.z - f.pz) > 0.6 || G.scene !== 'world') { G.fishing = null; UI.msg('You stop fishing.', '#aaaaaa'); return; }
+  if (Math.hypot(P.x - f.px, P.z - f.pz) > 0.6 || (G.scene !== 'world' && !f.realm)) { G.fishing = null; UI.msg('You stop fishing.', '#aaaaaa'); return; }
   P.rot = Math.atan2(f.x - P.x, f.z - P.z);
   const y = WATER_Y + 0.05 + Math.sin(R.time * 3) * 0.04 - (f.bite ? 0.12 : 0);
   rings.flat(f.x, y, f.z, f.bite ? 0.35 : 0.18, f.bite ? [1, 0.4, 0.3, 0.95] : [1, 1, 1, 0.9]);

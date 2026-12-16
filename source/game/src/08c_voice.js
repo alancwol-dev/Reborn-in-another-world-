@@ -108,7 +108,7 @@ const VOICE = {
     for (const k in this.peers) {
       const P0 = this.peers[k], q = NET.remote[k] && NET.remote[k].proxy; if (!P0.gain || !ctx) continue;
       let v = 0, pan = 0;
-      if (q && q.sc === G.scene && !q.dead) {
+      if (q && q.sc === (typeof netScene === 'function' ? netScene() : G.scene) && !q.dead) {
         const dx = q.x - P.x, dz = q.z - P.z, d = Math.hypot(dx, dz);
         v = clamp(1 - (d - this.NEAR) / (this.FAR - this.NEAR), 0, 1); v = v * v * this.vol;
         const yaw = G.camYaw || 0, rx = -Math.cos(yaw), rz = Math.sin(yaw);

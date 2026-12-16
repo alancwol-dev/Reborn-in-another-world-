@@ -2,6 +2,37 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.14 — 16 December 2026
+
+### Added
+- **Public world events:** every 30 minutes, an event starts for everyone playing at the same time.
+  - Dragon Assault, Monster Invasion, Meteor Shower and Golden Hare Hunt happen near a city.
+  - Hour of Heroes (+50% XP), Fishing Frenzy and Harvest Moon (crops grow twice as fast) happen everywhere.
+  - A banner counts down and points the way. Rewards are Bronze, Silver or Gold depending on how much you helped, and there is a live leaderboard.
+- **Building materials:** eight material sets — Oak, Stone, Iron, Marble, Crystal, Gilded, Celestial and Abyssal.
+  - Each set has a floor, wall, doorway, ceiling and stairs for the Pocket Realm.
+  - Houses get matching floor, wall and new **ceiling** finishes.
+- **Upper floors:** ceilings double as walkable second floors. Climb stairs to reach them and build up there too.
+- **Comfort system:** every home has a Comfort score from furniture, variety, lights, finishes and materials.
+  - Eight comfort levels, from Bare to Legendary. Each level unlocks a new material set, new furniture, finishes, blueprints and realm expansions.
+  - Leaving a comfy home makes you **Rested** (bonus XP and regeneration).
+- **16 new furniture pieces** unlocked by comfort, such as the Sofa, Grand Piano, Claw-foot Bathtub, Golden Harp, Dragon's Hoard, Celestial Orrery and Void Aquarium.
+- **Orrin the Realmwright:** a new character who lives in your Pocket Realm. He sells:
+  - Four more realm expansions, up to 72 m.
+  - 10 blueprints: Fishing Pond, Garden Bridge, Gazebo, Windmill, Waterfall, Hot Spring, Crystal Tree, Sky Lanterns, Star Well and Void Gate.
+  - Sky, ground and weather themes for the realm.
+- **Guild hall:** registered adventurers can enter a large hall from any Adventurer's Guild, decorate it and choose its name and banner.
+  - When you host a party, guests share your hall and can add their own furniture.
+  - Its chests open the party chest, and leaving with friends inside gives a Fellowship XP bonus.
+- **Fishing:**
+  - A reeling minigame: keep the fish inside the green zone.
+  - Fish sizes and personal records.
+  - Night-only fish.
+  - Five **legendary fish** (Fishing 10+) that can be mounted as trophies.
+  - Fishing in the Pocket Realm with a Fishing Pond.
+- **Farming:** eight new crops — carrots, potatoes, tomatoes, corn, chillies, grapes, starfruit and dragonfruit. Seeds are sold at the General Store.
+- **Cooking:** 16 new dishes that give a 10-minute Meal effect, such as attack, defence, speed, crit, XP or regeneration, on top of healing.
+
 ## v1.13 — 15 December 2026
 
 ### Added

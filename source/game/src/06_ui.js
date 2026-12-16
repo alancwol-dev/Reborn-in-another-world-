@@ -109,7 +109,7 @@ const UI = {
     const hr = Math.floor(G.time), mn = Math.floor((G.time % 1) * 60);
     $('#clock').innerHTML = `${isNight(G.time) ? '🌙' : '☀️'} Day ${G.day} · ${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}`;
     const city = G.scene === 'world' ? insideCity(P.x, P.z, 2) : null;
-    $('#bname').textContent = G.scene === 'house' ? 'Your Home' : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
+    $('#bname').textContent = G.scene === 'house' ? (G.sceneCity === '__guild' ? 'Guild Hall' : 'Your Home') : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
     this.drawMinimap();
   },
   // ---------- minimap ----------
@@ -483,8 +483,8 @@ const UI = {
   shopStock(type, city) {
     const out = []; const tiers = city.tiers;
     if (type === 'potion') { for (const id of ['hp_potion', 'mp_potion', 'hp_potion2', 'mp_potion2', 'antidote', 'beast_treat']) out.push({ id, price: ITEMS[id].buy }); }
-    if (type === 'general') { for (const id of ['raw_meat', 'healing_herb', 'mushroom', 'berries', 'timber', 'stone_chunk', 'seed_wheat', 'seed_herb', 'seed_berry', 'seed_sun', 'seed_pumpkin', 'seed_moon', 'seed_frost', 'seed_glow']) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 }); }
-    if (type === 'carpenter') { out.push({ id: 'timber', price: ITEMS.timber.buy }); out.push({ id: 'stone_chunk', price: ITEMS.stone_chunk.buy }); out.push({ id: 'iron_ore', price: ITEMS.iron_ore.buy }); for (const m of DECOR_SHOP[city.id] || []) out.push({ id: m, price: ITEMS[m].buy }); for (const f in FURNITURE) out.push({ furn: f, price: FURNITURE[f].price, mats: FURNITURE[f].mats }); }
+    if (type === 'general') { for (const id of ['raw_meat', 'healing_herb', 'mushroom', 'berries', 'timber', 'stone_chunk', 'seed_wheat', 'seed_herb', 'seed_berry', 'seed_sun', 'seed_pumpkin', 'seed_moon', 'seed_frost', 'seed_glow', ...(typeof EXTRA_SEEDS !== 'undefined' ? EXTRA_SEEDS : [])]) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 }); }
+    if (type === 'carpenter') { out.push({ id: 'timber', price: ITEMS.timber.buy }); out.push({ id: 'stone_chunk', price: ITEMS.stone_chunk.buy }); out.push({ id: 'iron_ore', price: ITEMS.iron_ore.buy }); for (const m of DECOR_SHOP[city.id] || []) out.push({ id: m, price: ITEMS[m].buy }); for (const f in FURNITURE) if (typeof furnUnlocked !== 'function' || furnUnlocked(f)) out.push({ furn: f, price: FURNITURE[f].price, mats: FURNITURE[f].mats }); }
     if (type === 'weapon' || type === 'armor') for (const id of ['coal', 'leather', 'iron_ore']) out.push({ id, price: ITEMS[id].buy || ITEMS[id].value * 3 });
     if (type === 'weapon') { for (const t of tiers) for (const w of CLASS_WEAPONS[P.cls].concat(['sword', 'bow', 'staff', 'whip']).filter((v, i, a) => a.indexOf(v) === i).slice(0, 10)) { const pv = makeWeapon(w, t, mulberry(city.x + G.day * 13 + t * 7 + w.length)); out.push({ obj: () => JSON.parse(JSON.stringify(Object.assign({}, pv, { uid: _equipUid++ }))), preview: pv }); } }
     if (type === 'armor') { for (const t of tiers) for (const s of ['head', 'body', 'feet', 'acc', 'shield']) { const pv = makeArmor(s, t, mulberry(city.z + G.day * 17 + t * 5 + s.length)); out.push({ obj: () => JSON.parse(JSON.stringify(Object.assign({}, pv, { uid: _equipUid++ }))), preview: pv }); } for (const r in RINGS) out.push({ ring: r, price: RINGS[r].price }); }
@@ -630,11 +630,12 @@ const UI = {
     if (realm) {
       d.appendChild(h('h4', '', '🧱 Build pieces (cost materials + gold)'));
       const br = h('div', 'chips');
-      for (const k in BUILD_PIECES) { const B = BUILD_PIECES[k]; const ok = hasMats(B.cost) && P.gold >= B.gold; const b = this.btn(`${B.icon} ${B.name}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off')); br.appendChild(b); }
+      for (const k in BUILD_PIECES) { if (typeof pieceUnlocked === 'function' && !pieceUnlocked(k)) continue; const B = BUILD_PIECES[k]; const ok = hasMats(B.cost) && P.gold >= B.gold; const b = this.btn(`${B.icon} ${B.name}<small>${Object.entries(B.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ')} ${B.gold}g</small>`, () => { G.place = { k: 'b', id: k, rot: 0 }; this.closeAll(); }, 'chip' + (ok ? '' : ' off')); br.appendChild(b); }
       d.appendChild(br);
       const L = P.realm.level, N = REALM_LEVELS[L + 1];
       d.appendChild(h('h4', '', `🌌 Realm size: ${REALM_LEVELS[L].r * 2}m (level ${L + 1}/${REALM_LEVELS.length})`));
-      if (N) { d.appendChild(h('p', '', `Expand to ${N.r * 2}m: ${Object.entries(N.cost).map(([m, n]) => `${ITEMS[m].icon}${ITEMS[m].name} ${countItem(P, m)}/${n}`).join(', ')} + ${N.gold}g`)); d.appendChild(this.btn('Expand realm', () => { if (upgradeRealm()) this.buildPanel(); }, hasMats(N.cost) && P.gold >= N.gold ? 'gold' : 'off')); }
+      if (N && N.npc) d.appendChild(h('p', 'dim', '🧙 Talk to Orrin the Realmwright (by the portal) to expand the realm further.'));
+      if (N && !N.npc) { d.appendChild(h('p', '', `Expand to ${N.r * 2}m: ${Object.entries(N.cost).map(([m, n]) => `${ITEMS[m].icon}${ITEMS[m].name} ${countItem(P, m)}/${n}`).join(', ')} + ${N.gold}g`)); d.appendChild(this.btn('Expand realm', () => { if (upgradeRealm()) this.buildPanel(); }, hasMats(N.cost) && P.gold >= N.gold ? 'gold' : 'off')); }
     }
     this.open(realm ? '🌌 Build your Realm' : '🏡 Decorate', d, { pause: true, id: 'build', wide: true });
   },

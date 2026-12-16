@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.13';
+const GAME_VERSION = '1.14';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -372,20 +372,22 @@ UI.buildPanel = function () {
   _origBuildPanel.call(this);
   if (G.scene !== 'house') return;
   const body = $('#modal .pbody'); if (!body) return;
-  const hd = homeData(); hd.floor = hd.floor || 'wood'; hd.wall = hd.wall || 'plaster';
+  const hd = homeData(); hd.floor = hd.floor || 'wood'; hd.wall = hd.wall || 'plaster'; hd.ceiling = hd.ceiling || 'plaster';
   const sec = h('div', 'list');
-  sec.appendChild(h('h4', '', '🧱 Floors & walls'));
-  for (const kind of ['floor', 'wall']) {
+  sec.appendChild(h('h4', '', '🧱 Floors, walls & ceilings'));
+  const KN = { floor: 'Floor', wall: 'Walls', ceiling: 'Ceiling' };
+  for (const kind of ['floor', 'wall', 'ceiling'].filter(k => FINISHES[k])) {
     const chips = h('div', 'chips');
     for (const k in FINISHES[kind]) {
+      if (typeof finishUnlocked === 'function' && !finishUnlocked(kind, k) && hd[kind] !== k) continue;
       const F = FINISHES[kind][k], cur = hd[kind] === k, ok = hasMats(F.cost) && P.gold >= F.gold;
       const costTxt = Object.entries(F.cost).map(([m, n]) => `${ITEMS[m].icon}${n}`).join(' ') + (F.gold ? ` ${F.gold}g` : '') || 'free';
       chips.appendChild(this.btn(`<span class="sw" style="background:#${F.col.toString(16).padStart(6, '0')}"></span> ${F.name}<small>${cur ? 'Current' : costTxt || 'Free'}</small>`, () => {
         if (cur) return; if (!ok) { UI.msg('Not enough materials or gold.', '#ff9a9a'); return; }
-        takeMats(F.cost); P.gold -= F.gold; hd[kind] = k; buildSceneMesh(); UI.msg(`${kind === 'floor' ? 'Floor' : 'Walls'} changed to ${F.name}.`, '#8fe38f'); UI.buildPanel();
+        takeMats(F.cost); P.gold -= F.gold; hd[kind] = k; buildSceneMesh(); UI.msg(`${KN[kind]} changed to ${F.name}.`, '#8fe38f'); UI.buildPanel();
       }, 'chip' + (cur ? ' on' : ok ? '' : ' off')));
     }
-    sec.appendChild(h('div', 'dim', kind === 'floor' ? 'Floor' : 'Walls')); sec.appendChild(chips);
+    sec.appendChild(h('div', 'dim', KN[kind])); sec.appendChild(chips);
   }
   body.appendChild(sec);
 };
