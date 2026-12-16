@@ -2,6 +2,14 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.15 — 16 December 2026
+
+### Changed
+- **Online tab now shows player names:** a "Who's playing" list with each player's character name, class and level, sorted by level, with you highlighted.
+  - **Hide my name** in the Online tab makes you show as Anonymous. You can still hide yourself from the count completely.
+  - Public event leaderboards show names too.
+- The Online tab now refreshes without the menu flickering.
+
 ## v1.14 — 16 December 2026
 
 ### Added

@@ -3,7 +3,8 @@
 //  their classes, shown in the 🌍 Online tab (after Party).
 //  There's no game server: each running game keeps a tiny retained message
 //  ({class, level, time}) on the same public relay that multiplayer uses and
-//  reads everyone else's. No names are shared. When a game closes, the relay
+//  reads everyone else's. Character names are shown unless a player turns
+//  that off (Online tab → hide my name). When a game closes, the relay
 //  clears its message (a "last will"); stale ones also expire after 3 min.
 //  Settings → "Appear in the online count" turns your own entry off.
 // ============================================================================
@@ -18,7 +19,9 @@ const ONLINE = {
   },
   pubRetained(topic, payload) { return MQTT.pkt(0x31, MQTT.cat([MQTT.s(topic), MQTT.te.encode(payload)])); },
   visible() { return SETTINGS.onlineCount !== false && typeof P !== 'undefined' && P && G.started; },
-  me() { return JSON.stringify({ c: P.cls, l: P.lv, t: Date.now() }); },
+  showName() { return SETTINGS.onlineName !== false; },
+  dispName(n) { return cleanName(typeof xbS === 'function' ? xbS(n) : n); },
+  me() { const o = { c: P.cls, l: P.lv, t: Date.now() }; if (this.showName()) o.n = this.dispName(P.name); if (typeof xbI === 'function' && xbI()) o.b = 1; return JSON.stringify(o); },
   start() {
     if (this.ws || typeof WebSocket !== 'function' || performance.now() < this.nextTry) return;
     const brokers = typeof RELAY !== 'undefined' ? RELAY.brokers() : [], url = brokers[this.tries % Math.max(1, brokers.length)];
@@ -37,7 +40,7 @@ const ONLINE = {
           const id = topic.slice(this.TOPIC.length).slice(0, 24), body = p.body.subarray(pos);
           if (!id) continue;
           if (!body.length) { delete this.list[id]; continue; }
-          try { const o = JSON.parse(MQTT.td.decode(body)); if (o && CLASSES[o.c] && typeof o.t === 'number') this.list[id] = { c: o.c, l: num(o.l) | 0, t: o.t }; } catch (e) { }
+          try { const o = JSON.parse(MQTT.td.decode(body)); if (o && CLASSES[o.c] && typeof o.t === 'number') this.list[id] = { c: o.c, l: num(o.l) | 0, t: o.t, n: typeof o.n === 'string' && o.n ? cleanName(o.n) : '', b: o.b === 1 }; } catch (e) { }
         }
       }
     };
@@ -79,17 +82,26 @@ UI.onlineTab = function () {
     d.appendChild(grid);
     // everyone, by class and level
     const rows = ids.map(k => ONLINE.list[k]).sort((a, b) => b.l - a.l);
-    if (rows.length) d.appendChild(h('p', '', rows.map(e => `${CLASSES[e.c].icon} ${CLASSES[e.c].name} <small style="display:inline">Lv ${e.l}</small>`).join(' · ')));
-    d.appendChild(h('p', 'dim', `Includes you${SETTINGS.onlineCount === false ? ' — except you\'ve hidden yourself' : ''}. Only each player's class and level are shared, never names. Updates live.`));
+    if (rows.length) {
+      d.appendChild(h('h4', '', '👥 Who\'s playing'));
+      const tbl = h('div', 'onlinelist');
+      for (const k of ids.slice().sort((a, b) => ONLINE.list[b].l - ONLINE.list[a].l)) {
+        const e = ONLINE.list[k], C = CLASSES[e.c], mine = k === ONLINE.id;
+        tbl.appendChild(h('div', 'onlinerow' + (mine ? ' me' : ''), `<span class="oc">${C.icon}</span><b>${e.n ? esc(e.n) : '<i class="dim">Anonymous</i>'}</b>${e.b && typeof xbB !== 'undefined' ? xbB : ''}${mine ? ' <small>(you)</small>' : ''}<span class="ocls">${esc(C.name)}</span><span class="olv">Lv ${e.l}</span>`));
+      }
+      d.appendChild(tbl);
+    }
+    d.appendChild(h('p', 'dim', `Includes you${SETTINGS.onlineCount === false ? ' — except you\'ve hidden yourself' : ''}. Players show their character name, class and level${ONLINE.showName() ? '' : ' (your name is hidden, so you show as Anonymous)'}. Updates live.`));
   }
   d.appendChild(this.btn(SETTINGS.onlineCount === false ? '👁 Show me in the online count' : '🙈 Hide me from the online count', () => { SETTINGS.onlineCount = SETTINGS.onlineCount === false; saveSettings(); ONLINE.beat(true); UI.openMenu('online'); }, 'small'));
+  d.appendChild(this.btn(ONLINE.showName() ? '🏷️ Hide my name (show as Anonymous)' : '🏷️ Show my name', () => { SETTINGS.onlineName = !ONLINE.showName(); saveSettings(); ONLINE.beat(true); UI.openMenu('online'); }, 'small'));
   return d;
 };
 {
   const _mt = UI.menuTabs; UI.menuTabs = function () { const t = _mt.call(this); const n = Object.keys(ONLINE.list).length; t.push(['online', `🌍 Online${ONLINE.state === 'on' ? ` (${n})` : ''}`]); return t; };
   const _om = UI.openMenu;
   UI.openMenu = function (tab) {
-    if (tab === 'online') { ONLINE.tick(); this.open(`${esc(P.name)}`, this.onlineTab(), { tabs: this.menuTabs(), tab, wide: true, pause: true, id: 'menu' }); this.curTab = tab; clearInterval(this._olT); this._olT = setInterval(() => { if (this.curTab === 'online' && this.isOpen() && this.panel === 'menu') this.openMenu('online'); else clearInterval(this._olT); }, 3000); return; }
+    if (tab === 'online') { ONLINE.tick(); this.open(`${esc(P.name)}`, this.onlineTab(), { tabs: this.menuTabs(), tab, wide: true, pause: true, id: 'menu' }); this.curTab = tab; clearInterval(this._olT); this._olT = setInterval(() => { if (this.curTab === 'online' && this.isOpen() && this.panel === 'menu') { const body = $('#modal .pbody'); if (body) { const st = body.scrollTop; body.replaceChildren(this.onlineTab()); body.scrollTop = st; } } else clearInterval(this._olT); }, 3000); return; }
     return _om.apply(this, arguments);
   };
 }

@@ -242,7 +242,7 @@ UI.eventPanel = function () {
       const board = Object.values(ONLINE.list).filter(x => x.e === E.slot && x.s > 0).sort((a, b) => b.s - a.s).slice(0, 10);
       d.appendChild(h('h4', '', `🏆 Live leaderboard (${board.length} taking part)`));
       if (!board.length) d.appendChild(h('p', 'dim', ONLINE.state === 'on' ? 'Nobody has scored yet — be the first!' : 'The leaderboard needs the online connection.'));
-      board.forEach((x, i) => d.appendChild(h('div', 'row', `<span class="big">${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)}</span><div><b>${CLASSES[x.c] ? CLASSES[x.c].icon + ' ' + CLASSES[x.c].name : '?'} · Lv ${x.l}</b></div><span class="price">${x.s}</span>`)));
+      board.forEach((x, i) => d.appendChild(h('div', 'row', `<span class="big">${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)}</span><div><b>${x.n ? esc(x.n) : 'Anonymous'}</b><small>${CLASSES[x.c] ? CLASSES[x.c].icon + ' ' + CLASSES[x.c].name : '?'} · Lv ${x.l}</small></div><span class="price">${x.s}</span>`)));
     }
   } else d.appendChild(h('p', 'dim', 'No public event right now.'));
   d.appendChild(h('h4', '', '⏭️ Coming up'));
