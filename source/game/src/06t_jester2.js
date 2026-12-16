@@ -58,7 +58,7 @@ const eclipseCount = () => Object.values(P.eq || {}).filter(it => it && it.grade
 const eclipseSetText = () => { const n = eclipseCount(); return `🌑 Eclipse set (${n} worn): ` + eclipseSetTiers().map(([k, t]) => `<span style="opacity:${n >= k ? 1 : 0.45}">${n >= k ? '✔' : '○'} ${k}: ${t}</span>`).join(' · '); };
 // ---------------- the shop ----------------
 UI.jesterShop = function (tab = this._jTab || 'weapons') {
-  const J = G.dun && G.dun.jester; if (!J) return; this._jTab = tab;
+  const J = curJester(); if (!J) return; this._jTab = tab;
   const S = J.stock, d = h('div', 'list');
   if (!S.byCls) { S.byCls = { [P.cls]: { weapons: S.weapons, armor: S.armor } }; }
   if (!S.beasts) S.beasts = [{ t: S.beast || 'wolf', el: 'dark', sold: false }];

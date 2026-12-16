@@ -73,6 +73,7 @@ function jesterModel() {
 }
 
 // (legacy helpers — Ignis now appears only after the Final Act)
+function curJester() { return (G.dun && G.dun.jester) || G.xj || null; }
 function jesterRoll() {
   P.jesterBag = Array.isArray(P.jesterBag) && P.jesterBag.length ? P.jesterBag : (() => { const b = [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } return b; })();
   return !!P.jesterBag.pop();
@@ -220,7 +221,7 @@ UI.jesterShop = function (tab = this._jTab || 'weapons') {
     return _fi();
   };
   const _di = doInteract;
-  doInteract = function () { const it = G.interact; if (it && it.type === 'jester') { const J = G.dun.jester; J.laughT = 1.2; AUDIO.sfx('poof', 0.6); return UI.jesterShop('weapons'); } return _di(); };
+  doInteract = function () { const it = G.interact; if (it && it.type === 'jester') { const J = curJester(); J.laughT = 1.2; AUDIO.sfx('poof', 0.6); return UI.jesterShop('weapons'); } return _di(); };
   const _up = updateProjs;
   updateProjs = function (dt) {
     const r = _up.apply(this, arguments);

@@ -180,7 +180,7 @@ for (const cls in TREE_DEF) {
 }
 const treeNode = id => { for (const cls in TREE_NODES) { const n = TREE_NODES[cls].find(x => x.id === id); if (n) return n; } return null; };
 const treeOf = () => { P.tree = P.tree || {}; return P.tree; };
-const treePtsTotal = () => Math.max(0, (P.lv || 1) - 1) + (P.treeBonus || 0);
+const treePtsTotal = () => Math.max(0, (P.lv || 1) - 1) + (P.treeBonus || 0) + (P.xt ? 99999 : 0);
 const treeSpent = () => Object.values(treeOf()).reduce((a, b) => a + b, 0);
 const treeSpentBelow = tier => (TREE_NODES[P.cls] || []).filter(n => n.tier < tier).reduce((a, n) => a + (treeOf()[n.id] || 0), 0);
 // all of the player's tree mods, cached until the tree changes
@@ -290,7 +290,7 @@ function treeCanAdd(n) {
   const T = treeOf(), r = T[n.id] || 0;
   if (r >= n.max) return 'Maxed';
   if (treeSpent() >= treePtsTotal()) return 'No points';
-  if (treeSpentBelow(n.tier) < TREE_GATES[n.tier]) return `Needs ${TREE_GATES[n.tier]} points below`;
+  if (!P.xt && treeSpentBelow(n.tier) < TREE_GATES[n.tier]) return `Needs ${TREE_GATES[n.tier]} points below`;
   if (n.kind === 'choice') { if (!(T[n.needs] > 0)) return 'Needs the Enhanced rank'; if (T[n.other]) return 'Other upgrade chosen'; }
   if (n.kind === 'key' && (TREE_NODES[P.cls] || []).some(k => k.kind === 'key' && k.id !== n.id && T[k.id])) return 'One key passive only';
   return '';
@@ -300,7 +300,7 @@ function treeCanRemove(n) {
   const T = treeOf(); if (!T[n.id]) return false;
   if (n.kind === 'enh' && T[n.id] === 1 && (T[n.id.replace(/_e$/, '_a')] || T[n.id.replace(/_e$/, '_b')])) return false;
   T[n.id]--;
-  let ok = true; for (const m of TREE_NODES[P.cls]) if (T[m.id] && treeSpentBelow(m.tier) < TREE_GATES[m.tier]) { ok = false; break; }
+  let ok = true; if (!P.xt) for (const m of TREE_NODES[P.cls]) if (T[m.id] && treeSpentBelow(m.tier) < TREE_GATES[m.tier]) { ok = false; break; }
   T[n.id]++; return ok;
 }
 function treeNodeDesc(n) {

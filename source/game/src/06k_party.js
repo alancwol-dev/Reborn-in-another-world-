@@ -219,7 +219,7 @@ UI.partyTab = function () {
   if (TRADE.out) d.appendChild(h('p', 'dim', `⏳ Waiting for ${peerName(TRADE.out.to)} to answer your offer (${Math.ceil(TRADE.out.t)}s)…`));
   d.appendChild(h('h4', '', '👥 Party members'));
   for (const k in NET.remote) {
-    const r = NET.remote[k], p = r.p, row = h('div', 'row', `<span class="big">${CLASSES[p.cls] ? CLASSES[p.cls].icon : '🧑'}</span><div><b>${cleanName(p.name)}</b><small>Lv ${p.lv | 0} ${CLASSES[p.cls] ? CLASSES[p.cls].name : ''}${p.role === 'host' ? ' · host' : ''} · ${p.sc === 'world' && r.proxy ? Math.round(Math.sqrt(dist2(r.proxy.x, r.proxy.z, P.x, P.z))) + 'm away' : 'indoors'}</small></div>`), acts = h('div', 'acts');
+    const r = NET.remote[k], p = r.p, row = h('div', 'row', `<span class="big">${CLASSES[p.cls] ? CLASSES[p.cls].icon : '🧑'}</span><div><b>${xbN(p.name) ? xbB + ' ' : ''}${cleanName(p.name)}</b><small>Lv ${p.lv | 0} ${CLASSES[p.cls] ? CLASSES[p.cls].name : ''}${p.role === 'host' ? ' · host' : ''} · ${p.sc === 'world' && r.proxy ? Math.round(Math.sqrt(dist2(r.proxy.x, r.proxy.z, P.x, P.z))) + 'm away' : 'indoors'}</small></div>`), acts = h('div', 'acts');
     acts.appendChild(this.btn('📦 Trade / gift', () => this.offerPanel(k), 'small'));
     if (DUEL_INVITES[k]) acts.appendChild(this.btn('⚔️ Accept duel', () => { delete DUEL_INVITES[k]; socSend('dyes', k); duelStart(k); this.closeAll(); }, 'gold small'));
     else if (DUEL && DUEL.peer === k) acts.appendChild(this.btn('🏳️ Yield', () => { socSend('dlost', k); duelEnd('You yielded the duel.', '#aaaaaa'); this.openMenu('party'); }, 'small'));

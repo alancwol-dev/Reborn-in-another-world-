@@ -256,7 +256,7 @@ function drawLabels() {
         const hpw = Math.round(clamp(e.hp / e.maxHp, 0, 1) * 100);
         show(e.x, e.y + 1.4 + e.r * 1.6 + (MONSTERS[e.type].fly ? 1 : 0), e.z, `<span style="color:${col}">${e.element ? EL[e.element].icon : ''}Lv${e.lv} ${esc(e.name)}</span>${eliteBadge(e)}<div class="lbar ${e.team}${e.elite ? ' el' + e.elite : ''}"><div style="width:${hpw}%"></div></div>`, 'mon');
       }
-      for (const k in NET.remote) { const q = NET.remote[k].proxy; if (!q || q.sc !== 'world' || q.dead) continue; const hpw = Math.round(clamp(q.hp / q.mhp, 0, 1) * 100); show(q.x, q.y + 2.6, q.z, `<span style="color:#8fd0ff">🌐 ${esc(q.name)} <small style="display:inline">Lv${q.lv}</small></span><div class="lbar ally"><div style="width:${hpw}%"></div></div>`, 'mon'); }
+      for (const k in NET.remote) { const q = NET.remote[k].proxy; if (!q || q.sc !== 'world' || q.dead) continue; const hpw = Math.round(clamp(q.hp / q.mhp, 0, 1) * 100); show(q.x, q.y + 2.6, q.z, `${xbN(q.name) ? xbB : ''}<span style="color:#8fd0ff">${typeof voiceIcon === 'function' ? voiceIcon(k) : ''}🌐 ${esc(q.name)} <small style="display:inline">Lv${q.lv}</small></span><div class="lbar ally"><div style="width:${hpw}%"></div></div>`, 'mon'); }
       for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? esc(nn.name) : `${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
       for (const cd of G.cityData) { const d = dist2(cd.city.x, cd.city.z, P.x, P.z); if (d > (cd.city.R + 70) ** 2 || d < (cd.city.R + 4) ** 2) continue; show(cd.city.x, cd.y + 6, cd.city.z, `🏰 ${cd.city.name}`, 'city'); }
     }

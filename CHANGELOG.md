@@ -2,6 +2,19 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.13 — 15 December 2026
+
+### Added
+- **Emotes:** press Y (or Pause → Emotes) to wave, cheer, dance, bow, laugh, point, give a thumbs up, send love, flex, look sad or angry, or sit down.
+  - Every class has a signature emote: Blade Salute, Trick Shot, Arcane Fireworks, Howl and Spirit Dance.
+  - Other players see your emotes in multiplayer.
+- **Proximity voice chat** (Pause → Voice chat):
+  - Talk to the players near you. Voices fade with distance, go silent past 35 m and come from the direction of the speaker.
+  - Open mic (press ` to mute) or push-to-talk (hold `).
+  - A 🔊 icon shows who's talking.
+  - Without a microphone you can still listen.
+- **🌍 Online tab** after Party: a live count of everyone playing the game right now, with their classes and levels. Only class and level are shared, never names, and you can hide yourself from the count.
+
 ## v1.12 — 12 December 2026
 
 ### Added

@@ -94,7 +94,7 @@ const NET = {
     const st = pStats();
     const g = {
       v: 1, role: this.state, name: cleanName(P.name), cls: P.cls, lv: P.lv, hp: Math.round(P.hp), mhp: st.maxHp, sc: G.scene,
-      look: [P.look.skin, P.look.hair, P.look.hairStyle, P.look.fem ? 1 : 0, P.look.eye || 0x3a6ad0], arm: [P.eq.head?.tier ?? -1, P.eq.body?.tier ?? -1, P.eq.feet?.tier ?? -1, P.eq.weapon?.tier ?? 0],
+      look: [P.look.skin, P.look.hair, P.look.hairStyle, P.look.fem ? 1 : 0, P.look.eye || 0x3a6ad0, typeof xbI === 'function' && xbI() ? 1 : 0], arm: [P.eq.head?.tier ?? -1, P.eq.body?.tier ?? -1, P.eq.feet?.tier ?? -1, P.eq.weapon?.tier ?? 0],
       x: r2(P.x), z: r2(P.z), r: r2(P.rot), w: r2(P.walk), at: P.attackT > 0 ? 1 : 0, dead: G.dead ? 1 : 0,
       pets: G.ents.filter(e => e.pet && !e.faint).map(e => [MON_TYPES.indexOf(e.type), ELEMENTS.indexOf(e.element), evoStage(e.evolved), r1(e.x), r1(e.z), r2(e.rot), r2(e.walk)]),
       fx: this.out.fx, hits: this.out.hits, chat: this.chat,
@@ -148,7 +148,7 @@ const NET = {
     const key = JSON.stringify([cls, look, arm]);
     if (!r.proxy || r.proxy.key !== key) {
       if (r.proxy) freeNode(r.proxy.model);
-      const lk = { skin: num(look[0]) || 0xf0c8a0, hair: num(look[1]) || 0x4a2e1a, hairStyle: clamp(num(look[2]), 0, 3), fem: !!look[3], eye: num(look[4]) || 0x3a6ad0 };
+      const lk = { skin: num(look[0]) || 0xf0c8a0, hair: num(look[1]) || 0x4a2e1a, hairStyle: clamp(num(look[2]), 0, 3), fem: !!look[3], eye: num(look[4]) || 0x3a6ad0, x: !!look[5] && xbN(p.name) };
       const eq = { weapon: { tier: clamp(num(arm[3]), 0, MAX_TIER) }, head: arm[0] >= 0 ? { tier: clamp(num(arm[0]), 0, MAX_TIER) } : null, body: arm[1] >= 0 ? { tier: clamp(num(arm[1]), 0, MAX_TIER) } : null, feet: arm[2] >= 0 ? { tier: clamp(num(arm[2]), 0, MAX_TIER) } : null };
       const old = r.proxy;
       r.proxy = { visual: true, remote: true, key, peer: r.peer, model: buildHumanoid(playerLookOpts(lk, cls, eq)), x: old ? old.x : num(p.x), z: old ? old.z : num(p.z), y: 0, rot: 0, walk: 0, phase: 0, attackT: 0, atk: 0, buffs: [], status: {}, cls, team: 'ally', r: 0.45 };
