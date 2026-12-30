@@ -119,6 +119,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li><b>Rest and save at inns.</b> Inns heal you, revive beasts and set your respawn point. The game also autosaves.</li>
 </ol>
 <div class="tip">New to action RPGs? Choose <b>Story</b> difficulty: monsters have 70% health and deal 65% damage, and drops are more generous. Difficulty is chosen once, when you create the character.</div>
+<div class="tip">Below level 10, monsters hit softer, have less health and burn, poison or slow you for less time. Below level 8, <b>Second Wind</b> also saves you from a killing blow once every four minutes.</div>
 <h2>Difficulty</h2>
 <div data-gen="difficulty"></div>
 </template>
@@ -222,12 +223,22 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <div data-gen="moves"></div>
 <ul>
 <li><b>Enrage:</b> any monster below 35% health becomes enraged — faster attacks, faster movement, more frequent specials.</li>
-<li>Elites use moves more often; very low-level monsters only use their first move.</li>
+<li>Elites use moves more often; very low-level monsters only use their first move, attack less often and give you longer to get out of the way.</li>
 <li>Creatures summoned by <i>Call the Brood</i> give almost no XP and drop no loot.</li>
 </ul>
 <h2>Elites and champions</h2>
-<p>Glowing, larger monsters are elites. They are much tougher, carry random affixes, and drop rare materials, books and better gear.</p>
+<p>Glowing, larger monsters are elites. They are much tougher, carry random affixes, and drop rare materials, books and better gear. They don't appear below level 6. From dungeon floor 40, every elite also brings one of the trickier affixes: Volatile, Warding, Stormcaller or Miring.</p>
 <div data-gen="elites"></div>
+<h2>Boss mechanics</h2>
+<p>Dungeon guardians and world bosses fight with a rotation of mechanics. The call-out at the start of each one tells you what to do. Bosses learn more as you go deeper; world bosses count their level minus 12 as their "floor".</p>
+<div data-gen="mechs"></div>
+<ul>
+<li><b>Red circles</b> hurt. <b>Green rings</b> are safe: get inside them.</li>
+<li><b>Mechanic damage is a share of your max health.</b> Good defence softens it, but dodging is what saves you. Dodging through a hit still works.</li>
+<li><b>Phase wards</b> (from floor 30, twice from floor 70): the boss becomes immune until you destroy its Ward Crystals. It is then stunned and takes 50% more damage for a few seconds.</li>
+<li><b>Dread Incantation:</b> the gold ring shrinks as you deal damage. Empty it before the cast ends to stun the boss. Fail, and everyone nearby takes a huge hit.</li>
+<li>From floor 60, bosses combine two mechanics once they're nearly beaten. From floor 50, a fight longer than five minutes makes them frenzied.</li>
+</ul>
 <h2>World bosses</h2>
 <p>Each region has named bosses in their own lairs (shown with a skull on the map).</p>
 <div data-gen="bosses"></div>
@@ -244,9 +255,24 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Biomes</h2>
 <p>Each biome has its own monsters, weather and plants. Monster level depends on distance from the world's centre.</p>
 <div data-gen="biomes"></div>
+<h2>Landscape and wildlife</h2>
+<ul>
+<li><b>Rivers:</b> four rivers (Silverrun, Amberflow, Mossbrook and Reedwater) wind across the world. Where a road crosses one there's a shallow ford.</li>
+<li><b>Forests:</b> squirrels, songbirds, frogs, fallen logs and mushrooms. Deep inside are four dark <b>spider groves</b>, with webs strung between the trunks and a spider nest entrance. Each grove holds three silk-wrapped caches you can cut open once a day, though something may crawl out.</li>
+<li><b>Deserts:</b> saguaro, barrel cactus, prickly pear, ocotillo, rock arches and hoodoos, plus palm-ringed <b>oases</b>. Watch for tarantulas and lizards; vultures circle overhead.</li>
+<li><b>Frozen lands:</b> jagged peaks and four deep <b>ravines</b> hung with icicles. Frost Wyverns and Yetis live here, and creatures of the cold have a blue tinge.</li>
+</ul>
 <h2>Cities</h2>
 <p>Cities have an inn, guild, general store, potion shop, smith, armourer, carpenter, pet shop, stable, estate office and more. The city map (M inside a city) shows a marker for every vendor; pick one to set a waypoint with a beam of light to their door.</p>
 <div data-gen="cities"></div>
+<h2>Taverns</h2>
+<p>Every city has a tavern with its own name, a beer garden and a sign that swings in the wind. Inside you can:</p>
+<ul>
+<li>Order <b>ale</b> (+8% attack, −4% speed) or <b>spiced wine</b> (+6% crit). Each lasts 5 minutes.</li>
+<li>Buy one of three <b>daily specials</b> to take away.</li>
+<li><b>Buy a round and listen:</b> regulars tell you the direction of a nearby grove, oasis, ravine or dungeon.</li>
+<li><b>Play dice:</b> bet 25g to win 50g. Ties go to the house.</li>
+</ul>
 <h2>Places to find</h2>
 <div data-gen="structs"></div>
 <h2>Elemental shrines</h2>
@@ -284,6 +310,24 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li><b>Completing a dungeon resets it.</b> Once you beat the floor-100 guardian, the next time you come to the entrance every guardian has returned and the run starts from floor 1. The entrance menu counts your completions.</li>
 <li><b>Bosses recover if they defeat you.</b> If you fall while a boss is alive — on a guardian floor, in a raid or in the Final Act — it returns to full health and its fight starts over.</li>
 </ul>
+<h2>The fourteen looks</h2>
+<p>Every floor style has its own stonework, lighting, wall features, pillars and set pieces:</p>
+<ul>
+<li><b>Crypt</b>: open tombs, skull niches and ghost light. <b>Caverns</b>: mine timbers, ore veins and minecarts. <b>Frost Halls</b>: frozen waterfalls, ice pillars and figures sealed in ice.</li>
+<li><b>Sand Tomb</b>: golden sarcophagi, painted reliefs and obelisks. <b>Sunken Ruins</b>: waterfalls, coral and fallen columns. <b>Overgrown Depths</b>: living tree pillars, ivy and glowing mushrooms.</li>
+<li><b>Molten Forge</b>: lava falls and burning stone. <b>Crystal Grotto</b>: geodes and giant crystals. <b>Bone Ossuary</b>: walls of skulls and giant ribcages. <b>Gilded Palace</b>: marble, drapes and heaps of gold.</li>
+<li><b>Fungal Hollows</b>: towering mushrooms and glowing pods. <b>Dwarven Foundry</b>: furnaces, gears and crucibles. <b>Abyssal Void</b>: watching eyes, tentacles and floating shards. <b>Spider Nest</b>: see below.</li>
+</ul>
+<div class="tip">If dungeons run slowly on your device, set <b>Settings → Character detail</b> to Medium. It also reduces dungeon scenery and creature fur.</div>
+<h2>Omens</h2>
+<p>From floor 12, most floors have an <b>Omen</b>: a rule that changes how you fight there. Floors 40 and deeper have two, and floors 75 and deeper have three. They're announced when you arrive. Boss floors and sanctuaries have none.</p>
+<div data-gen="omens"></div>
+<h2>Spider nests</h2>
+<p>Four extra dungeons lie beneath the dark spider groves. They're ruined halls smothered in webbing, with slime pools, egg sacs, funnel lairs and glowing webbed arches. They stay spider nests all the way down, but the colour of the light changes every ten floors.</p>
+<ul>
+<li>Every ordinary floor hides <b>extra treasure chests</b> wrapped in silk. Look for a golden glint.</li>
+<li>Expect Broodlings, Web Weavers and other crawling things, and a brood-mother every tenth floor.</li>
+</ul>
 <h2>Traps and sealed stairs</h2>
 <p>Dungeon floors are trapped, so rushing straight to the stairs is risky. Deeper floors hold more traps and nastier kinds. Sanctuary floors are always safe.</p>
 <table><tr><th>Trap</th><th>From floor</th><th>What it does</th><th>Disarm?</th></tr>
@@ -294,15 +338,17 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <tr><td>☠️ Gas vent</td><td>10</td><td>Corridor vents that breathe out poison clouds on a cycle.</td><td>No — time it</td></tr>
 <tr><td>🕳️ Trapdoor</td><td>12</td><td>Cracked flagstones that give way, dropping you back to the floor's entrance. The hole stays open afterwards.</td><td>Yes</td></tr>
 </table>
-<p>Dungeon themes favour fitting traps: frost halls have more frost runes (from floor 4), sunken ruins more gas, tombs more spikes and darts, caverns more flame vents and trapdoors. Boss floors have flame vents guarding the approach.</p>
+<h3>More traps</h3>
+<div data-gen="traps2"></div>
+<p>Traps suit the floor's style: foundries have more sawblades and crushers, molten floors more flame vents and fire wheels, the Void more warp glyphs, overgrown floors more snares. A floor holds up to 30 traps at depth. Boss floors have flame vents, swinging axes, crushers or pylons guarding the approach.</p>
 <ul>
 <li><b>Spotting:</b> traps are hard to see until you get close. Spotted traps glow red and show on the dungeon map. <b>Archers</b> have trap sense and spot them from much further away.</li>
-<li><b>Disarming:</b> walk up to a spotted spike trap, dart trap, frost rune or trapdoor and interact. The chance rises with Agility (45% up to 85%), and archers always succeed. Success gives XP; failure sets it off.</li>
+<li><b>Disarming:</b> walk up to any spotted trap marked “Yes” above and interact. The chance rises with Agility (45% up to 85%), and archers always succeed. Success gives XP; failure sets it off.</li>
 <li><b>Dodging</b> through a trap keeps you safe while you're invulnerable.</li>
 <li><b>Monsters</b> are hurt by traps too. Lure them in, and if a trap finishes one off near you, you get the kill.</li>
 <li><b>Sealed stairs:</b> from floor 5, some floors have the stairs down sealed by runes. Find the 2 levers (3 from floor 40) hidden in the floor's rooms and pull them all to break the seal. Levers show on the map once you've explored near them.</li>
 <li>Trap damage is a share of your max HP, so traps stay dangerous at any level. It rises with depth and difficulty.</li>
-<li><b>Settings → Dungeon traps:</b> On; Mild (fewer traps at half damage that never kill, no trapdoors or sealed stairs); or Off.</li>
+<li><b>Settings → Dungeon traps:</b> On; Mild (fewer traps at half damage that never kill, no trapdoors, alarms, warp glyphs or sealed stairs); or Off.</li>
 </ul>
 <h2>Dungeon themes and sets</h2>
 <div data-gen="dunsets"></div>
@@ -606,6 +652,9 @@ const GEN={
   ['🐌 Slow','Move more slowly.','Water attacks, webs, slams',`${it('antidote')}, ${it('warming_tonic')}`],
   ['All','—','—',`${it('panacea')} cures everything and grants 45s immunity`]]),
  moves:()=>table([{l:'Creature type',f:r=>`<b>${esc(ARCH[r[0]]||r[0])}</b>`},{l:'Special moves',f:r=>r[1].map(m=>`<span class="chip" title="${esc(MVD[m]||'')}">${esc(MVN[m]||m)}</span>`).join(' ')}],Object.entries(D.MOVESETS))+table([{l:'Move',f:r=>`<b>${esc(MVN[r[0]])}</b>`},{l:'What happens',f:r=>esc(r[1])}],Object.entries(MVD)),
+ traps2:()=>table([{l:'Trap',f:r=>`${r.icon} ${esc(r.name)}`},{l:'From floor',n:1,k:'from'},{l:'What it does',f:r=>esc(r.tip)},{l:'Disarm?',f:r=>r.disarm?'Yes':'No — time it'}],Object.values(D.TRAP_KINDS).filter(t=>t.tip).sort((a,b)=>a.from-b.from)),
+ omens:()=>table([{l:'Omen',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'From floor',n:1,k:'from'},{l:'What it does',f:r=>esc(r.desc)}],Object.values(D.OMENS)),
+ mechs:()=>table([{l:'Mechanic',f:r=>`<b>${esc(r.name)}</b>`},{l:'From floor',n:1,f:r=>r.from||'Any'},{l:'What to do',f:r=>esc(r.tip)}],Object.values(D.BOSS_MECH).sort((a,b)=>a.from-b.from)),
  elites:()=>table([{l:'Rank',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Health',n:1,f:r=>'×'+r.hp},{l:'Attack',n:1,f:r=>'×'+r.atk},{l:'XP & gold',n:1,f:r=>'×'+r.xp},{l:'Affixes',n:1,k:'affixes'}],Object.values(D.ELITE_RANKS))+table([{l:'Affix',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Effect',k:'desc'}],Object.values(D.ELITE_AFFIXES)),
  bosses:()=>table([{l:'Boss',f:r=>`<b>${esc(r.name)}</b>`},{l:'Region',f:r=>esc(D.BIOMES[r.biome]?.name||r.biome)},{l:'Kind',f:r=>mon(r.type)},{l:'Element',f:r=>el(r.element)}],D.BOSSES),
  bestiary:(h,init)=>{const rows=Object.entries(D.monsters).filter(([,M])=>!M.spirit).map(([id,M])=>({id,...M,_href:'#mon-'+hid(id)}));dbtable(h,{rows,initial:init,

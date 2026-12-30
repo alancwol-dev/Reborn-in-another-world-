@@ -245,16 +245,17 @@ function compile(vs, fs, attribs = ['aPos', 'aCol', 'aUV']) {
 const LIT = compile(`#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aCol; layout(location=2) in vec2 aES; layout(location=3) in vec3 aNrm;
 uniform mat4 uModel, uVP; uniform float uWave; ${GL_SWAY}
-out vec3 vW; out vec3 vC; out float vE; out float vS; out vec3 vN;
+out vec3 vW; out vec3 vC; out float vE; out float vS; out vec3 vN; out vec3 vL;
 void main(){
   vec4 w = uModel * vec4(aPos,1.0);
-  vN = mat3(uModel) * aNrm;
+  vN = mat3(uModel) * aNrm; vL = aPos;
   w.xyz = sway(w.xyz, aES.y);
   if(uWave>0.0){ w.y += (sin(w.x*0.6+uTime*1.7)*0.08 + cos(w.z*0.5+uTime*1.3)*0.08)*uWave; }
   vW = w.xyz; vC = aCol; vE = aES.x; vS = aES.y; gl_Position = uVP * w;
 }`, `#version 300 es
 precision highp float;
-in vec3 vW; in vec3 vC; in float vE; in float vS; in vec3 vN; out vec4 o;
+in vec3 vW; in vec3 vC; in float vE; in float vS; in vec3 vN; in vec3 vL; out vec4 o;
+uniform mat4 uModel;
 uniform vec4 uTint; uniform vec3 uEmis; uniform float uAlpha, uDetail, uSpec, uRim, uNight, uCullR; uniform vec2 uCullC; uniform int uMats;
 uniform float uActor; uniform vec4 uSeason, uSeason2; // seasonal foliage tint (rgb, amount) + second tint (rgb, snow cover)
 ${GL_SWAY}
@@ -374,6 +375,91 @@ void main(){
       spec = 0.18; sp = 22.0;
     }
   }
+  float silkGlow = 0.0;
+  bool grow = (mat > 15.5 && mat < 16.5) || (mat > 21.5 && mat < 22.5);
+  if((mat > 13.5 && mat < 14.5) || grow){ // spider silk (14) and tangled growth: roots, vines, mycelium (16, glowing 22): threads, torn netting and fine fibres; everything between them is open
+    float den = grow ? clamp((-vE - mat + 0.4)*1.25, 0.0, 1.0) : clamp(vC.g, 0.0, 1.0), ft = max(length(fwidth(uv)), 1e-4), th = 0.0;
+    vec2 wp = vec2(texture(uNoise, uv*0.19).r, texture(uNoise, uv*0.19 + 0.43).r) - 0.5, q0 = uv + wp*0.55;
+    float w1 = grow ? 0.016 : 0.0055, w0 = max(w1, ft*0.55), dim = mix(1.0, w1/w0, 0.55);
+    for(int L = 0; L < 5; L++){ if(uMats == 0 && L > 2) break; float fl = float(L), an2 = 1.45 + (fl - 2.0)*0.42 + (mod(fl, 2.0) > 0.5 ? 1.2 : 0.0);
+      vec2 q = mat2(cos(an2), -sin(an2), sin(an2), cos(an2)) * q0; q.x += (texture(uNoise, q*vec2(0.13, 0.05) + fl*0.17).r - 0.5)*0.9;
+      float fr = 3.1 + fl*0.9, id = h21(vec2(floor(q.x*fr), fl*7.0 + 1.0)), dd = abs(fract(q.x*fr) - 0.2 - id*0.6)/fr;
+      float on = step(texture(uNoise, vec2(id*3.7, q.y*0.16 + id)).r, 0.18 + den*0.62); th = max(th, on * (1.0 - smoothstep(w0*0.5, w0*1.3 + 0.002, dd)) * (0.6 + id*0.4)); }
+    vec3 v1 = voro(q0*vec2(3.4, 2.5) + wp*2.0); float m1 = texture(uNoise, uv*0.33 + 0.2).r;
+    th = max(th, (1.0 - smoothstep(0.012, 0.034 + ft*1.6, v1.x)) * step(m1, den*0.95 - (horiz ? 0.16 : 0.02)) * 0.8);
+    float fib = texture(uNoise, mat2(0.8, -0.6, 0.6, 0.8)*q0*vec2(5.5, 0.45)).r, fib2 = texture(uNoise, mat2(0.6, 0.8, -0.8, 0.6)*q0*vec2(7.5, 0.6) + 0.3).r;
+    float gz = smoothstep(0.62, 0.78, max(fib, fib2) + (den - 0.62)*0.55 + (m1 - 0.5)*0.35); th = max(th, gz*(0.22 + den*0.3));
+    if(th*mix(1.0, dim, 0.4) < 0.17) discard;
+    base = pow(vec3(0.80, 0.80, 0.84) * vC.r * (0.34 + 0.66*th), vec3(2.2)) * dim; spec = 0.25; sp = 20.0; silkGlow = vC.b;
+    if(grow){ silkGlow = mat > 20.0 ? 0.75 : 0.0; base = pow(vC, vec3(2.2)) * (0.3 + 0.8*th) * (0.75 + m1*0.5); }
+  } else if(mat > 14.5 && mat < 15.5 && uMats == 1){ // slick old masonry: rounded cobbles underfoot, worn uneven blocks on the walls
+    vec2 sc = horiz ? vec2(2.3) : vec2(1.75, 3.1), sk = uv*sc + (texture(uNoise, uv*0.4).r - 0.5)*0.25;
+    vec3 v = voro(sk); float dA = 0.05, hh = smoothstep(0.0, 0.2, v.x), hx = smoothstep(0.0, 0.2, voro(sk + vec2(dA, 0.0)).x), hy = smoothstep(0.0, 0.2, voro(sk + vec2(0.0, dA)).x);
+    float gr = texture(uNoise, uv*3.7).r, big = texture(uNoise, uv*0.23).r; vec2 g2 = vec2(hh - hx, hh - hy)*1.9*dlod + (vec2(gr, texture(uNoise, uv*3.7 + 0.5).r) - 0.5)*0.5*fine;
+    base *= mix(0.16, 1.0, smoothstep(0.0, 0.11, v.x)) * (0.62 + v.y*0.7) * (0.72 + gr*0.55);
+    float kind = floor((-vE - 15.0)*10.0 + 0.5), st = smoothstep(0.5, 0.72, big), seam = 1.0 - smoothstep(0.0, 0.085, v.x);
+    if(kind < -3.5 || (kind < -2.5 && kind > -3.5)){ // light burning up through the joints: ember orange or abyssal violet
+      float pulse = 0.65 + 0.35*sin(uTime*1.3 + big*18.0), m2 = smoothstep(0.52, 0.66, texture(uNoise, uv*0.13 + 0.31).r); vec3 hot = kind < -3.5 ? vec3(1.0, 0.16, 0.015) : vec3(0.32, 0.06, 0.95);
+      silkGlow = seam*m2*pulse*1.5; base = mix(base, hot, clamp(seam*m2*1.4, 0.0, 1.0)); }
+    else if(kind < -1.5) base = mix(base, vec3(0.62, 0.42, 0.2), st*0.55*(horiz ? 1.0 : 0.45)); // drifted sand
+    else if(kind < 1.5) base = mix(base, base*vec3(0.62, 0.95, 0.5), st*0.75); // moss
+    else if(kind < 3.0) base *= 1.0 - st*0.4; // soot and damp
+    else { base = mix(base, vec3(0.62, 0.78, 0.95), clamp(st*0.7 + seam*0.45, 0.0, 0.85)); } // rime
+    n = normalize(n + (horiz ? vec3(g2.x, 0.0, g2.y) : an.x > an.z ? vec3(0.0, g2.y, g2.x) : vec3(g2.x, g2.y, 0.0)));
+    spec = 0.5 + 0.7*smoothstep(0.45, 0.65, texture(uNoise, uv*0.5 + 0.7).r); sp = 34.0; if(kind < -1.5 && kind > -2.5) spec *= 0.15;
+  } else if(mat > 16.5 && mat < 17.5 && uMats == 1){ // ice: deep blue body, white fractures at two depths, glassy skin
+    vec3 V = normalize(uCam - vW); vec2 par = vec2(dot(V, vec3(1.0, 0.0, 0.3)), V.y)*0.22; vec3 v1 = voro(uv*0.8), v2 = voro((uv - par)*1.7 + 4.3);
+    float cr = (1.0 - smoothstep(0.0, 0.03, v1.x))*0.9 + (1.0 - smoothstep(0.0, 0.05, v2.x))*0.35, cl = texture(uNoise, (uv - par)*0.5).r, fr = pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 3.0);
+    base = mix(base*(0.35 + cl*0.6), vec3(0.75, 0.9, 1.0), clamp(cr*0.6 + fr*0.5, 0.0, 0.9)); n = normalize(n + (vec3(texture(uNoise, uv*0.9).r, 0.5, texture(uNoise, uv*0.9 + 0.4).r) - 0.5)*0.35);
+    spec = 1.6; sp = 90.0; silkGlow = 0.06 + cl*0.07;
+  } else if(mat > 17.5 && mat < 18.5 && uMats == 1){ // liquids: water, slime, lava (the glow is carried beside the id)
+    float gl = clamp((-vE - 18.0 + 0.4)*1.25, 0.0, 1.0), t = uTime*0.12; vec2 q = horiz ? uv : uv*vec2(1.0, 0.45) + vec2(0.0, uTime*0.35);
+    vec2 fw = vec2(texture(uNoise, q*0.31 + t*0.21).r, texture(uNoise, q*0.31 + 0.5 - t*0.17).r) - 0.5; float a1 = texture(uNoise, q*0.6 + fw*0.8 + t*0.3).r, a2 = texture(uNoise, q*1.1 - fw*0.7 - t*0.24).r;
+    float vein = pow(clamp(1.0 - abs(a1 - a2)*3.2, 0.0, 1.0), 3.0);
+    if(gl > 0.7){ vec3 cv = voro(q*1.15 + fw*0.9); float crust = smoothstep(0.03, 0.24, cv.x)*smoothstep(0.35, 0.6, a1 + 0.12); base = mix(base*(0.75 + vein*0.6), vec3(0.018, 0.012, 0.01)*(1.0 + cv.y), crust*0.93); silkGlow = gl*(1.0 - crust)*(0.8 + 0.3*sin(uTime + a1*9.0)); spec = 0.3; }
+    else { base *= 0.35 + a1*0.45 + vein*0.9; silkGlow = gl*(0.25 + vein*0.9); spec = 2.2; sp = 120.0; }
+    n = normalize(n + (horiz ? vec3(a1 - 0.5, 0.0, a2 - 0.5) : vec3(a1 - 0.5, a2 - 0.5, 0.0))*0.55);
+  } else if(mat > 18.5 && mat < 19.5 && uMats == 1){ // polished marble slabs with veins
+    vec2 w2 = vec2(texture(uNoise, uv*0.17).r, texture(uNoise, uv*0.17 + 0.6).r); float v0 = abs(texture(uNoise, uv*0.24 + w2*0.9).r - 0.5), v3 = abs(texture(uNoise, uv*0.7 + w2*1.4).r - 0.5);
+    base *= 0.92 + texture(uNoise, uv*0.6).r*0.14; base = mix(base, base*vec3(0.42, 0.38, 0.36), (1.0 - smoothstep(0.0, 0.035, v0))*0.75 + (1.0 - smoothstep(0.0, 0.03, v3))*0.3);
+    spec = 1.1; sp = 80.0;
+  } else if(mat > 19.5 && mat < 20.5 && uMats == 1){ // riveted iron plate, scuffed and rusted
+    vec2 pc = uv/vec2(1.5, 1.5), f2 = fract(pc), e2 = min(f2, 1.0 - f2)*1.5; float edge = min(e2.x, e2.y), ru = texture(uNoise, uv*0.37).r, sc = texture(uNoise, uv*vec2(5.0, 0.6)).r; vec2 rv = abs(e2 - 0.13); float along = min(abs(fract(uv.x*4.0) - 0.5), 1.0), al2 = abs(fract(uv.y*4.0) - 0.5);
+    float riv = max((1.0 - smoothstep(0.1, 0.17, length(vec2(along, rv.y*4.0)))), (1.0 - smoothstep(0.1, 0.17, length(vec2(rv.x*4.0, al2)))));
+    base *= mix(0.25, 1.0, smoothstep(0.012, 0.035, edge))*(0.75 + sc*0.35)*(0.85 + h21(floor(pc))*0.3) + riv*0.5; base = mix(base, vec3(0.2, 0.07, 0.025)*(0.6 + sc*0.6), smoothstep(0.55, 0.72, ru)*0.7);
+    met = 0.7; spec = 1.0; sp = 40.0;
+  } else if(mat > 22.5 && uMats == 1){ // living surfaces, drawn in the creature's own space so they move with it
+    vec3 ln = cross(dFdx(vL), dFdy(vL)), la = abs(ln), V = normalize(uCam - vW), bv = vec3(0.0); float fr = pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 3.0);
+    vec2 lu = la.x > la.y && la.x > la.z ? vec2(vL.z*0.8 + vL.y*0.6, vL.y*0.8 - vL.z*0.6) : la.y > la.z ? vec2(vL.z, vL.x) : vec2(vL.y, vL.x); // x runs with the lie of the coat
+    vec3 tU = la.x > la.y && la.x > la.z ? vec3(0.0, 0.6, 0.8) : la.y > la.z ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0), tV = la.x > la.y && la.x > la.z ? vec3(0.0, 0.8, -0.6) : vec3(1.0, 0.0, 0.0);
+    float mott = texture(uNoise, lu*0.45 + 0.13).r;
+    if(mat < 23.5){ // fur
+      float a = texture(uNoise, lu*vec2(0.55, 3.9)).r, b = texture(uNoise, lu*vec2(1.7, 11.0) + 0.3).r, a2 = texture(uNoise, (lu + vec2(0.0, 0.012))*vec2(0.55, 3.9)).r;
+      base *= (0.42 + a*0.62 + (b - 0.5)*0.65*fine)*(0.8 + mott*0.45); bv = tV*((a - a2)*4.0 + (b - 0.5)*0.55*fine); spec = 0.1 + b*0.12; sp = 14.0; base += base*fr*0.6;
+    } else if(mat < 24.5){ // scales
+      vec2 q = lu*vec2(11.0, 13.0); q.y += mod(floor(q.x), 2.0)*0.5; vec2 f = fract(q) - 0.5, id = floor(q); float d = length(vec2(f.x*0.95 + 0.12, f.y)), sc = 1.0 - smoothstep(0.36, 0.56, d), h = h21(id);
+      base *= mix(0.32, 0.85 + h*0.35, sc)*(0.8 + mott*0.4); bv = (tU*f.x + tV*f.y)*1.5*sc*dlod; spec = 0.22 + 0.3*sc; sp = 26.0; base = mix(base, base*vec3(1.25, 1.2, 0.9), smoothstep(0.55, 0.7, mott)*0.6);
+    } else if(mat < 25.5){ // chitin
+      float a = texture(uNoise, lu*2.6).r, b = texture(uNoise, lu*9.0 + 0.4).r; base *= (0.55 + a*0.6)*(0.86 + b*0.28); bv = tU*(a - 0.5)*0.5 + tV*(b - 0.5)*0.4; spec = 0.95; sp = 46.0; base = mix(base, base.gbr*1.5 + 0.015, fr*0.55);
+    } else if(mat < 26.5){ // bare hide, wings and wet skin
+      vec3 v1 = voro(lu*13.0); float a = texture(uNoise, lu*1.7).r; base *= mix(0.62, 1.0, smoothstep(0.02, 0.2, v1.x))*(0.72 + a*0.5); bv = tU*(a - 0.5)*0.7 + tV*(v1.y - 0.5)*0.25; spec = 0.45; sp = 28.0;
+    } else if(mat < 27.5){ // feathers
+      vec2 q = lu*vec2(7.0, 12.0); q.y += mod(floor(q.x), 2.0)*0.5; vec2 f = fract(q) - vec2(0.0, 0.5), id = floor(q); float w = 0.5*sqrt(clamp(1.0 - f.x*f.x*0.8, 0.0, 1.0)), e2 = 1.0 - smoothstep(w - 0.13, w, abs(f.y)), shaft = 1.0 - smoothstep(0.02, 0.07, abs(f.y)), barb = texture(uNoise, vec2(q.x*2.0 + abs(f.y)*3.0, id.y*0.37)).r;
+      base *= mix(0.45, 0.85 + h21(id)*0.3, e2)*(0.75 + barb*0.4*fine + f.x*0.25) + shaft*0.05; bv = tV*f.y*0.8 - tU*f.x*0.3; spec = 0.2; sp = 22.0;
+    } else if(mat < 28.5){ // slime: a lit gel with a dark heart, bubbles and a wet skin
+      vec2 pr = lu + vec2(dot(V, tU), dot(V, tV))*0.12; vec3 bb = voro(pr*4.0 + vec2(0.0, uTime*0.12)); float bub = smoothstep(0.17, 0.12, bb.z)*step(0.6, bb.y), a = texture(uNoise, lu*0.8 + uTime*0.03).r;
+      base = base*(0.45 + a*0.5) + base*fr*1.5 + bub*0.12; silkGlow = 0.12 + fr*0.4 + bub*0.35; bv = tU*(a - 0.5)*0.5; spec = 2.0; sp = 90.0;
+    } else { // living rock
+      vec3 v1 = voro(lu*2.1); float a = texture(uNoise, lu*1.3).r, b = texture(uNoise, lu*5.0).r; base *= mix(0.25, 1.0, smoothstep(0.0, 0.07, v1.x))*(0.55 + a*0.5 + b*0.3); bv = tU*(a - 0.5)*1.1 + tV*(b - 0.5)*0.9; spec = 0.25; sp = 20.0; base = mix(base, base*vec3(0.55, 0.85, 0.4), smoothstep(0.45, 0.8, n.y)*smoothstep(0.45, 0.6, mott)*0.8);
+    }
+    vec3 wb = mat3(uModel)*bv; float bl = length(bv); if(bl > 1e-4) n = normalize(n + wb/max(length(wb), 1e-5)*bl);
+  } else if(mat > 20.5 && mat < 21.5 && uMats == 1){ // natural cave rock: folded, pitted, damp
+    vec2 dd = vec2(0.06, 0.0); vec2 uw = uv + (texture(uNoise, uv*0.11).r - 0.5)*1.6;
+    float h0 = texture(uNoise, uw*0.24).r*1.4 + texture(uNoise, uw*0.8).r*0.6 + texture(uNoise, uw*2.7).r*0.2, h1 = texture(uNoise, (uw + dd.xy)*0.24).r*1.4 + texture(uNoise, (uw + dd.xy)*0.8).r*0.6 + texture(uNoise, (uw + dd.xy)*2.7).r*0.2, h2 = texture(uNoise, (uw + dd.yx)*0.24).r*1.4 + texture(uNoise, (uw + dd.yx)*0.8).r*0.6 + texture(uNoise, (uw + dd.yx)*2.7).r*0.2;
+    vec2 g3 = vec2(h0 - h1, h0 - h2)*5.5*dlod; vec3 cv = voro(uw*0.55);
+    base *= (0.35 + smoothstep(0.7, 1.45, h0)*0.95)*mix(0.35, 1.0, smoothstep(0.0, 0.05, cv.x))*(0.9 + cv.y*0.25);
+    n = normalize(n + (horiz ? vec3(g3.x, 0.0, g3.y) : an.x > an.z ? vec3(0.0, g3.y, g3.x) : vec3(g3.x, g3.y, 0.0))); spec = 0.12 + smoothstep(0.58, 0.72, texture(uNoise, uv*0.3 + 0.2).r)*0.55; sp = 30.0;
+  }
   if((uSeason.a > 0.0 || uSeason2.a > 0.0) && uTint.a < 0.5){
     bool leaf = mat > 11.5 && mat < 13.5;
     if(uActor < 0.5){
@@ -392,7 +478,7 @@ void main(){
   float fol = (mat > 11.5 && mat < 13.5) ? 0.9 : (vS > 0.05 && mat < 0.5) ? clamp(vS*1.6, 0.0, 1.0) : 0.0;
   vec3 c = lightAt(vW, n, base, spec, sp, uRim, fol, met);
   c += uSunCol * glint * max(uSunDir.y, 0.0) * 1.4;
-  float e = vE <= 1.0 ? max(vE, 0.0) : (vE-1.0)*uNight;
+  float e = vE <= 1.0 ? max(vE, 0.0) + silkGlow : (vE-1.0)*uNight;
   c += base * e * 3.2 + uEmis;
   c = applyFog(c, vW); if(any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
   o = vec4(max(c, vec3(0.0)), uAlpha);
@@ -409,6 +495,7 @@ precision highp float; in vec3 vW; flat in float vM; out vec4 o;
 float hh(vec3 p){ p = fract(p*0.3183 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 void main(){
   if(vM > 11.5 && vM < 13.5){ vec3 c = floor(vW*(vM > 12.5 ? 5.0 : 3.2)); if(hh(c) < 0.38) discard; } // dappled light through leaves
+  if((vM > 13.5 && vM < 14.5) || (vM > 15.5 && vM < 16.5) || vM > 21.5){ if(hh(floor(vW*9.0)) < 0.7) discard; } // gauze barely casts a shadow
   o = vec4(1.0); }`, ['aPos', 'aCol', 'aES']);
 
 // instanced grass
@@ -643,7 +730,7 @@ class MB {
   constructor() { this.v = []; this.m = null; this.e = 0; this.sw = 0; }
   setM(m) { this.m = m; return this; }
   glow(e) { this.e = e; return this; }
-  mat(id) { this.e = id ? -id : 0; return this; } // procedural surface material (see LIT shader)     // 0 none, 0..1 always, >1 night-only (1+strength)
+  mat(id, k) { this.e = id ? -(k === undefined ? id : id - 0.4 + Math.max(0, Math.min(1, k)) * 0.8) : 0; return this; } // procedural surface material (see LIT shader)     // 0 none, 0..1 always, >1 night-only (1+strength)
   swayW(s) { this.sw = s; return this; }   // wind sway weight for following verts
   _p(p) { return this.m ? M4.pt(this.m, p[0], p[1], p[2]) : p; }
   tri(a, b, c, col, sa, sb, sc) {
@@ -1137,7 +1224,7 @@ class BillboardBatch {
   }
 }
 const decals = new BillboardBatch(800);
-const rings = new BillboardBatch(150);
+const rings = new BillboardBatch(600);
 const sprites = new BillboardBatch(4000);   // additive glowing particles
 const softs = new BillboardBatch(2500);     // alpha-blended particles: smoke, leaves, snow, dust
 

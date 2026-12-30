@@ -53,15 +53,17 @@ function moveName(k, arch, el) {
 }
 // a telegraphed circle that hurts whoever is inside when it fills
 function etgAdd(e, x, z, r, t, mult, o = {}) {
-  const el = o.el || e.element || 'none';
-  ETG.push({ id: _etgId++, x, z, r, t, max: t, dmg: Math.round(e.atk * mult), el, eff: o.eff || null, nid: e.nid == null ? -1 : e.nid, src: e, type: e.type });
+  const el = o.el || e.element || 'none'; if (e.lv < 10 && !e.boss) t *= 1.45 - e.lv * 0.045;   // slower wind-ups for beginners
+  ETG.push({ kind: o.kind || 0, r0: o.r0 || 0, frac: o.frac || 0, pool: o.pool || 0, id: _etgId++, x, z, r, t, max: t, dmg: Math.round(e.atk * mult), el, eff: o.eff || null, nid: e.nid == null ? -1 : e.nid, src: e, type: e.type });
 }
 function etgResolve(tg) {
   const col = tg.el !== 'none' && EL[tg.el] ? EL[tg.el].col : [1, 0.55, 0.3];
   emit(tg.x, etgY(tg.x, tg.z) + 0.3, tg.z, Math.round(10 + tg.r * 6), col, { speed: tg.r * 1.1, up: 3, life: 0.6, size: 0.28 });
   const src = tg.src && !tg.src.dead && !tg.src.visual ? tg.src : { team: 'enemy', status: {}, type: tg.type, element: tg.el };
-  if (P && !G.dead && P.hp > 0 && G.scene === 'world' && dist2(tg.x, tg.z, P.x, P.z) < (tg.r + 0.35) ** 2) applyHit(src, P, tg.dmg, { element: tg.el, eff: tg.eff, noCrit: true });
-  if (!NET.isGuest()) for (const a of G.ents) if (a.team === 'ally' && !a.faint && !a.dead && dist2(tg.x, tg.z, a.x, a.z) < (tg.r + (a.r || 0.5)) ** 2) applyHit(src, a, tg.dmg, { element: tg.el, eff: tg.eff, noCrit: true });
+  if (tg.pool && typeof HAZ !== 'undefined') HAZ.push({ x: tg.x, z: tg.z, r: tg.r * 0.9, t: tg.pool, el: tg.el, cd: 0.5 });
+  const caught = (x, z, pad) => { const d = Math.sqrt(dist2(tg.x, tg.z, x, z)); return tg.kind === 2 ? d > tg.r && d < 32 : d < tg.r + pad && (tg.kind !== 1 || d > tg.r0); };
+  if (P && !G.dead && P.hp > 0 && G.scene === 'world' && caught(P.x, P.z, tg.kind ? 0 : 0.35)) if (tg.frac) { mechHurt(tg.frac * (DIFF().dmg > 1 ? 1 + (DIFF().dmg - 1) * 0.4 : DIFF().dmg), tg.el, tg.dmg * 0.6); if (tg.eff) applyStatus(P, tg.eff, tg.dmg, src); } else applyHit(src, P, tg.dmg, { element: tg.el, eff: tg.eff, noCrit: true });
+  if (!NET.isGuest()) for (const a of G.ents) if (a.team === 'ally' && !a.faint && !a.dead && caught(a.x, a.z, a.r || 0.5)) applyHit(src, a, tg.dmg * (tg.frac ? 0.3 : 1), { element: tg.el, eff: tg.eff, noCrit: true });
 }
 const mvShout = (e, k) => UI.float(e.x, e.y + 2.2 + (e.r || 0.5), e.z, `${moveName(k, monMoves(e).arch, e.element)}!`, '#ffb37a');
 const MOVE_FN = {
@@ -97,10 +99,10 @@ function moveTick(e, dt) {
   if (e.mvCd == null) e.mvCd = 2 + Math.random() * 3;
   e.mvCd -= dt; if (e.mvCd > 0) return;
   const t = e.target, d = Math.sqrt(dist2(t.x, t.z, e.x, e.z)), mm = monMoves(e);
-  const list = (e.lv < 3 ? mm.moves.slice(0, 1) : mm.moves).filter(k => { const F = MOVE_FN[k]; return F && d >= F.min && d <= F.max + (e.r || 0.5) && (!F.ok || F.ok(e)); });
+  const list = (e.lv < 4 ? mm.moves.slice(0, 1) : e.lv < 9 && !e.boss ? mm.moves.slice(0, 2) : mm.moves).filter(k => { const F = MOVE_FN[k]; return F && d >= F.min && d <= F.max + (e.r || 0.5) && (!F.ok || F.ok(e)); });
   if (!list.length) { e.mvCd = 0.6; return; }
   const k = list[(Math.random() * list.length) | 0];
-  e.mvCd = (4 + Math.random() * 3) * (e.elite ? 0.8 : 1) * (e.boss ? 1.5 : 1) * (e.lv < 6 ? 1.4 : 1) * (e._enraged ? 0.75 : 1);
+  e.mvCd = (4 + Math.random() * 3) * (e.elite ? 0.8 : 1) * (e.boss ? 1.5 : 1) * (e.lv < 4 ? 2 : e.lv < 10 ? 1.5 : 1) * (e._enraged ? 0.75 : 1);
   e.attackT = 1; mvShout(e, k);
   MOVE_FN[k].run(e, t);
 }
@@ -117,7 +119,7 @@ function moveTick(e, dt) {
   updateProjs = function (dt) {
     const r = _up.apply(this, arguments);
     try {
-      if (NET.isGuest() && ETG_HOST) for (const d of ETG_HOST) { const id = num(d[0]); if (_etgSeen.has(id)) continue; _etgSeen.add(id); if (_etgSeen.size > 3000) _etgSeen.clear(); const tt = clamp(num(d[4]), 0, 4); ETG.push({ id, x: num(d[1]), z: num(d[2]), r: clamp(num(d[3]), 0.3, 12), t: tt, max: Math.max(0.1, clamp(num(d[8]), 0.1, 4)), dmg: clamp(num(d[5]), 0, 1e7), el: ELEMENTS[num(d[6])] || 'none', eff: decodeEff(d[7]), type: MON_TYPES[num(d[9])] || null, src: null }); }
+      if (NET.isGuest() && ETG_HOST) for (const d of ETG_HOST) { const id = num(d[0]); if (_etgSeen.has(id)) continue; _etgSeen.add(id); if (_etgSeen.size > 3000) _etgSeen.clear(); const tt = clamp(num(d[4]), 0, 4); ETG.push({ id, x: num(d[1]), z: num(d[2]), r: clamp(num(d[3]), 0.3, 27), kind: clamp(num(d[10]) | 0, 0, 2), r0: clamp(num(d[11]), 0, 20), frac: clamp(num(d[12]), 0, 0.7), pool: clamp(num(d[13]), 0, 12), t: tt, max: Math.max(0.1, clamp(num(d[8]), 0.1, 4)), dmg: clamp(num(d[5]), 0, 1e7), el: ELEMENTS[num(d[6])] || 'none', eff: decodeEff(d[7]), type: MON_TYPES[num(d[9])] || null, src: null }); }
       for (let i = ETG.length - 1; i >= 0; i--) { const tg = ETG[i]; tg.t -= dt; if (tg.t <= 0) { ETG.splice(i, 1); etgResolve(tg); } }
       if (G.scene !== 'world' && ETG.length) ETG.length = 0;
     } catch (err) { console.error(err); }
@@ -129,13 +131,15 @@ function moveTick(e, dt) {
     if (R.pass !== 'shadow' && ETG.length) for (const tg of ETG) {
       if (dist2(tg.x, tg.z, P.x, P.z) > 70 * 70) continue;
       const k = clamp(1 - tg.t / tg.max, 0, 1), y = etgY(tg.x, tg.z) + 0.12, c = tg.el !== 'none' && EL[tg.el] ? EL[tg.el].col : [1, 0.5, 0.2];
+      if (tg.kind === 2) { rings.flat(tg.x, y + 0.02, tg.z, tg.r, [0.3, 1, 0.4, 0.95]); rings.flat(tg.x, y + 0.02, tg.z, tg.r * 0.8, [0.3, 1, 0.4, 0.5]); decals.flat(tg.x, y, tg.z, tg.r, [0.2, 0.9, 0.3, 0.25]); rings.flat(tg.x, y, tg.z, tg.r + (1 - k) * 14, [1, 0.25, 0.15, 0.4 + k * 0.5]); continue; }
+      if (tg.kind === 1) { rings.flat(tg.x, y, tg.z, tg.r, [1, 0.22, 0.12, 0.8]); for (let q = 0; q < 4; q++) rings.flat(tg.x, y, tg.z, tg.r0 + (tg.r - tg.r0) * ((q + k) / 4), [1, 0.3, 0.15, 0.25 + k * 0.45]); rings.flat(tg.x, y + 0.02, tg.z, tg.r0 - 0.15, [0.3, 1, 0.4, 0.9]); continue; }
       rings.flat(tg.x, y, tg.z, tg.r, [1, 0.22, 0.12, 0.35 + k * 0.5]);
       rings.flat(tg.x, y + 0.01, tg.z, tg.r * k, [c[0], c[1], c[2], 0.35 + k * 0.4]);
     }
     return r;
   };
   const _pl = NET.payload;
-  NET.payload = function () { const g = _pl.call(this); if (this.isHost()) g.etg = ETG.slice(-12).map(t => [t.id, r1(t.x), r1(t.z), r1(t.r), r2(t.t), t.dmg, ELEMENTS.indexOf(t.el), effCode(t.eff), r2(t.max), MON_TYPES.indexOf(t.type)]); return g; };
+  NET.payload = function () { const g = _pl.call(this); if (this.isHost()) g.etg = ETG.slice(-44).map(t => [t.id, r1(t.x), r1(t.z), r1(t.r), r2(t.t), t.dmg, ELEMENTS.indexOf(t.el), effCode(t.eff), r2(t.max), MON_TYPES.indexOf(t.type), t.kind, r1(t.r0), r2(t.frac), t.pool]); return g; };
   const _nu = NET.update;
   NET.update = function (dt) { _nu.call(this, dt); ETG_HOST = null; if (this.isGuest()) for (const k in this.remote) { const p = this.remote[k].p; if (p.role === 'host' && Array.isArray(p.etg)) ETG_HOST = p.etg; } };
 }

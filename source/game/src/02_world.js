@@ -67,6 +67,7 @@ function rawHeight(x, z) {
   // lakes
   const lake = fbm(x * 0.006 + 40, z * 0.006 - 20, 3, 33);
   if (lake > 0.68) h -= (lake - 0.68) * 40;
+  if (typeof envHeight === 'function') h = envHeight(x, z, h, w);
   // ocean at edge
   const e = Math.max(Math.abs(x), Math.abs(z));
   if (e > WORLD_HALF - 50) h = lerp(h, -6, clamp((e - (WORLD_HALF - 50)) / 40, 0, 1));
@@ -303,6 +304,7 @@ function genChunk(cx, cz) {
     const rd = roadDist(x, z); if (rd < 2.2) { col = mixRGB(col, inf.sn > 0.5 ? mixRGB(dirt, snowc, 0.4) : dirt, clamp((2.2 - rd) / 1.2, 0, 0.85)); if (rd < 1.7) mat = 5; }
     { const st = structAt(x, z, 2); if (st) { const d = Math.sqrt(dist2(x, z, st.x, st.z)), k = clamp((st.r + 2 - d) / 4, 0, 1) * (st.type === 'ruins' ? 0.5 : st.type === 'fields' ? 0.35 : st.type === 'tower' ? 0.4 : 0.8); col = mixRGB(col, st.type === 'lair' ? hexRGB(0x4a4038) : dirt, k); if (k > 0.5) mat = 5; } }
     const ic = insideCity(x, z, 3); if (ic) { col = mixRGB(col, inf.sn > 0.5 ? [0.82, 0.84, 0.88] : inf.de > 0.5 ? hexRGB(0xc8a874) : hexRGB(0x6a8a44), 0.45); const cs = cityStreet(x, z); if (cs > 0) { col = mixRGB(col, cobble.map(v => v * (0.9 + vnoise(x * 1.3, z * 1.3, 4) * 0.2)), cs); if (cs > 0.8) mat = 1; } else if (cityBuilt(x, z)) { col = mixRGB(col, dirt, 0.6); mat = 5; } }
+    if (typeof envVCol === 'function') { col = envVCol(x, z, h, col, inf, slope); if (ENV_MAT >= 0) mat = ENV_MAT; }
     VMAT[id] = mat;
     // concavity AO
     const avg = (hl + hr + hd + hu) / 4, ao = clamp(1 - (avg - h) * 0.35, 0.65, 1.12);
@@ -378,9 +380,10 @@ function genChunk(cx, cz) {
     const b = biomeAt(x, z); const type = pickForage(b, rnd);
     forage.push({ id: `${cx},${cz},${q}`, type, x, z, y: h });
   }
+  if (typeof envChunk === 'function') envChunk(mb, { cx, cz, ox, oz, sampleH, colliders, props });
   mb.smooth = GFX.smoothWorld !== false; const mesh = mb.build();
   const grass = uploadGrass(new Float32Array(inst));
-  return { cx, cz, ox, oz, H, mesh, grass, colliders, forage, biome: center };
+  return { cx, cz, ox, oz, H, mesh, grass, colliders, forage, biome: center, trees };
 }
 
 function pickForage(b, rnd) {
@@ -601,7 +604,7 @@ function buildCity(c) {
     const st = SHOP_TYPES[type] || { col: pick(S.roofs) };
     const isHome = type === 'home';
     const wcol = hexRGB(isHome ? pick(S.walls) : S.walls[0]);
-    const m = M4.trs(bx, y, bz, 0, rot, 0, 1, 1, 1);
+    const m = M4.trs(bx, y, bz, 0, rot, 0, 1, 1, 1); let signAt = null;
     mb.setM(m);
     // foundation & walls (solid box: no see-through sides)
     mb.mat(9); if (!isHome) for (let k = 0; k < Math.ceil(w / 0.9); k++) for (const zz of [d / 2 + 0.05, -d / 2 - 0.05]) mb.bbox(-w / 2 + 0.45 + k * 0.9 - 0.02, -0.6, zz, 0.86, 0.95, 0.35, stone.map(v => v * (0.85 + rnd() * 0.25)), 0.08);
@@ -675,8 +678,8 @@ function buildCity(c) {
     if (!isHome) {
       // hanging sign
       mb.box(w * 0.38, 2.8, d / 2 + 0.6, 0.08, 0.08, 1.2, tim);
-      mb.box(w * 0.38, 2.0, d / 2 + 1.05, 0.06, 0.75, 0.95, hexRGB(st.col)); mb.box(w * 0.38, 1.97, d / 2 + 1.05, 0.04, 0.81, 1.01, tim);
-      mb.glow(type === 'magic' ? 0.8 : 0).sphere(w * 0.38, 2.38, d / 2 + 1.05, 0.06, 0.22, 0.22, 6, [1, 0.88, 0.5]).glow(0);
+      if (typeof SIGNS === 'undefined') { mb.box(w * 0.38, 2.0, d / 2 + 1.05, 0.06, 0.75, 0.95, hexRGB(st.col)); mb.box(w * 0.38, 1.97, d / 2 + 1.05, 0.04, 0.81, 1.01, tim); }
+      else { mb.mat(10); for (const zz of [0.72, 1.38]) mb.box(w * 0.38, 2.7, d / 2 + zz, 0.03, 0.1, 0.03, hexRGB(0x2a2a2a)); mb.mat(8); signAt = M4.mul(m, M4.trs(w * 0.38, 2.72, d / 2 + 1.05, 0, 0, 0, 1, 1, 1)); }
     }
     if (!desert && (type === 'potion' || type === 'general' || type === 'carpenter')) { const a1 = hexRGB(st.col), a2 = [0.95, 0.92, 0.85]; for (let k = 0; k < 6; k++) { const x0 = -w / 2 + 0.3 + k * (w - 0.6) / 6, x1 = x0 + (w - 0.6) / 6; mb.quad([x0, 2.9, d / 2 + 0.05], [x1, 2.9, d / 2 + 0.05], [x1, 2.4, d / 2 + 1.3], [x0, 2.4, d / 2 + 1.3], k % 2 ? a1 : a2); } }
     if (type === 'weapon' || type === 'armor') { mb.box(w / 2 + 0.8, -0.1, 0.5, 0.9, 0.75, 0.6, hexRGB(0x3a3a3e)); mb.box(w / 2 + 0.8, 0.65, 0.5, 1.1, 0.2, 0.4, hexRGB(0x2a2a2e)); mb.glow(0.9).box(w / 2 + 0.8, 0.25, 0.81, 0.5, 0.3, 0.02, hexRGB(0xff7030)).glow(0); }
@@ -689,10 +692,11 @@ function buildCity(c) {
     // chimney (not on flat desert roofs)
     if (!desert) { mb.mat(9).bbox(-w * 0.3, h - 0.4, -d * 0.2, 0.7, (big ? 3.6 : 2.9) + (c.roof === 'steep' ? 1.4 : 0), 0.7, hexRGB(0x7a6a5a), 0.05); const ct = h + (big ? 3.15 : 2.45) + (c.roof === 'steep' ? 1.4 : 0); mb.box(-w * 0.3, ct, -d * 0.2, 0.85, 0.15, 0.85, hexRGB(0x5a4a3a)); mb.mat(0); if (!isHome || rnd() < (snowy ? 0.7 : 0.35)) chimneys.push(M4.pt(m, -w * 0.3, ct + 0.25, -d * 0.2)); }
     mb.mat(0);
+    if (typeof townExtras === 'function') townExtras(mb, m, type, w, d, h, rnd, desert, snowy, isHome, tim);
     if (decor) decor(m);
     mb.setM(null);
     const door = M4.pt(m, 0, 0, d / 2 + 1.6);
-    buildings.push({ type, x: bx, z: bz, rot, door: [door[0], door[2]], w, d });
+    buildings.push({ type, x: bx, z: bz, rot, door: [door[0], door[2]], w, d, y, sign: signAt });
     const steps = Math.ceil(w / 2.2);
     for (let s = 0; s <= steps; s++) { const lx = -w / 2 + s / steps * w; const p = M4.pt(m, lx, 0, 0); cityColliders.push({ x: p[0], z: p[2], r: d / 2 + 0.25, cam: 1 }); }
     for (let lz = -d / 2 - 0.6; lz <= d / 2 + 0.6; lz += 0.7) for (let lx = -w / 2 - 0.6; lx <= w / 2 + 0.6; lx += 0.7) { const p = M4.pt(m, lx, 0, lz); cityGrid.add(cgKey(p[0], p[2])); }
@@ -806,6 +810,7 @@ function buildCity(c) {
   const shops = [['guild', { big: true }], ['inn', { big: true }], ['potion'], ['armor'], ['weapon'], ['general'], ['carpenter'], ['estate'], ['house'], ['petshop'], ['stable']];
   if (c.id === 'stonepeak') shops.push(['arena', { big: true }]);
   if (c.magic) shops.push(['magic']);
+  if (typeof SIGNS !== 'undefined') shops.push(['tavern', { big: true, w: 9, decor: m => tavernFront(mb, m, c, 9, 6, desert, snowy, lamps) }]);   // last, so the older layout stays put
   const slots = []; for (let t = c.plaza + 6; t < c.rings[0] - 3; t += 9) for (const [ux, uz] of DIRS) for (const side of [-1, 1]) slots.push({ t, ux, uz, side });
   for (let t = c.rings[0] + 6; t < R - 8; t += 9) for (const [ux, uz] of DIRS) for (const side of [-1, 1]) slots.push({ t, ux, uz, side });
   slots.sort((a, b) => a.t - b.t);

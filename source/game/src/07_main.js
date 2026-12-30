@@ -78,7 +78,7 @@ function spawnNPCs() {
 }
 function playerLookOpts(look, cls, eq) {
   const C = CLASSES[cls];
-  return { ...look, cls: cls === 'summoner' ? 'mage' : cls, outfit: C.outfit, outfit2: 0x2a2a35, weapon: (eq && eq.weapon && eq.weapon.wtype) || C.weaponType, weaponTier: eq ? eq.weapon.tier : 1, shield: eq && eq.shield && canShield(cls, eq.weapon && eq.weapon.wtype) ? eq.shield.tier : undefined,
+  return { ...look, hd: true, rcls: cls, cls: cls === 'summoner' ? 'mage' : cls, outfit: C.outfit, outfit2: 0x2a2a35, weapon: (eq && eq.weapon && eq.weapon.wtype) || C.weaponType, weaponTier: eq ? eq.weapon.tier : 1, shield: eq && eq.shield && canShield(cls, eq.weapon && eq.weapon.wtype) ? eq.shield.tier : undefined,
     hat: cls === 'mage' ? 'wizard' : cls === 'archer' || cls === 'summoner' ? 'hood' : cls === 'beastmaster' ? 'bandana' : null,
     cape: cls === 'fighter' ? 0x7a1a1a : cls === 'beastmaster' ? 0x5a3a22 : cls === 'summoner' ? 0x2a1a4a : null,
     armor: eq ? { head: eq.head ? eq.head.tier : null, body: eq.body ? eq.body.tier : null, feet: eq.feet ? eq.feet.tier : null } : { body: cls === 'fighter' ? 1 : null } };
@@ -411,7 +411,7 @@ function drawStatics(target, night) {
   const world = G.scene === 'world', shadow = R.pass === 'shadow', tps = isTPS(), rad = shadow ? R._shadowHalf * 1.45 + 20 : tps ? 190 : 130;
   R.detail = 1;
   if (world && G.dun && DUNM) { // inside a dungeon: just the floor, its hoard and any loot
-    R.drawMesh(DUNM.mesh, M4.ident()); if (DUNM.hoardMesh) R.drawMesh(DUNM.hoardMesh, M4.ident());
+    R.drawMesh(DUNM.mesh, M4.ident()); if (DUNM.mesh2) for (const t of DUNM.mesh2.tiles) if (dist2(t.cx, t.cz, target[0], target[2]) < ((shadow ? 22 : 40) + t.r) ** 2) R.drawMesh(t.mesh, M4.ident()); if (DUNM.hoardMesh) R.drawMesh(DUNM.hoardMesh, M4.ident());
     for (const l of G.loots) R.drawMesh(lootMesh, M4.trs(l.x, l.y + 0.1 + Math.sin(R.time * 3 + l.x) * 0.08, l.z, 0, R.time, 0, 1, 1, 1), null, l.items.some(([it]) => typeof it === 'object') ? [0.4, 0.3, 0.05] : null);
     R.detail = 0.3; return;
   }
@@ -485,6 +485,7 @@ function render(dt) {
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
   if (world && G.dun && DUNM && DUNM.style && DUNM.style.env) Object.assign(R.env, DUNM.style.env);
   if (G.scene === 'realm' && typeof realmSkyEnv === 'function') { const se = realmSkyEnv(); if (se) Object.assign(R.env, se); }
+  if (world && typeof envAirEnv === 'function') { const ea = envAirEnv(); if (ea) { const k = ea.k; for (const key of ['fog', 'grade']) if (R.env[key]) R.env[key] = R.env[key].map((v, i) => v + (ea[key][i] - v) * k); if (R.env.exposure != null) R.env.exposure = lerp(R.env.exposure, ea.exposure, k); for (const key of ['sunCol', 'sky', 'ground']) if (R.env[key]) R.env[key] = R.env[key].map(v => v * (1 - ea.dim * k)); } }
   const night = world && (isNight(G.time) || !!G.dun);
   R.env.mistH = target[1] - 1.3; if (!world) R.env.mist = 0;
   R.focus = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]) * 0.98; R.focusR = (G.started ? 4.5 : 1.2) * Math.max(1, G.camZoom);
@@ -519,9 +520,11 @@ function render(dt) {
     animEnemy(e);
     const fly = MONSTERS[e.type].fly ? (MONSTERS[e.type].flyH || 0.3) : 0;
     e.model.pos = [e.x, e.y + fly, e.z]; e.model.rot[1] = e.rot;
-    const tint = e.flash > 0 ? [1, 1, 1, 0.7] : e.status.stun > 0 ? [1, 1, 0.4, 0.25] : e.status.slow > 0 ? [0.5, 0.8, 1, 0.3] : null;
+    if (e.frosty === undefined) e.frosty = !e.pet && e.team === 'enemy' && (G.dun ? !!(DUNM && DUNM.style && DUNM.style.key === 'frost') : biomeAt(e.x, e.z) === 'snow');
+    const tint = e.flash > 0 ? [1, 1, 1, 0.7] : e.status.stun > 0 ? [1, 1, 0.4, 0.25] : e.status.slow > 0 ? [0.5, 0.8, 1, 0.3] : e.frosty ? [0.72, 0.88, 1, 0.3] : null;
     const emis = MONSTERS[e.type].emis ? MONSTERS[e.type].emis.map(v => v * (0.8 + Math.sin(R.time * 3 + e.x) * 0.2)) : e.element && (e.evolved || e.type === 'wisp') ? EL[e.element].col.map(v => v * (e.type === 'wisp' ? 0.4 : 0.04 + 0.04 * evoStage(e.evolved))) : null;
-    list.push({ node: e.model, tint, emis });
+    list.push({ node: e.model, tint, emis: emis || (e.frosty ? [0.02, 0.05, 0.09] : null) });
+    if (e.frosty && !G.paused && R.pass === 'main' && Math.random() < 0.06) emit(e.x + (Math.random() - 0.5) * e.r * 2, e.y + Math.random() * e.r * 2, e.z + (Math.random() - 0.5) * e.r * 2, 1, [0.85, 0.95, 1], { speed: 0.2, up: -0.3, life: 1.2, size: 0.06, boost: 1.5 });
     decals.flat(e.x, e.y + 0.05, e.z, e.r * 1.3, [0, 0, 0, 0.22]);
     if (!G.paused && e.elite && Math.random() < 0.35 * e.elite) { const c = ELITE_RANKS[e.elite].col, a = Math.random() * 6.28; emit(e.x + Math.cos(a) * e.r * 1.2, e.y + 0.1, e.z + Math.sin(a) * e.r * 1.2, 1, e.raged ? [1, 0.15, 0.1] : c, { speed: 0.3, up: 1.6, grav: 0, life: 1.0, size: 0.16 }); }
     if (!G.paused && e.element && Math.random() < (e.evolved ? 0.3 : 0.08)) emit(e.x, e.y + 0.5 + Math.random() * e.r * 2, e.z, 1, EL[e.element].col, { spread: e.r * 2, speed: 0.3, up: 1, grav: -0.5, life: 0.9, size: 0.1, boost: 2.5 });

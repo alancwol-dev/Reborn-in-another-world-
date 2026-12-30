@@ -3,8 +3,8 @@
 //  hits and random affixes that change how they fight.
 // ============================================================================
 const ELITE_RANKS = {
-  1: { name: 'Elite', hp: 3.2, atk: 1.55, def: 1.35, xp: 3, gold: 3, lv: 3, scale: 1.3, affixes: 1, col: [1, 0.78, 0.25], icon: '💀' },
-  2: { name: 'Champion', hp: 6.5, atk: 2.0, def: 1.6, xp: 7, gold: 7, lv: 5, scale: 1.5, affixes: 2, col: [1, 0.3, 0.2], icon: '👑' },
+  1: { name: 'Elite', hp: 2.3, atk: 1.25, def: 1.35, xp: 3, gold: 3, lv: 3, scale: 1.3, affixes: 1, col: [1, 0.78, 0.25], icon: '💀' },
+  2: { name: 'Champion', hp: 3.8, atk: 1.45, def: 1.6, xp: 7, gold: 7, lv: 5, scale: 1.5, affixes: 2, col: [1, 0.3, 0.2], icon: '👑' },
 };
 const ELITE_AFFIXES = {
   mighty: { name: 'Mighty', icon: '💪', desc: 'Hits 30% harder.' },
@@ -14,21 +14,26 @@ const ELITE_AFFIXES = {
   frenzied: { name: 'Frenzied', icon: '⚡', desc: 'Attacks far more often.' },
   enraged: { name: 'Enraged', icon: '😡', desc: 'Goes berserk below 35% health.' },
   thorns: { name: 'Thorned', icon: '🌵', desc: 'Reflects some damage back at attackers.' },
+  volatile: { name: 'Volatile', icon: '💥', desc: 'Explodes shortly after dying.' },
+  warding: { name: 'Warding', icon: '🔷', desc: 'Regularly shields itself for a few seconds. Wait it out.' },
+  stormcaller: { name: 'Stormcaller', icon: '🌩️', desc: 'Calls strikes down on your position.' },
+  mired: { name: 'Miring', icon: '🟣', desc: 'Leaves harmful pools on the ground.' },
   regen: { name: 'Regenerating', icon: '💚', desc: 'Regenerates health when not being hit.' },
 };
-const AFFIX_IDS = Object.keys(ELITE_AFFIXES);
+const AFFIX_IDS = Object.keys(ELITE_AFFIXES), AFFIX_LATE = ['volatile', 'warding', 'stormcaller', 'mired'];
 
 function rollEliteRank(M, lv, opt) {
   if (opt === 2) return 2;
   if (opt === true || opt === 1) return 1;
-  if (opt === false || M.passive || lv < 3) return 0;
+  if (opt === false || M.passive || lv < 6) return 0;
   const D = DIFF();
   if (Math.random() >= D.elite) return 0;
   const champCh = lv >= 15 ? (D === DIFFICULTY.nightmare ? 0.35 : D === DIFFICULTY.hard ? 0.25 : 0.18) : 0;
   return Math.random() < champCh ? 2 : 1;
 }
-function rollAffixes(rank) {
-  const pool = AFFIX_IDS.slice(), out = [];
+function rollAffixes(rank, lv = 1) {
+  const pool = AFFIX_IDS.filter(a => lv >= 12 || !AFFIX_LATE.includes(a)), out = [], f = (typeof G !== 'undefined' && G.dun && G.dun.floor) || 0;
+  if (f >= 40) out.push(pool.splice(pool.indexOf(AFFIX_LATE[(Math.random() * 4) | 0]), 1)[0]);   // deep elites always bring a trick
   for (let i = 0; i < ELITE_RANKS[rank].affixes; i++) out.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
   return out;
 }
@@ -73,7 +78,7 @@ function eliteTick(e, dt) {
     if (d > 0 && !(src && src.visual)) {
       if (src && src.affix && src.affix.includes('vampiric') && !src.dead) { src.hp = Math.min(src.maxHp, src.hp + d * 0.4); if (Math.random() < 0.4) emit(src.x, src.y + 1, src.z, 6, [0.9, 0.1, 0.15], { speed: 1.5, up: 2, life: 0.6 }); }
       if (tgt && tgt.affix && tgt.affix.includes('thorns') && !tgt.mirror && src && !opt.thorns && (src === P || src.pet || src.kind === 'remote') && !src.dead)
-        _applyHit(tgt, src, d * 0.15, { element: 'none', noCrit: true, thorns: true });
+        _applyHit(tgt, src, src === P ? Math.min(d * 0.15, pStats().maxHp * 0.012) : d * 0.1, { element: 'none', noCrit: true, thorns: true });
     }
     return d;
   };

@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.15';
+const GAME_VERSION = '1.16';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -161,6 +161,7 @@ Object.assign(UI, {
     row('🌲 Ambience', 'Wind, birds, crickets, water, town bustle, campfires.', vol('volAmb', 0.7));
     row('🖱️ Menu sounds', '', vol('volUi', 0.6));
     d.appendChild(h('h3', '', '🎮 Display & controls'));
+    row('🧍 Character detail', 'High: sculpted muscles, faces, fur, hair and layered outfits. Medium: lighter version for older phones. Classic: the original simpler models.', cycle([['high', 'High'], ['medium', 'Medium'], ['classic', 'Classic']], SETTINGS.charDetail || 'high', v => { SETTINGS.charDetail = v; saveSettings(); if (P && G.started) { makePlayerModel(); for (const k in NET.remote) { const r = NET.remote[k]; if (r && r.proxy) r.proxy.key = null; } } }));
     row('💢 Screen shake', '', cycle([[true, 'On'], [false, 'Off']], SETTINGS.shake, v => { SETTINGS.shake = v; saveSettings(); }));
     row('🔢 Damage numbers', '', cycle([[true, 'On'], [false, 'Off']], SETTINGS.dmgNums, v => { SETTINGS.dmgNums = v; saveSettings(); }));
     row('☠️ Enemy status attacks', 'Poison, bleeding, burning, chill and freeze from enemy hits.', cycle([['on', 'On'], ['mild', 'Mild'], ['off', 'Off']], SETTINGS.afflict || 'on', v => { SETTINGS.afflict = v; saveSettings(); }));

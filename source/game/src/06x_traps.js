@@ -32,9 +32,9 @@ function genTraps(D, f, F, mode) {
   const cells = [];
   for (let i = 1; i < DN - 1; i++) for (let j = 1; j < DN - 1; j++) if (isF(i, j) && !banned(i, j)) { const r = inRoom(i, j); if (r && r.arena) continue; cells.push({ i, j, cor: !r }); }
   // which kinds this depth allows, weighted by theme
-  const tw = TRAP_THEME[D.theme] || {}, kinds = Object.keys(TRAP_KINDS).filter(k => (f >= TRAP_KINDS[k].from || (tw[k] >= 2 && f >= Math.ceil(TRAP_KINDS[k].from / 2))) && !(mode === 'mild' && k === 'pit'));
-  const pick = (cor) => { const ks = kinds.filter(k => cor || (k !== 'flame' && k !== 'gas')); let tot = 0; const w = ks.map(k => (tot += (tw[k] || 1) * (k === 'pit' ? 0.5 : 1))); const x = rnd() * tot; return ks[w.findIndex(v => x < v)]; };
-  let n = F.boss ? 2 + Math.floor(f / 25) : Math.min(20, 3 + Math.floor(f * 0.22));
+  const tw = TRAP_THEME[dunStyleKey(D, f)] || TRAP_THEME[D.theme] || {}, nk = {}, kinds = Object.keys(TRAP_KINDS).filter(k => (f >= TRAP_KINDS[k].from || (tw[k] >= 2 && f >= Math.ceil(TRAP_KINDS[k].from / 2))) && !(mode === 'mild' && (k === 'pit' || k === 'warp' || k === 'alarm')));
+  const pick = (cor) => { const ks = kinds.filter(k => { const at = TRAP_KINDS[k].at || (k === 'flame' || k === 'gas' || k === 'dart' ? 'cor' : 'any'); return at === 'any' || (at === 'cor') === !!cor; }); let tot = 0; const w = ks.map(k => (tot += (tw[k] || 1) * (k === 'pit' || k === 'warp' ? 0.5 : 1) / (1 + (nk[k] || 0) * 1.5))); const x = rnd() * tot; return ks[w.findIndex(v => x < v)]; };
+  let n = F.boss ? 2 + Math.floor(f / 20) : Math.min(30, 4 + Math.floor(f * 0.32));
   if (mode === 'mild') n = Math.ceil(n * 0.6);
   let pits = 0;
   const used = [];
@@ -42,7 +42,7 @@ function genTraps(D, f, F, mode) {
     const c = cells[(rnd() * cells.length) | 0];
     if (F.boss && !c.cor) continue;                          // boss floors: traps guard the approach only
     if (used.some(u => !far(u.i, u.j, c.i, c.j, 2.6))) continue;
-    let k = F.boss ? (f >= 5 ? 'flame' : 'spike') : pick(c.cor); if (!k) break;
+    let k = F.boss ? ['flame', 'pend', 'crush', 'tesla'].filter(q => f >= TRAP_KINDS[q].from && !(nk[q] > 1))[(rnd() * 4) | 0] || 'flame' : pick(c.cor); if (!k) break;
     if (k === 'pit' && pits >= 1 + (f >= 40 ? 1 : 0)) continue;
     const T = { k, i: c.i + 0.5, j: c.j + 0.5, ph: rnd() * 6 };
     if (k === 'flame' || k === 'gas') {
@@ -63,6 +63,10 @@ function genTraps(D, f, F, mode) {
       if (isF(...step(lo - 1)) || isF(...step(hi + 1))) continue;           // must end in walls on both sides
       T.dart = { ax, a: (ax === 'x' ? c.i : c.j) + lo, b: (ax === 'x' ? c.i : c.j) + hi + 1 };   // wall faces, in cells
     }
+    if (TRAP_KINDS[k].at && !trapPlace(T, c, { isF, inRoom, rnd, F })) continue;
+    if ((k === 'wheel' || k === 'saw' || k === 'tar') && used.some(u => !far(u.i, u.j, c.i, c.j, k === 'tar' ? 3 : 3.6))) continue;
+    if (k === 'alarm' && nk.alarm > 1 || k === 'wheel' && nk.wheel > 1) continue;
+    nk[k] = (nk[k] || 0) + 1;
     if (k === 'pit') pits++;
     used.push(c); out.traps.push(T);
   }
@@ -273,7 +277,7 @@ function trapDisarm(t) {
   } else {
     UI.msg(`Your hand slips — the ${TRAP_KINDS[t.k].name.toLowerCase()} goes off!`, '#ff9a9a');
     if (t.k === 'pit') { P.x = t.x; P.z = t.z; pitFall(t); }
-    else { trapFire(t); if (t.k !== 'frost') t.tt = 0.39; }
+    else { trapFire(t); if (t.k === 'spike' || t.k === 'dart') t.tt = 0.39; }
   }
 }
 function leverPull(l) {
@@ -343,7 +347,7 @@ const stairsSealed = () => DUNM && DUNM.levers && DUNM.levers.length && DUNM.lev
       if (dist2(t.x, t.z, target[0], target[2]) > 70 * 70) continue;
       if (t.k === 'spike' && t.ext > 0) R.drawMesh(M.spikes, M4.trs(t.x, y - 0.75 + t.ext * 0.78, t.z, 0, 0, 0, 1, 1, 1));
       if (t.k === 'pit' && t.open) R.drawMesh(M.hole, M4.trs(t.x, y, t.z, 0, 0, 0, 1, 1, 1));
-      if (!shadow && t.found && !t.disarmed && !t.open) { const s = t.k === 'flame' || t.k === 'gas' ? 1.05 : t.k === 'frost' ? 1.25 : 1.2, p = 0.75 + Math.sin(R.time * 4 + t.x) * 0.25; R.drawMesh(M.ring, M4.trs(t.x, y, t.z, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); if (t.px != null) R.drawMesh(M.ring, M4.trs(t.px, y, t.pz, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); }
+      if (!shadow && t.found && !t.disarmed && !t.open && !TRAP_KINDS[t.k].noRing) { const s = t.k === 'flame' || t.k === 'gas' ? 1.05 : t.k === 'frost' ? 1.25 : 1.2, p = 0.75 + Math.sin(R.time * 4 + t.x) * 0.25; R.drawMesh(M.ring, M4.trs(t.x, y, t.z, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); if (t.px != null) R.drawMesh(M.ring, M4.trs(t.px, y, t.pz, 0, 0, 0, s, 1, s), null, [p * 0.6, p * 0.06, p * 0.02]); }
     }
     for (const l of DUNM.levers || []) {
       if (l.pulled && (l.anim || 0) < 1) l.anim = Math.min(1, (l.anim || 0) + 0.06);

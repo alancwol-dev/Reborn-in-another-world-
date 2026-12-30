@@ -15,7 +15,7 @@ function partyLevel(x, z) {
 function scaledLevel(x, z) {
   const area = areaLevel(x, z), pl = partyLevel(x, z), d = Math.sqrt(x * x + z * z);
   if (d < 60 && pl < 5) return Math.min(area, 2);              // gentle start near the clearing
-  return clamp(Math.max(area, pl - 1 + Math.floor(Math.random() * 3)), 1, 99);
+  return clamp(Math.max(area, pl - (pl < 12 ? 2 : 1) + Math.floor(Math.random() * 3)), 1, 99);
 }
 
 // ---------------- humanoid enemies & bosses ----------------
@@ -24,10 +24,12 @@ const BANDIT_HAIR = [0x2a1a10, 0x4a2e1a, 0x6a4a2a, 0x1a1a1a, 0x8a6a3a, 0xa04020]
 function buildEnemyModel(type, element, evolved = false, opts = {}) {
   const M = MONSTERS[type];
   if (!M.humanoid) return buildMonster(type, element, evolved);
+  // humanoid foes use the hero-quality body: six looks per kind, each built once and shared
+  if (typeof skinnedRig === 'function' && !opts.raw) { const look = 1 + ((opts.seed || (Math.random() * 1e6) | 0) % 6); return skinnedRig(['h', type, look, hdQ()].join('|'), null, () => buildEnemyModel(type, element, evolved, { seed: look * 7919, raw: 1 })); }
   const r = mulberry(opts.seed || (Math.random() * 1e6) | 0), fem = r() < 0.3;
   const t = M.armorTier || 1;
   const m = buildHumanoid({
-    cls: M.cls || (M.weapon === 'bow' ? 'archer' : 'fighter'), fem, skin: M.skin ?? BANDIT_SKINS[(r() * 5) | 0], hair: M.hair ?? BANDIT_HAIR[(r() * 6) | 0], hairStyle: M.bald ? 0 : (r() * 4) | 0, eye: 0x4a3a2a,
+    hd: 'lite', cls: M.cls || (M.weapon === 'bow' ? 'archer' : 'fighter'), fem, skin: M.skin ?? BANDIT_SKINS[(r() * 5) | 0], hair: M.hair ?? BANDIT_HAIR[(r() * 6) | 0], hairStyle: M.bald ? 0 : (r() * 4) | 0, eye: 0x4a3a2a,
     outfit: M.outfit, outfit2: M.outfit2, accent: 0x8a7a5a, hat: M.hat, cape: M.cape, race: 'human',
     armor: t >= 2 ? { body: t, head: t >= 3 ? t : undefined, feet: 1 } : { feet: 0 }, weapon: M.weapon, weaponTier: Math.max(1, t), shield: M.shield ? Math.max(1, t) : undefined,
   });
@@ -41,7 +43,8 @@ function animEnemy(e) {
 function bossStats(B, lv) {
   const st = monStats(B.type, lv, false, true);
   const big = MONSTERS[B.type].humanoid ? 0.8 : 1;
-  return { maxHp: Math.round(st.maxHp * 22 * big), atk: st.atk * 2.1, def: st.def * 1.6, xp: Math.round(st.xp * 18) };
+  return { maxHp: Math.round(st.maxHp * lerp(20, 13, clamp((lv - 20) / 50, 0, 1)) * big), atk: st.atk * lerp(2.1, 1.15, clamp((lv - 25) / 75, 0, 1)),   // deep bosses rely on mechanics, not on swings
+    def: st.def * 1.6, xp: Math.round(st.xp * 18) };
 }
 function makeBoss(B, lv, nid) {
   const e = spawnMonster(B.type, B.x, B.z, lv, B.element, 'enemy', { elite: false, nid });

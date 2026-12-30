@@ -6,7 +6,7 @@
 
 // ---------------- difficulty curve ----------------
 // floor 1 is gentle (Lv ~3); every floor is harder: floor 50 ≈ Lv 63, floor 70 ≈ Lv 92, floor 100 ≈ Lv 140
-dunLv = (D, f) => Math.round(2 + f * 1.05 + f * f * 0.0035 + (D.idx % 3));
+dunLv = (D, f) => Math.round(2 + f * 1.05 + f * f * 0.002 + (D.idx % 3));
 // first floors are softer still, the deepest ones meaner
 function dunToughness(f) { return f <= 8 ? 0.5 + f * 0.0625 : f > 30 ? 1 + (f - 30) * 0.01 : 1; }
 {

@@ -2,6 +2,30 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.16 — 30 December 2026
+
+### Added
+- **Remade characters:** all five classes have sculpted faces, layered hair, hands with fingers and detailed outfits. A new **Character detail** setting has High, Medium and Classic.
+- **Remade creatures:** every monster, pet and mount has a new surface. Wolves, bears and yetis have real fur; serpents and drakes have scales; spiders and beetles have glossy shells; birds are feathered. Bandits and other human enemies use the new character models.
+- **Remade dungeons:** all fourteen dungeon styles are rebuilt with detailed stone, ice, lava and marble, coloured lighting, lit archways, dressed pillars and their own set pieces.
+- **Spider nests:** four new dungeons beneath dark spider groves, smothered in webbing, with slime pools, egg sacs and hidden treasure.
+- **Twelve new traps:** sawblades, tar pits, root snares, swinging axes, crushers, alarm bells, gargoyles, rolling boulders, blast runes, lightning pylons, warp glyphs and fire wheels. Deeper floors hold more traps.
+- **Living world:** rivers, spider groves, desert oases, icy ravines and jagged peaks, with squirrels, birds, frogs, lizards and fish. New monsters: Broodling, Web Weaver, Tarantula and Frost Wyvern.
+- **Taverns** in every city, with drinks, daily specials, rumours and dice. Shop signs now swing in the wind.
+- **Boss mechanics:** dungeon guardians and world bosses fight with a rotation of seven mechanics that grows with depth, plus Ward Crystal phases from floor 30.
+- **Omens:** from floor 12, most floors have a rule that changes how you fight there.
+- **Four new elite affixes:** Volatile, Warding, Stormcaller and Miring.
+
+### Changed
+- **Gentler start:** below level 10, monsters are weaker, attack less often and give more warning. New characters start with 6 health potions. **Second Wind** saves you from a killing blow once every four minutes below level 8.
+- **Harder depths, not bigger health bars:** bosses, elites and high-level monsters have less health and armour than before. Deep fights are now about avoiding mechanics.
+- Hard and Nightmare raise boss mechanics and damage more, and monster health less.
+- Summoners' own attacks are stronger.
+- The Beastmaster's whip is now a braided lash that hangs, trails and cracks.
+
+### Fixed
+- Monsters appear faster after the first of each kind, because their models are now reused.
+
 ## v1.15 — 16 December 2026
 
 ### Changed

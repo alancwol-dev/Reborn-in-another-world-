@@ -367,10 +367,10 @@ const REALM_LEVELS = [
 
 // ---------------- difficulty ----------------
 const DIFFICULTY = {
-  story: { name: 'Story', desc: 'Relaxed. Weaker monsters, generous drops.', hp: 0.7, dmg: 0.65, mat: 1.25, book: 1.3, gold: 1.2, xp: 1.0, lvl: 0, elite: 0.02 },
+  story: { name: 'Story', desc: 'Relaxed. Weaker monsters, slower boss mechanics, generous drops.', mech: 0.7, hp: 0.7, dmg: 0.65, mat: 1.25, book: 1.3, gold: 1.2, xp: 1.0, lvl: 0, elite: 0.02 },
   normal: { name: 'Normal', desc: 'The intended balance.', hp: 1, dmg: 1, mat: 1, book: 1, gold: 1, xp: 1, lvl: 0, elite: 0.04 },
-  hard: { name: 'Hard', desc: 'Tougher, hard-hitting monsters. Materials and skill books are scarcer.', hp: 1.6, dmg: 1.3, mat: 0.7, book: 0.6, gold: 0.9, xp: 1.15, lvl: 2, elite: 0.07 },
-  nightmare: { name: 'Nightmare', desc: 'Brutal. Huge enemy health, very rare materials and books, more elites.', hp: 2.4, dmg: 1.7, mat: 0.5, book: 0.35, gold: 0.8, xp: 1.3, lvl: 5, elite: 0.12 },
+  hard: { name: 'Hard', desc: 'Hard-hitting monsters, and bosses learn their mechanics sooner. Materials and skill books are scarcer.', mech: 1.4, hp: 1.2, dmg: 1.35, mat: 0.7, book: 0.6, gold: 0.9, xp: 1.15, lvl: 2, elite: 0.07 },
+  nightmare: { name: 'Nightmare', desc: 'Brutal. Bosses use their full playbook early, everything hits like a cart, more elites, very rare materials and books.', mech: 2, hp: 1.45, dmg: 1.8, mat: 0.5, book: 0.35, gold: 0.8, xp: 1.3, lvl: 5, elite: 0.12 },
 };
 function DIFF() { return DIFFICULTY[(typeof P !== 'undefined' && P && P.difficulty) || 'normal'] || DIFFICULTY.normal; }
 

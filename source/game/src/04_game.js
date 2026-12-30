@@ -19,7 +19,7 @@ function newPlayer(name, cls, look, skillIds) {
     x: 0, z: 0, y: 0, rot: 0, invuln: 0, atkCd: 0, attackT: 0, phase: 0, walk: 0, dash: null, combatT: 0, petUid: 1,
   };
   skillIds.forEach((id, i) => { p.skills[id] = { lv: 1, xp: 0 }; p.slots[i] = id; });
-  addItem(p, 'hp_potion', 3); addItem(p, 'mp_potion', 2);
+  addItem(p, 'hp_potion', 6); addItem(p, 'mp_potion', 2);
   if (cls === 'beastmaster') addItem(p, 'beast_treat', 2);
   return p;
 }
@@ -30,7 +30,7 @@ function pStats(p = P) {
   const bf = { str: 0, def: 0, crit: 0, aspd: 0, spd: 0, shield: 0 };
   for (const b of p.buffs) for (const k in b.v) bf[k] = (bf[k] || 0) + b.v[k];
   const C = p.cls;
-  let atk = wAtk + (C === 'fighter' ? s.str * 2 : C === 'archer' ? s.agi * 1.6 + s.str * 0.5 : C === 'mage' ? s.int * 2.2 : s.str * 1.5 + s.int * 0.5 + s.agi * 0.5);
+  let atk = wAtk + (C === 'fighter' ? s.str * 2 : C === 'archer' ? s.agi * 1.6 + s.str * 0.5 : C === 'mage' ? s.int * 2.2 : C === 'summoner' ? s.int * 1.7 + s.str * 0.6 + s.agi * 0.3 : s.str * 1.5 + s.int * 0.5 + s.agi * 0.5);
   atk *= 1 + bf.str;
   return {
     ...s, atk, def: (def + s.vit * 0.5) * (1 + bf.def), maxHp: Math.round(40 + s.vit * 12 + p.lv * 4), maxMp: Math.round(20 + s.int * 8 + p.lv * 2),
@@ -94,8 +94,12 @@ function itemValue(it) { if (it.id && ITEMS[it.id]) return ITEMS[it.id].value; i
 function monStats(type, lv, evolved, wild = false) {
   const M = MONSTERS[type], ev = 1 + 0.6 * evoStage(evolved), D = wild ? DIFF() : DIFFICULTY.normal;
   // growth outpaces linear so high-level players still meet a fair fight
-  const L = lv - 1, hpG = 1 + 0.32 * L + 0.0045 * L * L, atkG = 1 + 0.21 * L + 0.003 * L * L, defG = 1 + 0.16 * L + 0.002 * L * L;
-  return { maxHp: Math.round(M.hp * hpG * ev * D.hp), atk: M.atk * atkG * ev * D.dmg, def: M.def * defG * ev, xp: Math.round(M.xp * (1 + 0.3 * L) * D.xp) };
+  const L = lv - 1, atkG = 1 + 0.21 * L + 0.003 * L * L, defG = 1 + 0.16 * L + 0.002 * L * L, hpOld = 1 + 0.32 * L + 0.0045 * L * L;
+  // wild monsters: soft for the first ten levels; later on they hit harder but are no longer walls of health
+  const hpG = wild ? (1 + 0.32 * L + 0.0014 * L * L) * clamp(0.8 + L * 0.022, 0.8, 1) : hpOld, bite = wild ? clamp(0.62 + L * 0.042, 0.62, 1) * (1 + 0.4 * clamp((lv - 14) / 40, 0, 1)) * (1 - 0.3 * clamp((lv - 90) / 60, 0, 1)) : 1, pay = wild ? Math.pow(hpG / hpOld, lv < 11 ? 0 : 0.8) : 1;
+  // big creatures already start with big numbers: at high level their edge over ordinary ones is evened out
+  const sq = wild ? clamp((lv - 25) / 35, 0, 1) : 0, bHp = M.hp > 120 ? lerp(M.hp, 120 + (M.hp - 120) * 0.35, sq) : M.hp, bAtk = M.atk > 10 ? lerp(M.atk, 10 + (M.atk - 10) * 0.3, sq) : M.atk;
+  return { maxHp: Math.round(bHp * hpG * ev * D.hp), atk: bAtk * atkG * bite * ev * D.dmg, def: M.def * defG * ev * (wild ? 1 - 0.72 * clamp((lv - 55) / 75, 0, 1) : 1), xp: Math.round(M.xp * (1 + 0.3 * L) * pay * D.xp) };
 }
 function monName(type, element, evolved) {
   if (evolved && EVOLUTIONS[type]) return evoName(type, element, evoStage(evolved));
@@ -105,7 +109,7 @@ let _nid = 1;
 function spawnMonster(type, x, z, lv, element, team = 'enemy', opts = {}) {
   const M = MONSTERS[type];
   if (M.passive) { element = null; team = 'neutral'; }
-  const elite = rollEliteRank(M, lv, opts.elite), aff = elite ? (opts.affix || rollAffixes(elite)) : null;
+  const elite = rollEliteRank(M, lv, opts.elite), aff = elite ? (opts.affix || rollAffixes(elite, lv)) : null;
   if (elite) lv += ELITE_RANKS[elite].lv;
   const st = monStats(type, lv, opts.stage || 0, true);
   if (elite) eliteStats(st, elite, aff);
@@ -671,7 +675,7 @@ function updateSpawns(dt) {
   if (Math.abs(x) > WORLD_HALF - 20 || Math.abs(z) > WORLD_HALF - 20 || nearCity(x, z, CITY_R + 14) || x * x + z * z < 400) return;
   const gy = terrainHeight(x, z); if (gy < 0.3) return;
   const b = biomeAt(x, z);
-  let type = pickWeighted(SPAWN_TABLE[b]);
+  let type = pickWeighted((typeof envSpawnTable === 'function' && envSpawnTable(x, z, b)) || SPAWN_TABLE[b]);
   if (night && Math.random() < 0.3) type = 'wisp';
   const passiveT = MONSTERS[type].passive;
   if (passiveT && passive >= 5 * players.length) return; if (!passiveT && hostile >= wantH) return;

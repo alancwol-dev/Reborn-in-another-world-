@@ -44,7 +44,7 @@ const DUN_STYLE_ENV = { crypt: {}, cavern: { fog: [0.04, 0.028, 0.018], grade: [
 // the order a dungeon passes through: its own look first, a shuffled run of the others, the Abyss at the bottom
 function dunStrata(D) {
   if (D._strata) return D._strata;
-  const home = D.theme, rnd = mulberry(D.idx * 977 + 5), pool = Object.keys(DUN_THEMES).concat(Object.keys(DUN_STYLE_X)).filter(k => k !== home && k !== 'void');
+  const home = D.theme, rnd = mulberry(D.idx * 977 + 5), pool = Object.keys(DUN_THEMES).concat(Object.keys(DUN_STYLE_X)).filter(k => k !== home && k !== 'void' && k !== 'nest');
   for (let i = pool.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
   return (D._strata = [home, ...pool.slice(0, 8), 'void']);
 }
@@ -107,7 +107,7 @@ function genFloor(D, f) {
     if (r === start || r.arena) continue;
     if (rest) continue;
     const n = 2 + ((rnd() * 2.5) | 0) + Math.floor(f / 9);
-    for (let k = 0; k < n; k++) { const [type, el] = kinds[(rnd() * kinds.length) | 0]; spawns.push({ i: r.x + 1 + rnd() * (r.w - 2), j: r.z + 1 + rnd() * (r.h - 2), type, el, elite: rnd() < Math.min(0.55, 0.06 + f * 0.007) ? (f >= 15 && rnd() < 0.3 ? 2 : 1) : false }); }
+    for (let k = 0; k < n; k++) { const [type, el] = kinds[(rnd() * kinds.length) | 0]; spawns.push({ i: r.x + 1 + rnd() * (r.w - 2), j: r.z + 1 + rnd() * (r.h - 2), type, el, elite: f > 2 && rnd() < Math.min(0.36, 0.04 + f * 0.005) ? (f >= 15 && rnd() < 0.3 ? 2 : 1) : false }); }
     if (r !== far && rnd() < 0.42) chests.push({ i: r.x + 0.7 + rnd() * (r.w - 1.4), j: r.z + 0.6, rich: rnd() < 0.18 + f * 0.006 });
   }
   while (spawns.length > 24) spawns.splice((rnd() * spawns.length) | 0, 1); // keep floors playable on phones
@@ -128,12 +128,14 @@ function buildFloor(D, f) {
   const col = o => { o.r = o.r || Math.max(o.w || 0, o.d || 0) / 2 + 0.5; cols.push(o); addStatic(o); };
   // floor tiles (each 3x3 m tile is made of 2x2 flagstones of varied tone)
   mb.mat(th.fmat);
-  for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j)) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+  const seamless = th.rich || th.decor === 'nest';
+  if (seamless) for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j)) mb.box(dwx(D, i) + 1.5, y - 0.3, dwz(D, j) + 1.5, 3, 0.3, 3, fc);
+  if (!seamless) for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j)) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
     const k = 0.86 + rnd() * 0.22, chk = th.checker && (i * 2 + a + j * 2 + b) % 2;
     mb.box(dwx(D, i) + 0.75 + a * 1.5, y - 0.3, dwz(D, j) + 0.75 + b * 1.5, 1.47, 0.3, 1.47, (chk ? hexRGB(th.checker) : fc).map(v => v * k));
   }
   // glowing fissures (lava, void light) running across some flagstones
-  if (th.cracks) { mb.mat(0); mb.glow(1.1); for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j) && rnd() < 0.16) {
+  if (th.cracks && !th.rich) { mb.mat(0); mb.glow(1.1); for (let i = 0; i < DN; i++) for (let j = 0; j < DN; j++) if (isF(i, j) && rnd() < 0.16) {
     let cx = dwx(D, i) + 0.4 + rnd() * 2.2, cz = dwz(D, j) + 0.4 + rnd() * 2.2, a = rnd() * 6.28;
     for (let q = 0; q < 3; q++) { const nx = cx + Math.cos(a) * 0.7, nz = cz + Math.sin(a) * 0.7; segm(mb, [cx, y + 0.012, cz], [nx, y + 0.012, nz], 0.05, 0.03, th.cracks, 3, false); cx = nx; cz = nz; a += (rnd() - 0.5) * 1.4; }
   } mb.glow(0); mb.mat(th.fmat); }
@@ -167,9 +169,9 @@ function buildFloor(D, f) {
     if (r.w >= 6 && r.h >= 6) for (const [a, b] of [[r.x + 1, r.z + 1], [r.x + r.w - 1, r.z + 1], [r.x + 1, r.z + r.h - 1], [r.x + r.w - 1, r.z + r.h - 1]]) {
       const [px, pz] = P0(a, b); mb.mat(th.wmat); mb.cyl(px, y, pz, 0.55, 0.5, H, 10, wc.map(v => v * 0.95)); mb.box(px, y, pz, 1.4, 0.4, 1.4, wc.map(v => v * 0.8)); mb.box(px, y + H - 0.4, pz, 1.4, 0.4, 1.4, wc.map(v => v * 0.8)); col({ x: px, z: pz, r: 0.75 });
     }
-    if (th.decor === 'gilded' && !r.arena && r.w >= 4 && r.h >= 4) { const wide = r.w >= r.h, [cx, cz] = P0(r.x + r.w / 2, r.z + r.h / 2), L = (wide ? r.w : r.h) * DCS - 3, Wd = 2; mb.mat(0); mb.box(cx, y + 0.005, cz, wide ? L : Wd, 0.02, wide ? Wd : L, [0.55, 0.08, 0.08]); mb.mat(10); mb.box(cx, y + 0.008, cz, wide ? L + 0.2 : Wd + 0.2, 0.012, wide ? Wd + 0.2 : L + 0.2, [0.85, 0.66, 0.22]); mb.mat(0); }
+    if (th.decor === 'gilded' && !r.arena && r.w >= 4 && r.h >= 4) { const wide = r.w >= r.h, [cx, cz] = P0(r.x + r.w / 2, r.z + r.h / 2), L = (wide ? r.w : r.h) * DCS - 3, Wd = 2; mb.mat(0); mb.box(cx, y + 0.012, cz, wide ? L : Wd, 0.02, wide ? Wd : L, [0.55, 0.08, 0.08]); mb.mat(10); mb.box(cx, y + 0.008, cz, wide ? L + 0.2 : Wd + 0.2, 0.012, wide ? Wd + 0.2 : L + 0.2, [0.85, 0.66, 0.22]); mb.mat(0); }
     if (r === F.start || r.arena) continue;
-    const n = 2 + ((rnd() * 4) | 0);
+    const n = th.rich ? 0 : 2 + ((rnd() * 4) | 0);
     for (let k = 0; k < n; k++) {
       const [x, z] = P0(r.x + 0.8 + rnd() * (r.w - 1.6), r.z + 0.8 + rnd() * (r.h - 1.6)), d = th.decor;
       if (d === 'crypt' || d === 'tomb') {
@@ -214,6 +216,11 @@ function buildFloor(D, f) {
         if (rnd() < 0.5) { const h = 2.8 + rnd() * 1.4; mb.mat(9); mb.cyl(x, y, z, 0.55, 0.18, h, 4, [0.12, 0.1, 0.16]); mb.mat(0); mb.glow(1.3); mb.cyl(x, y + h * 0.35, z, 0.42, 0.36, 0.08, 4, [0.6, 0.26, 1]); mb.cyl(x, y + h * 0.65, z, 0.3, 0.25, 0.08, 4, [0.6, 0.26, 1]); mb.glow(0); col({ x, z, r: 0.6 }); }
         else { mb.mat(0); for (let q = 0; q < 3; q++) { mb.setM(M4.trs(x + (rnd() - 0.5) * 1.4, y + 0.9 + rnd() * 1.3, z + (rnd() - 0.5) * 1.4, rnd() * 3, rnd() * 3, rnd() * 3, 1, 1, 1)); mb.box(0, -0.2, 0, 0.4, 0.4, 0.4, [0.1, 0.08, 0.14]); mb.glow(1.2).box(0, -0.22, 0, 0.3, 0.44, 0.3, [0.6, 0.3, 1]).glow(0); } mb.setM(null); }
         torches.push({ x, z, nx: 0, nz: 0, col: [0.6, 0.3, 1], low: true });
+      } else if (d === 'nest') { // tumbled masonry and black spires, dressed with sacs by the silk pass
+        mb.mat(15); const ln = rnd() < 0.5;
+        if (rnd() < 0.55) { for (let q = 0; q < 4; q++) for (let v = 0; v < 3 - (q > 1 ? q - 1 : 0); v++) { const u = (q - 1.5) * 0.52; mb.box(x + (ln ? u : 0), y + v * 0.42, z + (ln ? 0 : u), 0.52 + rnd() * 0.08, 0.42, 0.62 + rnd() * 0.12, wc.map(c => c * (0.85 + v * 0.12))); } col({ x, z, r: 1 }); (F.sacs = F.sacs || []).push([x + (ln ? 0.5 : 0.75), z + (ln ? 0.75 : 0.5), 1.05]); }
+        else { for (let q = 0; q < 5; q++) { const a = q * 1.3 + rnd(), e = q ? 0.35 + rnd() * 0.3 : 0; mb.cyl(x + Math.cos(a) * e, y - 0.05, z + Math.sin(a) * e, q ? 0.16 : 0.26, 0, q ? 0.6 + rnd() * 0.8 : 1.5 + rnd() * 0.8, 6, wc.map(c => c * 0.7)); } col({ x, z, r: 0.6 }); (F.sacs = F.sacs || []).push([x, z, 0]); }
+        mb.mat(0);
       } else { // grove: roots and glowing mushrooms
         if (rnd() < 0.5) { mb.mat(11); for (let q = 0; q < 3; q++) { const a = rnd() * 6.28; segm(mb, [x, y + 0.6, z], [x + Math.cos(a) * 1.8, y - 0.1, z + Math.sin(a) * 1.8], 0.22, 0.05, [0.4, 0.3, 0.2], 6, false); } mb.mat(0); col({ x, z, r: 0.5 }); }
         else { mb.mat(0); for (let q = 0; q < 3; q++) { const mx = x + (rnd() - 0.5), mz = z + (rnd() - 0.5), h = 0.3 + rnd() * 0.5; mb.cyl(mx, y, mz, 0.05, 0.06, h, 6, [0.9, 0.88, 0.8]); mb.glow(0.7).sphere(mx, y + h, mz, 0.22, 0.1, 0.22, 8, [0.4, 0.9, 1]).glow(0); } torches.push({ x, z, nx: 0, nz: 0, col: [0.4, 0.9, 1], low: true }); }
@@ -242,7 +249,7 @@ function buildFloor(D, f) {
   mb.mat(0); mb.glow(0.9).box(ux, y + 1.5, uz + 2.15, 2.0, 1.6, 0.08, [0.95, 0.9, 0.72]).glow(0); // daylight from the stairwell
   col({ x: ux, z: uz + 1.05, w: 3, d: 2.3 });
   // chests
-  const chests = F.chests.map(c => ({ x: dwx(D, c.i), z: dwz(D, c.j), rich: c.rich, opened: false }));
+  const chests = F.chests.map(c => ({ x: dwx(D, c.i), z: dwz(D, c.j), rich: c.rich, hidden: c.hidden, opened: false }));
   for (const c of chests) { bakeChest(mb, c.x, y, c.z, 0, c.rich); col({ x: c.x, z: c.z, r: 0.6 }); }
   const mesh = mb.build();
   return { F, mesh, cols, torches: torches.map(t => ({ x: t.x + t.nx * 0.2, y: y + (t.low ? 0.8 : 3.1), z: t.z + t.nz * 0.2, r: t.low ? 7 : 10, c: t.col || th.torch, i: t.low ? 0.9 : 1.35 })),
@@ -265,7 +272,7 @@ function spawnFloorMonsters(D, f) {
     const B = { id: `dun_${D.idx}_${f}`, biome: 'dungeon', type, element: el, name: `${name} (Floor ${f})`, scale: MONSTERS[type].humanoid ? 1.4 : 2.0 + Math.min(f, 100) / 100, x: bx, z: bz, dungeon: true };
     const e = makeBoss(B, dunLv(D, f) + 3); e.dun = true; e.homeX = bx; e.homeZ = bz;
     // bosses of deep floors bring guards
-    for (let k = 0; k < Math.floor(f / 15); k++) { const [t2, e2] = F.kinds[k % F.kinds.length]; const g = spawnMonster(t2, bx + (k % 2 ? 6 : -6), bz + 5, dunLv(D, f), e2, 'enemy', { elite: 1 }); g.dun = true; g.homeX = g.x; g.homeZ = g.z; }
+    for (let k = 0; k < (f >= 40 ? 1 : 0); k++) { const [t2, e2] = F.kinds[k % F.kinds.length]; const g = spawnMonster(t2, bx + (k % 2 ? 6 : -6), bz + 5, dunLv(D, f), e2, 'enemy', { elite: false }); g.dun = true; g.homeX = g.x; g.homeZ = g.z; }
   }
 }
 function enterFloor(f) {
