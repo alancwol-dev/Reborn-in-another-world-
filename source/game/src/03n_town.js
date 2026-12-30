@@ -1,0 +1,62 @@
+// ============================================================================
+//  TOWNSFOLK WARDROBE — sculpted people for the streets: dresses, aprons,
+//  waistcoats, long coats, shawls and robes, with straw hats, caps, scarves,
+//  spectacles, flowers and beards. The detailed body is only used up close;
+//  further away the simple one stands in, so busy towns stay smooth.
+// ============================================================================
+const townHash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+const TOWN_ROLE_STYLE = { weapon: 'smith', armor: 'smith', carpenter: 'smith', inn: 'apron', tavern: 'apron', general: 'apron', potion: 'robe', magic: 'robe', guild: 'coat', estate: 'coat', petshop: 'vest', stable: 'vest', arena: 'vest', merchant: 'coat' };
+function townLook(n) {
+  const r = mulberry(townHash(n.city.id + ':' + n.role + ':' + n.name)), L = n.look, fem = L.fem, pick = a => a[(r() * a.length) | 0], biome = n.city.biome;
+  L.town = TOWN_ROLE_STYLE[n.role] || (fem ? pick(['dress', 'dress', 'apron', 'shawl', 'vest', 'coat']) : pick(['vest', 'vest', 'coat', 'apron', 'tunic', 'robe']));
+  L.accent = L.accent ?? pick([0xd8b04a, 0xb0b4bc, 0xc87a3a, 0x9ac0a0]); L.cloth2 = pick([0xe8e0cc, 0xd8c8a0, 0x9ab0c0, 0xc89a80, 0xa8b890, 0x7a5a6a]);
+  L.beard = !fem && r() < 0.4; L.specs = r() < 0.16; L.build = 0.93 + r() * 0.13 + (fem ? 0 : 0.03);
+  if (r() < 0.14 && n.race === 'human' && L.hat !== 'wizard') L.hair = pick([0xd8d8dc, 0xb8b8be]);   // elders
+  L.head2 = L.hat ? null : n.race !== 'human' ? (r() < 0.25 ? 'flower' : null) : biome === 'snow' ? pick(['furcap', 'furcap', 'scarf', null]) : biome === 'desert' ? pick(['turban', 'scarf', 'straw', null]) : pick(['straw', 'cap', 'scarf', fem ? 'flower' : 'cap', null, null, null]);
+  if (n.role === 'weapon' || n.role === 'armor') L.head2 = null;
+  L.warm = biome === 'snow';
+}
+function townHips(m, o, HR, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), st = o.town, { NU, DENS, out, acc } = C, E = HD.evalr([[0.95, 0.285, 0.2, 0.2], [0.2, 0.42, 0.33, 0.33]], {});
+  if (st === 'dress' || st === 'shawl') { C.skirt(0.99, 0.1, 0.27, 0.42, out, { folds: 12, amp: 0.055, nu: NU * 3, trim: (pt, u, v, c) => v > 0.94 ? c2 : v > 0.88 && v < 0.91 ? c2 : c }); C.skirt(0.12, 0.05, 0.4, 0.42, c2, { folds: 14, amp: 0.05, nu: NU * 3, nv: 2 }); }
+  if (st === 'robe') { C.skirt(0.98, 0.0, 0.28, 0.44, out, { folds: 11, amp: 0.045, nu: NU * 3, trim: (pt, u, v, c) => v > 0.93 ? acc : v > 0.9 ? HD.sh(c, 0.7) : c }); for (const s of [-1, 1]) HD.tube(m, HD.path([s * 0.07, 0.9, 0.19], [s * 0.05, -1, 0.05], 0.4, 5), t => 0.018, c2, 5); }
+  if (st === 'coat') { C.skirt(0.98, 0.34, 0.285, 0.38, HD.sh(out, 0.88), { folds: 7, amp: 0.05, nu: NU * 2, th0: 0.36, th1: 5.92, trim: (pt, u, v, c) => u < 0.03 || u > 0.97 || v > 0.95 ? acc : c }); }
+  if (st === 'apron' || st === 'smith') { const ac = st === 'smith' ? [0.36, 0.23, 0.14] : c2; if (C.fem && st === 'apron') C.skirt(0.99, 0.14, 0.265, 0.4, out, { folds: 11, amp: 0.05, nu: NU * 3 });
+    HD.surf(m, C.fem && st === 'apron' ? HD.evalr([[0.96, 0.3, 0.22, 0.22], [0.25, 0.42, 0.33, 0.33]], {}) : HD.evalr([[0.96, 0.29, 0.21, 0.2], [0.42, 0.33, 0.27, 0.24]], {}), { nu: 14, nv: 12, th0: -0.95, th1: 0.95, y0: 0.96, y1: C.fem && st === 'apron' ? 0.28 : 0.44, paint: hdPaint(ac, { noise: 0.08, fn: (pt, u, v, c) => u < 0.04 || u > 0.96 || v > 0.95 ? HD.sh(c, 0.75) : c }) });
+    const p = E(0.35, 0.72).p; m.rbox(0, 0.66, p[2] + 0.012, 0.2, 0.13, 0.025, HD.sh(ac, 0.88), 0.4, 2);
+    if (st === 'smith') { m.mat(10); HD.tube(m, [[0.06, 0.72, p[2] + 0.035], [0.06, 0.9, p[2] + 0.02]], 0.012, [0.6, 0.6, 0.62], 5); m.rbox(0.06, 0.88, p[2] + 0.02, 0.1, 0.045, 0.045, [0.4, 0.4, 0.42], 0.3, 2); m.mat(0); } }
+}
+function townTorso(m, o, TRS, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), st = o.town, { NU, out, acc, fem } = C, B = C.torsoB.map(b => ({ ...b, amt: b.amt * (fem ? 0.85 : 0.45) })), leather = [0.38, 0.25, 0.15];
+  const over = (off, col, th0, y0, y1, fn) => HD.surf(m, HD.evalr(TRS, { bumps: B, off }), { nu: NU + 8, nv: 12, th0, th1: 6.2832 - th0, y0, y1, paint: hdPaint(col, { noise: 0.07, fn }) }), buttons = (n, y0, y1, off, x = 0) => { const e = HD.evalr(TRS, { bumps: B, off }); m.mat(10); for (let k = 0; k < n; k++) { const p = e(x, y0 + (y1 - y0) * k / (n - 1)).p; m.sphere(p[0], p[1], p[2], 0.013, 0.013, 0.008, 7, acc); } m.mat(0); };
+  // shirt collar
+  HD.part(m, [[1.42, 0.12, 0.1, 0.1], [1.5, 0.088, 0.084, 0.088]], { nu: NU + 6, dens: 40, off: 0.012, paint: hdPaint(c2, { noise: 0.04 }) });
+  if (st === 'vest') { over(0.02, HD.sh(c2, 0.6), 0.16, 0.92, 1.4, (pt, u, v, c) => u < 0.03 || u > 0.97 ? HD.sh(c, 1.35) : c); buttons(4, 1.0, 1.24, 0.02, 0.17); const e = HD.evalr(TRS, { bumps: B, off: 0.028 }), p = []; for (let i = 0; i <= 8; i++) { const t = i / 8; p.push(e(0.2 + t * 0.6, 1.06 - Math.sin(t * 3.14) * 0.035).p); } m.mat(10); HD.tube(m, p, 0.004, [0.85, 0.68, 0.25], 4); m.mat(0); }
+  if (st === 'coat') { over(0.032, HD.sh(out, 0.88), 0.3, 0.9, 1.44, (pt, u, v, c) => u < 0.04 || u > 0.96 ? acc : c); over(0.014, HD.sh(c2, 0.8), 0.06, 0.92, 1.38, null); buttons(5, 0.98, 1.3, 0.016); for (const s of [-1, 1]) { const e = HD.evalr(TRS, { bumps: B, off: 0.045 }); HD.surf(m, e, { nu: 4, nv: 6, th0: s > 0 ? 0.26 : -0.6, th1: s > 0 ? 0.6 : -0.26, y0: 1.16, y1: 1.43, col: HD.sh(out, 1.1) }); } }
+  if (st === 'apron' || st === 'smith') { const ac = st === 'smith' ? [0.36, 0.23, 0.14] : c2, e = HD.evalr(TRS, { bumps: B, off: 0.026 }); HD.surf(m, e, { nu: 12, nv: 10, th0: -0.72, th1: 0.72, y0: 0.93, y1: 1.3, paint: hdPaint(ac, { noise: 0.08, fn: (pt, u, v, c) => u < 0.05 || u > 0.95 || v > 0.93 ? HD.sh(c, 0.75) : c }) }); for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 5; i++) p.push(e(s * (0.6 - i * 0.02), 1.29 + i * 0.034).p); HD.tube(m, p, 0.013, HD.sh(ac, 0.75), 4, 0.4); } }
+  if (st === 'dress') { const e = HD.evalr(TRS, { bumps: B, off: 0.02 }); HD.surf(m, e, { nu: NU + 8, nv: 8, y0: 0.93, y1: 1.16, paint: hdPaint(HD.sh(c2, 0.62), { noise: 0.05 }) }); for (let k = 0; k < 4; k++) { const y = 0.97 + k * 0.055, a = e(0.11, y).p, b = e(-0.11, y + 0.035).p; HD.tube(m, [a, [0, y + 0.018, Math.max(a[2], b[2]) + 0.006], b], 0.005, c2, 3); } }
+  if (st === 'shawl' || o.warm && st !== 'coat') { const col = o.warm ? HD.mix(c2, [0.5, 0.42, 0.36], 0.4) : HD.sh(c2, 0.85), E = HD.evalr([[1.52, 0.125, 0.105, 0.11], [1.45, 0.29, 0.16, 0.17], [1.36, 0.42, 0.2, 0.22], [1.2, 0.45, 0.22, 0.27]], { ripple: { n: 9, amp: 0.05, y0: 1.2, y1: 1.45, top: true, wob: 1 } });
+    HD.surf(m, E, { nu: NU * 2, nv: 7, y0: 1.52, y1: 1.24, dy: (u, v) => -v * 0.07 * (1 - Math.abs(u * 2 - 1)), paint: hdPaint(col, { noise: 0.1, fn: (pt, u, v, c) => v > 0.88 ? HD.sh(c, 0.7) : ((u * 30 | 0) + (v * 6 | 0)) % 2 ? HD.sh(c, 0.9) : c }) }); if (o.warm) HD.fur(m, E, { n: 70, th0: 0, th1: 6.28, y0: 1.47, y1: 1.52, len: 0.07, w: 0.012, cols: [[0.86, 0.82, 0.76], [0.72, 0.68, 0.62]], up: 0.4, out: 0.7, droop: 0.8, seed: 5 });
+    m.mat(10).sphere(0, 1.42, E(0, 1.42).p[2] + 0.01, 0.026, 0.026, 0.012, 8, acc).mat(0); }
+  if (st === 'tunic' || st === 'vest') { const e = HD.evalr(TRS, { bumps: B, off: 0.034 }), p = []; for (let i = 0; i <= 12; i++) { const t = i / 12; p.push(e(0.75 - t * 1.75, 1.41 - t * 0.44).p); } if (townHash(o.outfit + '' + o.hair) % 2) { HD.tube(m, p, 0.017, leather, 4, 0.35); m.rbox(-0.25, 0.82, 0.06, 0.09, 0.17, 0.15, leather, 0.5, 2); } }
+  if (st === 'robe') over(0.02, HD.sh(out, 0.8), 0.1, 0.92, 1.44, (pt, u, v, c) => u < 0.04 || u > 0.96 ? acc : c);
+}
+function townHead(m, o, HRg, eyes, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), h2 = o.head2, { NU } = C, acc = hexRGB(o.accent || 0xd8b04a);
+  const brim = (r0, y, dip, col, band) => { const b = (th, q) => { const r = r0 * q; return { p: [Math.sin(th) * r, y - Math.pow(q, 3) * dip + Math.sin(th * 2 + 1) * 0.01 * q, Math.cos(th) * r - 0.01], b: 0, th, y: q }; }; HD.surf(m, b, { nu: NU + 8, nv: 5, y0: 0.45, y1: 1, paint: hdPaint(col, { noise: 0.14, fn: (pt, u, v, c) => ((u * 60 | 0) + (v * 8 | 0)) % 2 ? HD.sh(c, 0.86) : c }) }); };
+  if (h2 === 'straw') { const s = [0.86, 0.7, 0.38]; brim(0.46, 0.4, 0.05, s); HD.part(m, [[0.36, 0.25, 0.24, 0.25], [0.5, 0.235, 0.225, 0.235], [0.6, 0.19, 0.18, 0.19], [0.63, 0.1, 0.1, 0.1]], { nu: NU, dens: 40, capB: true, paint: hdPaint(s, { noise: 0.14, fn: (pt, u, v, c) => v < 0.28 ? HD.sh(c2, 0.55) : ((u * 50 | 0) + (v * 14 | 0)) % 2 ? HD.sh(c, 0.86) : c }) }); }
+  if (h2 === 'cap') { const c = HD.sh(hexRGB(o.outfit), 0.8), E = HD.evalr([[0.34, 0.25, 0.235, 0.25], [0.42, 0.29, 0.27, 0.29], [0.53, 0.27, 0.23, 0.28], [0.6, 0.1, 0.09, 0.12]], {}); HD.surf(m, E, { nu: NU, nv: 10, y0: 0.34, y1: 0.6, capB: true, paint: hdPaint(c, { noise: 0.1, fn: (pt, u, v, q) => (u * 8) % 1 < 0.06 ? HD.sh(q, 0.7) : v < 0.12 ? HD.sh(q, 0.7) : q }) }); m.sphere(0, 0.6, -0.01, 0.022, 0.014, 0.022, 7, HD.sh(c, 1.2)); m.sphere(0, 0.36, 0.24, 0.17, 0.014, 0.1, 10, HD.sh(c, 0.75)); }
+  if (h2 === 'scarf' || h2 === 'turban') { const c = h2 === 'turban' ? HD.sh(c2, 0.95) : HD.sh(hexRGB(o.outfit), 1.15), E = HD.evalr(HRg, { off: 0.03 }); HD.surf(m, E, { nu: NU, nv: 9, yf: (u, v) => { const a = Math.min(u, 1 - u) * 6.2832, l = a < 0.9 ? 0.4 : 0.4 - Math.min(1, (a - 0.9) / 1.4) * 0.3; return l + (0.575 - l) * v; }, y0: 0, y1: 1, capB: true, paint: hdPaint(c, { noise: 0.06, fn: (pt, u, v, q) => (((u * 14) | 0) + ((v * 5) | 0)) % 3 === 0 && h2 === 'scarf' ? HD.mix(q, [1, 1, 1], 0.35) : q }) });
+    if (h2 === 'turban') { for (let k = 0; k < 4; k++) { const p = []; for (let i = 0; i <= 16; i++) { const th = i / 16 * 6.2832, e = E(th, 0.4 + k * 0.035 + Math.sin(th + k * 1.6) * 0.035).p; p.push([e[0] * 1.06, e[1], e[2] * 1.06]); } HD.tube(m, p, 0.034, HD.sh(c, 0.86 + (k % 2) * 0.16), 6, 0.8, false); } m.glow(0.4).sphere(0, 0.45, E(0, 0.45).p[2] + 0.045, 0.026, 0.032, 0.014, 8, acc).glow(0); } else for (const s of [-1, 1]) HD.tube(m, HD.path([s * 0.03, 0.1, -0.24], [s * 0.4, -1, -0.4], 0.17, 4, 0.1), t => 0.04 * (1 - t * 0.6), HD.sh(c, 0.85), 5, 0.3); }
+  if (h2 === 'furcap') { const E = HD.evalr(HRg, { off: 0.035 }); HD.surf(m, E, { nu: NU, nv: 7, y0: 0.4, y1: 0.58, capB: true, paint: hdPaint(HD.sh(hexRGB(o.outfit), 0.75), { noise: 0.1 }) }); const p = []; for (let i = 0; i <= 18; i++) { const e = E(i / 18 * 6.2832, 0.385).p; p.push([e[0] * 1.03, e[1], e[2] * 1.03]); } HD.tube(m, p, 0.044, [0.7, 0.64, 0.56], 7, 1, false); HD.fur(m, HD.evalr(HRg, { off: 0.075 }), { n: 190, th0: 0, th1: 6.28, y0: 0.345, y1: 0.43, len: 0.05, w: 0.01, cols: [[0.88, 0.84, 0.78], [0.72, 0.66, 0.58], [0.6, 0.54, 0.47]], up: 0.2, out: 0.8, droop: 0.5, seed: 9 }); for (const s of [-1, 1]) m.sphere(s * 0.235, 0.22, -0.01, 0.035, 0.12, 0.075, 9, [0.7, 0.64, 0.56]); }
+  if (h2 === 'flower') { const x = 0.19, y = 0.4, z = 0.13, col = [[0.95, 0.4, 0.55], [1, 0.85, 0.35], [0.75, 0.6, 1]][townHash(o.hair) % 3]; for (let q = 0; q < 6; q++) { const a = q * 1.047; m.sphere(x + 0.02, y + Math.sin(a) * 0.034, z + Math.cos(a) * 0.034, 0.012, 0.024, 0.024, 6, col); } m.sphere(x + 0.03, y, z, 0.014, 0.017, 0.017, 6, [1, 0.88, 0.4]); m.sphere(x, y - 0.03, z - 0.05, 0.01, 0.03, 0.04, 6, [0.25, 0.5, 0.2]); }
+  if (o.specs) { m.mat(10); const f = [0.75, 0.6, 0.25]; for (const e of eyes) { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * 6.2832; p.push([e[0] + Math.cos(a) * 0.05, e[1] + Math.sin(a) * 0.045, e[2] + 0.048]); } HD.tube(m, p, 0.005, f, 4, 1, false); const s = Math.sign(e[0]); HD.tube(m, [[e[0] + s * 0.05, e[1] + 0.01, e[2] + 0.046], [s * 0.225, e[1] + 0.015, 0.02]], 0.004, f, 4); } HD.tube(m, [[-0.05, 0.236, eyes[0][2] + 0.05], [0, 0.244, eyes[0][2] + 0.062], [0.05, 0.236, eyes[0][2] + 0.05]], 0.005, f, 4); m.mat(0); }
+}
+let _npcBuiltAt = -1;
+// swap between the simple and the sculpted body as you walk up to someone
+function npcDetail(n, d2) {
+  if (n._hd && n.model !== n._hd) { if (n._low && n._low !== n.model) freeNode(n._low); n._hd = n._low = null; }
+  if (!n._hd) { if (d2 < 15 * 15 && hdQ() && Math.abs(R.time - _npcBuiltAt) > 0.18) { _npcBuiltAt = R.time; const m = buildHumanoid({ ...n.look, hd: 'town', rcls: 'town' }); n._low = n.model; n._hd = m; n.model = m; } }
+  else if (d2 > 22 * 22 || !hdQ()) { freeNode(n._hd); n.model = n._low; n._hd = n._low = null; }
+  const b = n.look.build || 1; n.model.scl = [b, b, b];
+}

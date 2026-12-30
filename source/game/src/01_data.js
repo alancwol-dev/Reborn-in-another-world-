@@ -277,6 +277,8 @@ const RACES = {
 };
 const NAMES_F = ['Mira', 'Lyra', 'Sena', 'Rin', 'Kaya', 'Elin', 'Noa', 'Yuki', 'Aria', 'Hana', 'Mei', 'Tia', 'Luna', 'Saya', 'Ember', 'Pip', 'Coco', 'Neve'];
 const NAMES_M = ['Bran', 'Ozric', 'Taro', 'Kael', 'Joren', 'Hugo', 'Ren', 'Dain', 'Toma', 'Lio', 'Garr', 'Fen', 'Ash', 'Milo', 'Corvin', 'Rook'];
+const NAMES_F2 = ['Isolde', 'Wren', 'Marlow', 'Odette', 'Briar', 'Petra', 'Thea', 'Junia', 'Sorrel', 'Maeve', 'Fenna', 'Rosalind', 'Ilse', 'Dahlia'];
+const NAMES_M2 = ['Edric', 'Barnaby', 'Silas', 'Oswin', 'Tobias', 'Lucan', 'Wendell', 'Alder', 'Finnian', 'Cedric', 'Magnus', 'Jory', 'Percival', 'Anselm'];
 const TALK_GENERIC = [
   "You look a bit lost. Fell out of the sky, did you? Happens more than you'd think around here.",
   "The Adventurers' Guild pays good coin for monster parts. Even slime gel!",

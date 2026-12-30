@@ -265,6 +265,24 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Cities</h2>
 <p>Cities have an inn, guild, general store, potion shop, smith, armourer, carpenter, pet shop, stable, estate office and more. The city map (M inside a city) shows a marker for every vendor; pick one to set a waypoint with a beam of light to their door.</p>
 <div data-gen="cities"></div>
+<h2>Getting to know people</h2>
+<p>Everyone in town has a trade, a temperament, a past, a dream and someone they care about. Talk to them and choose <b>💬 Get to know</b>.</p>
+<ul>
+<li><b>Talk for a while</b> (once a day): they share a thought and you pick one of three answers. An answer that suits their temperament gives +35 friendship, a neutral one +15 and a poor one +3.</li>
+<li><b>Questions:</b> each new thing you learn gives +15 friendship. More questions open at 1 and 2 hearts.</li>
+<li><b>Gifts:</b> ask what makes them happy, then bring it. Their favourite counts as a loved gift.</li>
+<li><b>Marks over heads:</b> 💭 has something to say today, 🤫 has a secret to share, ❗ is part of a secret quest you're on.</li>
+<li>See everyone you've met, and what you know about them, in <b>Quests → People I know</b>.</li>
+</ul>
+<div data-gen="traits"></div>
+<h2>Secret quests</h2>
+<p>At <b>4 hearts</b>, tell someone they can trust you. A little under half of townsfolk have a secret, and those who don't may point you to someone who does. There are 12 different stories, from lost letters to a bell ringing underground. You can hold three at once, and they're listed at the top of the Quests tab.</p>
+<ul>
+<li>Follow the 🤫 marker on your minimap. Some places only reveal anything at night.</li>
+<li>In multiplayer, a foe from a secret quest only appears in your own world or when you're the host.</li>
+<li>The first time you finish each story you receive a <b>keepsake</b>: a small bonus that is always active. Later ones of the same kind give a gem instead.</li>
+</ul>
+<div data-gen="keepsakes"></div>
 <h2>Taverns</h2>
 <p>Every city has a tavern with its own name, a beer garden and a sign that swings in the wind. Inside you can:</p>
 <ul>
@@ -653,6 +671,8 @@ const GEN={
   ['All','—','—',`${it('panacea')} cures everything and grants 45s immunity`]]),
  moves:()=>table([{l:'Creature type',f:r=>`<b>${esc(ARCH[r[0]]||r[0])}</b>`},{l:'Special moves',f:r=>r[1].map(m=>`<span class="chip" title="${esc(MVD[m]||'')}">${esc(MVN[m]||m)}</span>`).join(' ')}],Object.entries(D.MOVESETS))+table([{l:'Move',f:r=>`<b>${esc(MVN[r[0]])}</b>`},{l:'What happens',f:r=>esc(r[1])}],Object.entries(MVD)),
  traps2:()=>table([{l:'Trap',f:r=>`${r.icon} ${esc(r.name)}`},{l:'From floor',n:1,k:'from'},{l:'What it does',f:r=>esc(r.tip)},{l:'Disarm?',f:r=>r.disarm?'Yes':'No — time it'}],Object.values(D.TRAP_KINDS).filter(t=>t.tip).sort((a,b)=>a.from-b.from)),
+ traits:()=>table([{l:'Temperament',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Likes answers that are',k:'loves'},{l:'Dislikes answers that are',k:'hates'}],Object.values(D.TRAITS)),
+ keepsakes:()=>table([{l:'Keepsake',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Bonus',f:r=>esc(r.txt)}],Object.values(D.KEEPSAKES)),
  omens:()=>table([{l:'Omen',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'From floor',n:1,k:'from'},{l:'What it does',f:r=>esc(r.desc)}],Object.values(D.OMENS)),
  mechs:()=>table([{l:'Mechanic',f:r=>`<b>${esc(r.name)}</b>`},{l:'From floor',n:1,f:r=>r.from||'Any'},{l:'What to do',f:r=>esc(r.tip)}],Object.values(D.BOSS_MECH).sort((a,b)=>a.from-b.from)),
  elites:()=>table([{l:'Rank',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Health',n:1,f:r=>'×'+r.hp},{l:'Attack',n:1,f:r=>'×'+r.atk},{l:'XP & gold',n:1,f:r=>'×'+r.xp},{l:'Affixes',n:1,k:'affixes'}],Object.values(D.ELITE_RANKS))+table([{l:'Affix',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Effect',k:'desc'}],Object.values(D.ELITE_AFFIXES)),

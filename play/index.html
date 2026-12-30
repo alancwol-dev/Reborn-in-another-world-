@@ -2390,6 +2390,8 @@ const RACES = {
 };
 const NAMES_F = ['Mira', 'Lyra', 'Sena', 'Rin', 'Kaya', 'Elin', 'Noa', 'Yuki', 'Aria', 'Hana', 'Mei', 'Tia', 'Luna', 'Saya', 'Ember', 'Pip', 'Coco', 'Neve'];
 const NAMES_M = ['Bran', 'Ozric', 'Taro', 'Kael', 'Joren', 'Hugo', 'Ren', 'Dain', 'Toma', 'Lio', 'Garr', 'Fen', 'Ash', 'Milo', 'Corvin', 'Rook'];
+const NAMES_F2 = ['Isolde', 'Wren', 'Marlow', 'Odette', 'Briar', 'Petra', 'Thea', 'Junia', 'Sorrel', 'Maeve', 'Fenna', 'Rosalind', 'Ilse', 'Dahlia'];
+const NAMES_M2 = ['Edric', 'Barnaby', 'Silas', 'Oswin', 'Tobias', 'Lucan', 'Wendell', 'Alder', 'Finnian', 'Cedric', 'Magnus', 'Jory', 'Percival', 'Anselm'];
 const TALK_GENERIC = [
   "You look a bit lost. Fell out of the sky, did you? Happens more than you'd think around here.",
   "The Adventurers' Guild pays good coin for monster parts. Even slime gel!",
@@ -8503,7 +8505,7 @@ function hdRebuild(root, opt, q) {
   const leather = [0.42, 0.27, 0.16], leatherD = [0.28, 0.17, 0.1], bone = [0.9, 0.86, 0.74], rope = [0.55, 0.42, 0.28];
   const metalT = t => HD.sh(hexRGB(TIERS[clamp(t, 0, MAX_TIER)].col), 0.85);
   const glowT = t => TIERS[clamp(t, 0, MAX_TIER)].glow ? hexRGB(TIERS[clamp(t, 0, MAX_TIER)].glow) : (t >= 5 ? hexRGB(0xff9030) : hexRGB(0x60e0ff));
-  const NU = q >= 2 ? 36 : 22, DENS = q >= 2 ? 70 : 40, FUR = q >= 2 ? 1 : 0.45;
+  const NU = q >= 2 ? 36 : q >= 1 ? 22 : 14, DENS = q >= 2 ? 70 : q >= 1 ? 40 : 22, FUR = q >= 2 ? 1 : 0.45;
   const swap = (node, mb) => { if (node.mesh && !node.mesh.shared) freeMesh(node.mesh); node.mesh = mb.build(); };
   const bareChest = cls === 'beastmaster', robe = cls === 'mage' || cls === 'summoner';
   const fur = [[0.55, 0.47, 0.38], [0.42, 0.34, 0.26], [0.66, 0.6, 0.52], [0.34, 0.27, 0.2], [0.6, 0.55, 0.5]];
@@ -8605,6 +8607,7 @@ function hdRebuild(root, opt, q) {
     skirt(0.96, 0.56, 0.27, 0.32, out, { folds: 9, amp: 0.04, th0: 0.1, th1: 6.18, trim: (pt, u, v, c) => (v > 0.88 ? HD.sh(c, 0.72) : Math.abs(HD.angd(pt.th, 1.57)) < 0.08 || Math.abs(HD.angd(pt.th, -1.57)) < 0.08 ? HD.sh(c, 0.75) : c) });
     m.rbox(-hipW * 0.85, 0.72, 0.06, 0.1, 0.13, 0.075, leather, 0.6, 3);
   } else skirt(0.98, 0.62, 0.26, 0.3, HD.sh(out, 0.92), { folds: 9, amp: 0.03 });
+  if (opt.town && typeof townHips === 'function') townHips(m, opt, HR, { NU, DENS, out, acc, fem, skirt });
   swap(P_.body, m);
 
   // ================= TORSO (chest node) =================
@@ -8687,6 +8690,7 @@ function hdRebuild(root, opt, q) {
     const sk = mantle(-1.15, 1.44).p; m.mat(9); m.sphere(sk[0], sk[1] + 0.02, sk[2], 0.06, 0.055, 0.065, 12, bone); HD.tube(m, [[sk[0], sk[1], sk[2] + 0.04], [sk[0] - 0.01, sk[1] - 0.03, sk[2] + 0.1], [sk[0] - 0.015, sk[1] - 0.05, sk[2] + 0.13]], [0.035, 0.028, 0.016], bone, 7); m.mat(0);
     for (const s of [-1, 1]) m.sphere(sk[0] + s * 0.025, sk[1] + 0.02, sk[2] + 0.052, 0.015, 0.014, 0.01, 6, [0.06, 0.04, 0.03]);
   }
+  if (opt.town && typeof townTorso === 'function') townTorso(m, opt, TRS, { NU, DENS, out, acc, fem, torsoB });
   m.shift(0, -CY, 0);
   if (cls === 'archer') {
     m.setM(M4.trs(0.08, 1.0 - CY, -0.24, 0, 0, -0.35, 1, 1, 1));
@@ -8701,6 +8705,7 @@ function hdRebuild(root, opt, q) {
     const upper = P_[s < 0 ? 'armL' : 'armR'], fore = P_[s < 0 ? 'foreL' : 'foreR'];
     m = new MB();
     const UR = [[0.05, 0.05, 0.055, 0.055], [0.0, 0.094, 0.097, 0.097], [-0.06, 0.098, 0.098, 0.098], [-0.16, 0.084, 0.088, 0.088], [-0.28, 0.072, 0.076, 0.075], [-0.4, 0.064, 0.066, 0.066], [-0.45, 0.062, 0.064, 0.064]];
+    if (opt.town) for (const r of UR) for (const k of [1, 2, 3]) r[k] *= fem ? 0.76 : 0.84;   // everyday arms, not a hero's
     const upB = [{ a: s * 1.57, w: 1.0, y0: -0.2, y1: 0.05, pk: 0.55, amt: 0.14 }, { a: 0, w: 0.6, y0: -0.38, y1: -0.1, pk: 0.55, amt: fem ? 0.05 : 0.13 }, { a: 3.14, w: 0.65, y0: -0.38, y1: -0.06, amt: fem ? 0.04 : 0.09 }];
     if (cls === 'beastmaster') HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB, capA: true, paint: skinP(warpaint) });
     else HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB.map(b => ({ ...b, amt: b.amt * 0.5 })), capA: true, off: 0.008, ripple: { n: 7, amp: 0.02, y0: -0.45, y1: -0.3, wob: 1 },
@@ -8774,7 +8779,7 @@ function hdRebuild(root, opt, q) {
 function hdHead(root, opt, q, C) {
   const head = root.parts.head; if (!head || head.children.length < 4) return;
   const { cls, fem, skin, hair, eyeC, out, acc, arm } = C;
-  const NU = q >= 2 ? 44 : 26, NV = q >= 2 ? 60 : 34;
+  const NU = q >= 2 ? 44 : q >= 1 ? 26 : 22, NV = q >= 2 ? 60 : q >= 1 ? 34 : 28;
   const swap = (node, mb) => { if (node.mesh && !node.mesh.shared) freeMesh(node.mesh); node.mesh = mb.build(); };
   const hairD = HD.sh(hair, 0.62), hairL = HD.mix(hair, [1, 0.95, 0.85], 0.18);
   const HRg = fem
@@ -8792,7 +8797,7 @@ function hdHead(root, opt, q, C) {
     { a: 1.15, sym: true, w: 0.3, y0: 0.26, y1: 0.37, amt: -0.025 },
   ];
   const HE = HD.evalr(HRg, { bumps: faceB });
-  const beard = !fem && (cls === 'beastmaster' || (opt.hairStyle === 3 && cls === 'fighter'));
+  const beard = !fem && (opt.beard || cls === 'beastmaster' || (opt.hairStyle === 3 && cls === 'fighter'));
   const paintFace = (pt) => {
     let c = skin; const th = pt.th, y = pt.y, a = Math.abs(HD.angd(th, 0));
     if (!fem && y < 0.11 && a < 1.5) c = HD.mix(c, HD.sh(hair, 0.55), beard ? 0.45 : 0.12);
@@ -8859,7 +8864,7 @@ function hdHead(root, opt, q, C) {
   };
   if (!helmet) {
     HD.surf(m, HS, { nu: NU, nv: 14, yf: (u, v) => { const th = u * 6.2832; return hl(th) + (0.57 - hl(th)) * v; }, y0: 0, y1: 1, capB: true, paint: (pt) => HD.sh(hair, 0.75 + HD.vn(pt.p[0] * 80, pt.y * 80, pt.p[2] * 80) * 0.3) });
-    const nLocks = q >= 2 ? 1 : 0.5;
+    const nLocks = q >= 2 ? 1 : q >= 1 ? 0.5 : 0.36;
     const longHair = st === 1 || (fem && st !== 2 && st !== 3) || (cls === 'beastmaster' && !fem && st !== 2);
     for (let i = 0; i < 95 * nLocks; i++) {   // crown & top layer radiating from the crown
       const th = rnd() * 6.2832, a = Math.abs(HD.angd(th, 0)), y0 = 0.5 + rnd() * 0.07;
@@ -8923,6 +8928,7 @@ function hdHead(root, opt, q, C) {
       for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.17, 0.44, -0.01, 0, 0, s * -0.2, sz, sz, sz * 0.55)); m.cyl(0, 0, 0, 0.11, 0, 0.26, 12, hair, true); m.cyl(0, 0.01, 0.05, 0.065, 0, 0.18, 10, r.ears === 'fox' ? [1, 1, 1] : inner); m.setM(null);
         for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; HD.tube(m, HD.path([s * 0.17 + Math.cos(a) * 0.08 * sz, 0.46, -0.01 + Math.sin(a) * 0.04], [s * 0.1, 1, 0.05], 0.08 * sz, 3, 0.2), t => 0.012 * (1 - t), hair, 3, 1, false); } } }
     if (r.ears === 'rabbit') for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.11, 0.46, -0.02, -0.18, 0, s * -0.15, 1, 1, 1)); m.sphere(0, 0.3, 0, 0.065, 0.32, 0.035, 14, hair); m.sphere(0, 0.3, 0.02, 0.035, 0.25, 0.012, 12, inner); m.setM(null); } }
+  if (opt.town && typeof townHead === 'function') townHead(m, opt, HRg, eyes, { NU, hair, fem });
   swap(head.children[3], m);
   if (root.parts.pony && !helmet) {
     const pm = new MB(), pr = mulberry(33);
@@ -8936,7 +8942,7 @@ function hdHead(root, opt, q, C) {
   const _bh = buildHumanoid;
   buildHumanoid = function (opt) {
     const root = _bh.apply(this, arguments);
-    const q = opt && opt.hd && !opt.blocky ? Math.min(hdQ(), opt.hd === 'lite' ? 1 : 2) : 0;
+    const q = opt && opt.hd && !opt.blocky ? (hdQ() && opt.hd === 'town' ? 0.5 : Math.min(hdQ(), opt.hd === 'lite' ? 1 : 2)) : 0;
     if (!q) return root;
     const _ps = MB.autoSmooth; MB.autoSmooth = true;
     try { hdRebuild(root, opt, q); } catch (e) { console.warn('hd body failed', e); }
@@ -9128,6 +9134,69 @@ buildMonster = function (type, element, evolved = false) {
     try { const m = buildMonsterRaw(type, element, evolved); m.spec = k === 'slime' ? 1.2 : k === 'rock' ? 0.15 : k === 'chitin' ? 0.4 : 0.05; return m; } finally { MB.autoSmooth = _ps; }
   });
 };
+
+// ============================================================================
+//  TOWNSFOLK WARDROBE — sculpted people for the streets: dresses, aprons,
+//  waistcoats, long coats, shawls and robes, with straw hats, caps, scarves,
+//  spectacles, flowers and beards. The detailed body is only used up close;
+//  further away the simple one stands in, so busy towns stay smooth.
+// ============================================================================
+const townHash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+const TOWN_ROLE_STYLE = { weapon: 'smith', armor: 'smith', carpenter: 'smith', inn: 'apron', tavern: 'apron', general: 'apron', potion: 'robe', magic: 'robe', guild: 'coat', estate: 'coat', petshop: 'vest', stable: 'vest', arena: 'vest', merchant: 'coat' };
+function townLook(n) {
+  const r = mulberry(townHash(n.city.id + ':' + n.role + ':' + n.name)), L = n.look, fem = L.fem, pick = a => a[(r() * a.length) | 0], biome = n.city.biome;
+  L.town = TOWN_ROLE_STYLE[n.role] || (fem ? pick(['dress', 'dress', 'apron', 'shawl', 'vest', 'coat']) : pick(['vest', 'vest', 'coat', 'apron', 'tunic', 'robe']));
+  L.accent = L.accent ?? pick([0xd8b04a, 0xb0b4bc, 0xc87a3a, 0x9ac0a0]); L.cloth2 = pick([0xe8e0cc, 0xd8c8a0, 0x9ab0c0, 0xc89a80, 0xa8b890, 0x7a5a6a]);
+  L.beard = !fem && r() < 0.4; L.specs = r() < 0.16; L.build = 0.93 + r() * 0.13 + (fem ? 0 : 0.03);
+  if (r() < 0.14 && n.race === 'human' && L.hat !== 'wizard') L.hair = pick([0xd8d8dc, 0xb8b8be]);   // elders
+  L.head2 = L.hat ? null : n.race !== 'human' ? (r() < 0.25 ? 'flower' : null) : biome === 'snow' ? pick(['furcap', 'furcap', 'scarf', null]) : biome === 'desert' ? pick(['turban', 'scarf', 'straw', null]) : pick(['straw', 'cap', 'scarf', fem ? 'flower' : 'cap', null, null, null]);
+  if (n.role === 'weapon' || n.role === 'armor') L.head2 = null;
+  L.warm = biome === 'snow';
+}
+function townHips(m, o, HR, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), st = o.town, { NU, DENS, out, acc } = C, E = HD.evalr([[0.95, 0.285, 0.2, 0.2], [0.2, 0.42, 0.33, 0.33]], {});
+  if (st === 'dress' || st === 'shawl') { C.skirt(0.99, 0.1, 0.27, 0.42, out, { folds: 12, amp: 0.055, nu: NU * 3, trim: (pt, u, v, c) => v > 0.94 ? c2 : v > 0.88 && v < 0.91 ? c2 : c }); C.skirt(0.12, 0.05, 0.4, 0.42, c2, { folds: 14, amp: 0.05, nu: NU * 3, nv: 2 }); }
+  if (st === 'robe') { C.skirt(0.98, 0.0, 0.28, 0.44, out, { folds: 11, amp: 0.045, nu: NU * 3, trim: (pt, u, v, c) => v > 0.93 ? acc : v > 0.9 ? HD.sh(c, 0.7) : c }); for (const s of [-1, 1]) HD.tube(m, HD.path([s * 0.07, 0.9, 0.19], [s * 0.05, -1, 0.05], 0.4, 5), t => 0.018, c2, 5); }
+  if (st === 'coat') { C.skirt(0.98, 0.34, 0.285, 0.38, HD.sh(out, 0.88), { folds: 7, amp: 0.05, nu: NU * 2, th0: 0.36, th1: 5.92, trim: (pt, u, v, c) => u < 0.03 || u > 0.97 || v > 0.95 ? acc : c }); }
+  if (st === 'apron' || st === 'smith') { const ac = st === 'smith' ? [0.36, 0.23, 0.14] : c2; if (C.fem && st === 'apron') C.skirt(0.99, 0.14, 0.265, 0.4, out, { folds: 11, amp: 0.05, nu: NU * 3 });
+    HD.surf(m, C.fem && st === 'apron' ? HD.evalr([[0.96, 0.3, 0.22, 0.22], [0.25, 0.42, 0.33, 0.33]], {}) : HD.evalr([[0.96, 0.29, 0.21, 0.2], [0.42, 0.33, 0.27, 0.24]], {}), { nu: 14, nv: 12, th0: -0.95, th1: 0.95, y0: 0.96, y1: C.fem && st === 'apron' ? 0.28 : 0.44, paint: hdPaint(ac, { noise: 0.08, fn: (pt, u, v, c) => u < 0.04 || u > 0.96 || v > 0.95 ? HD.sh(c, 0.75) : c }) });
+    const p = E(0.35, 0.72).p; m.rbox(0, 0.66, p[2] + 0.012, 0.2, 0.13, 0.025, HD.sh(ac, 0.88), 0.4, 2);
+    if (st === 'smith') { m.mat(10); HD.tube(m, [[0.06, 0.72, p[2] + 0.035], [0.06, 0.9, p[2] + 0.02]], 0.012, [0.6, 0.6, 0.62], 5); m.rbox(0.06, 0.88, p[2] + 0.02, 0.1, 0.045, 0.045, [0.4, 0.4, 0.42], 0.3, 2); m.mat(0); } }
+}
+function townTorso(m, o, TRS, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), st = o.town, { NU, out, acc, fem } = C, B = C.torsoB.map(b => ({ ...b, amt: b.amt * (fem ? 0.85 : 0.45) })), leather = [0.38, 0.25, 0.15];
+  const over = (off, col, th0, y0, y1, fn) => HD.surf(m, HD.evalr(TRS, { bumps: B, off }), { nu: NU + 8, nv: 12, th0, th1: 6.2832 - th0, y0, y1, paint: hdPaint(col, { noise: 0.07, fn }) }), buttons = (n, y0, y1, off, x = 0) => { const e = HD.evalr(TRS, { bumps: B, off }); m.mat(10); for (let k = 0; k < n; k++) { const p = e(x, y0 + (y1 - y0) * k / (n - 1)).p; m.sphere(p[0], p[1], p[2], 0.013, 0.013, 0.008, 7, acc); } m.mat(0); };
+  // shirt collar
+  HD.part(m, [[1.42, 0.12, 0.1, 0.1], [1.5, 0.088, 0.084, 0.088]], { nu: NU + 6, dens: 40, off: 0.012, paint: hdPaint(c2, { noise: 0.04 }) });
+  if (st === 'vest') { over(0.02, HD.sh(c2, 0.6), 0.16, 0.92, 1.4, (pt, u, v, c) => u < 0.03 || u > 0.97 ? HD.sh(c, 1.35) : c); buttons(4, 1.0, 1.24, 0.02, 0.17); const e = HD.evalr(TRS, { bumps: B, off: 0.028 }), p = []; for (let i = 0; i <= 8; i++) { const t = i / 8; p.push(e(0.2 + t * 0.6, 1.06 - Math.sin(t * 3.14) * 0.035).p); } m.mat(10); HD.tube(m, p, 0.004, [0.85, 0.68, 0.25], 4); m.mat(0); }
+  if (st === 'coat') { over(0.032, HD.sh(out, 0.88), 0.3, 0.9, 1.44, (pt, u, v, c) => u < 0.04 || u > 0.96 ? acc : c); over(0.014, HD.sh(c2, 0.8), 0.06, 0.92, 1.38, null); buttons(5, 0.98, 1.3, 0.016); for (const s of [-1, 1]) { const e = HD.evalr(TRS, { bumps: B, off: 0.045 }); HD.surf(m, e, { nu: 4, nv: 6, th0: s > 0 ? 0.26 : -0.6, th1: s > 0 ? 0.6 : -0.26, y0: 1.16, y1: 1.43, col: HD.sh(out, 1.1) }); } }
+  if (st === 'apron' || st === 'smith') { const ac = st === 'smith' ? [0.36, 0.23, 0.14] : c2, e = HD.evalr(TRS, { bumps: B, off: 0.026 }); HD.surf(m, e, { nu: 12, nv: 10, th0: -0.72, th1: 0.72, y0: 0.93, y1: 1.3, paint: hdPaint(ac, { noise: 0.08, fn: (pt, u, v, c) => u < 0.05 || u > 0.95 || v > 0.93 ? HD.sh(c, 0.75) : c }) }); for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 5; i++) p.push(e(s * (0.6 - i * 0.02), 1.29 + i * 0.034).p); HD.tube(m, p, 0.013, HD.sh(ac, 0.75), 4, 0.4); } }
+  if (st === 'dress') { const e = HD.evalr(TRS, { bumps: B, off: 0.02 }); HD.surf(m, e, { nu: NU + 8, nv: 8, y0: 0.93, y1: 1.16, paint: hdPaint(HD.sh(c2, 0.62), { noise: 0.05 }) }); for (let k = 0; k < 4; k++) { const y = 0.97 + k * 0.055, a = e(0.11, y).p, b = e(-0.11, y + 0.035).p; HD.tube(m, [a, [0, y + 0.018, Math.max(a[2], b[2]) + 0.006], b], 0.005, c2, 3); } }
+  if (st === 'shawl' || o.warm && st !== 'coat') { const col = o.warm ? HD.mix(c2, [0.5, 0.42, 0.36], 0.4) : HD.sh(c2, 0.85), E = HD.evalr([[1.52, 0.125, 0.105, 0.11], [1.45, 0.29, 0.16, 0.17], [1.36, 0.42, 0.2, 0.22], [1.2, 0.45, 0.22, 0.27]], { ripple: { n: 9, amp: 0.05, y0: 1.2, y1: 1.45, top: true, wob: 1 } });
+    HD.surf(m, E, { nu: NU * 2, nv: 7, y0: 1.52, y1: 1.24, dy: (u, v) => -v * 0.07 * (1 - Math.abs(u * 2 - 1)), paint: hdPaint(col, { noise: 0.1, fn: (pt, u, v, c) => v > 0.88 ? HD.sh(c, 0.7) : ((u * 30 | 0) + (v * 6 | 0)) % 2 ? HD.sh(c, 0.9) : c }) }); if (o.warm) HD.fur(m, E, { n: 70, th0: 0, th1: 6.28, y0: 1.47, y1: 1.52, len: 0.07, w: 0.012, cols: [[0.86, 0.82, 0.76], [0.72, 0.68, 0.62]], up: 0.4, out: 0.7, droop: 0.8, seed: 5 });
+    m.mat(10).sphere(0, 1.42, E(0, 1.42).p[2] + 0.01, 0.026, 0.026, 0.012, 8, acc).mat(0); }
+  if (st === 'tunic' || st === 'vest') { const e = HD.evalr(TRS, { bumps: B, off: 0.034 }), p = []; for (let i = 0; i <= 12; i++) { const t = i / 12; p.push(e(0.75 - t * 1.75, 1.41 - t * 0.44).p); } if (townHash(o.outfit + '' + o.hair) % 2) { HD.tube(m, p, 0.017, leather, 4, 0.35); m.rbox(-0.25, 0.82, 0.06, 0.09, 0.17, 0.15, leather, 0.5, 2); } }
+  if (st === 'robe') over(0.02, HD.sh(out, 0.8), 0.1, 0.92, 1.44, (pt, u, v, c) => u < 0.04 || u > 0.96 ? acc : c);
+}
+function townHead(m, o, HRg, eyes, C) {
+  const c2 = hexRGB(o.cloth2 || 0xe8e0cc), h2 = o.head2, { NU } = C, acc = hexRGB(o.accent || 0xd8b04a);
+  const brim = (r0, y, dip, col, band) => { const b = (th, q) => { const r = r0 * q; return { p: [Math.sin(th) * r, y - Math.pow(q, 3) * dip + Math.sin(th * 2 + 1) * 0.01 * q, Math.cos(th) * r - 0.01], b: 0, th, y: q }; }; HD.surf(m, b, { nu: NU + 8, nv: 5, y0: 0.45, y1: 1, paint: hdPaint(col, { noise: 0.14, fn: (pt, u, v, c) => ((u * 60 | 0) + (v * 8 | 0)) % 2 ? HD.sh(c, 0.86) : c }) }); };
+  if (h2 === 'straw') { const s = [0.86, 0.7, 0.38]; brim(0.46, 0.4, 0.05, s); HD.part(m, [[0.36, 0.25, 0.24, 0.25], [0.5, 0.235, 0.225, 0.235], [0.6, 0.19, 0.18, 0.19], [0.63, 0.1, 0.1, 0.1]], { nu: NU, dens: 40, capB: true, paint: hdPaint(s, { noise: 0.14, fn: (pt, u, v, c) => v < 0.28 ? HD.sh(c2, 0.55) : ((u * 50 | 0) + (v * 14 | 0)) % 2 ? HD.sh(c, 0.86) : c }) }); }
+  if (h2 === 'cap') { const c = HD.sh(hexRGB(o.outfit), 0.8), E = HD.evalr([[0.34, 0.25, 0.235, 0.25], [0.42, 0.29, 0.27, 0.29], [0.53, 0.27, 0.23, 0.28], [0.6, 0.1, 0.09, 0.12]], {}); HD.surf(m, E, { nu: NU, nv: 10, y0: 0.34, y1: 0.6, capB: true, paint: hdPaint(c, { noise: 0.1, fn: (pt, u, v, q) => (u * 8) % 1 < 0.06 ? HD.sh(q, 0.7) : v < 0.12 ? HD.sh(q, 0.7) : q }) }); m.sphere(0, 0.6, -0.01, 0.022, 0.014, 0.022, 7, HD.sh(c, 1.2)); m.sphere(0, 0.36, 0.24, 0.17, 0.014, 0.1, 10, HD.sh(c, 0.75)); }
+  if (h2 === 'scarf' || h2 === 'turban') { const c = h2 === 'turban' ? HD.sh(c2, 0.95) : HD.sh(hexRGB(o.outfit), 1.15), E = HD.evalr(HRg, { off: 0.03 }); HD.surf(m, E, { nu: NU, nv: 9, yf: (u, v) => { const a = Math.min(u, 1 - u) * 6.2832, l = a < 0.9 ? 0.4 : 0.4 - Math.min(1, (a - 0.9) / 1.4) * 0.3; return l + (0.575 - l) * v; }, y0: 0, y1: 1, capB: true, paint: hdPaint(c, { noise: 0.06, fn: (pt, u, v, q) => (((u * 14) | 0) + ((v * 5) | 0)) % 3 === 0 && h2 === 'scarf' ? HD.mix(q, [1, 1, 1], 0.35) : q }) });
+    if (h2 === 'turban') { for (let k = 0; k < 4; k++) { const p = []; for (let i = 0; i <= 16; i++) { const th = i / 16 * 6.2832, e = E(th, 0.4 + k * 0.035 + Math.sin(th + k * 1.6) * 0.035).p; p.push([e[0] * 1.06, e[1], e[2] * 1.06]); } HD.tube(m, p, 0.034, HD.sh(c, 0.86 + (k % 2) * 0.16), 6, 0.8, false); } m.glow(0.4).sphere(0, 0.45, E(0, 0.45).p[2] + 0.045, 0.026, 0.032, 0.014, 8, acc).glow(0); } else for (const s of [-1, 1]) HD.tube(m, HD.path([s * 0.03, 0.1, -0.24], [s * 0.4, -1, -0.4], 0.17, 4, 0.1), t => 0.04 * (1 - t * 0.6), HD.sh(c, 0.85), 5, 0.3); }
+  if (h2 === 'furcap') { const E = HD.evalr(HRg, { off: 0.035 }); HD.surf(m, E, { nu: NU, nv: 7, y0: 0.4, y1: 0.58, capB: true, paint: hdPaint(HD.sh(hexRGB(o.outfit), 0.75), { noise: 0.1 }) }); const p = []; for (let i = 0; i <= 18; i++) { const e = E(i / 18 * 6.2832, 0.385).p; p.push([e[0] * 1.03, e[1], e[2] * 1.03]); } HD.tube(m, p, 0.044, [0.7, 0.64, 0.56], 7, 1, false); HD.fur(m, HD.evalr(HRg, { off: 0.075 }), { n: 190, th0: 0, th1: 6.28, y0: 0.345, y1: 0.43, len: 0.05, w: 0.01, cols: [[0.88, 0.84, 0.78], [0.72, 0.66, 0.58], [0.6, 0.54, 0.47]], up: 0.2, out: 0.8, droop: 0.5, seed: 9 }); for (const s of [-1, 1]) m.sphere(s * 0.235, 0.22, -0.01, 0.035, 0.12, 0.075, 9, [0.7, 0.64, 0.56]); }
+  if (h2 === 'flower') { const x = 0.19, y = 0.4, z = 0.13, col = [[0.95, 0.4, 0.55], [1, 0.85, 0.35], [0.75, 0.6, 1]][townHash(o.hair) % 3]; for (let q = 0; q < 6; q++) { const a = q * 1.047; m.sphere(x + 0.02, y + Math.sin(a) * 0.034, z + Math.cos(a) * 0.034, 0.012, 0.024, 0.024, 6, col); } m.sphere(x + 0.03, y, z, 0.014, 0.017, 0.017, 6, [1, 0.88, 0.4]); m.sphere(x, y - 0.03, z - 0.05, 0.01, 0.03, 0.04, 6, [0.25, 0.5, 0.2]); }
+  if (o.specs) { m.mat(10); const f = [0.75, 0.6, 0.25]; for (const e of eyes) { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * 6.2832; p.push([e[0] + Math.cos(a) * 0.05, e[1] + Math.sin(a) * 0.045, e[2] + 0.048]); } HD.tube(m, p, 0.005, f, 4, 1, false); const s = Math.sign(e[0]); HD.tube(m, [[e[0] + s * 0.05, e[1] + 0.01, e[2] + 0.046], [s * 0.225, e[1] + 0.015, 0.02]], 0.004, f, 4); } HD.tube(m, [[-0.05, 0.236, eyes[0][2] + 0.05], [0, 0.244, eyes[0][2] + 0.062], [0.05, 0.236, eyes[0][2] + 0.05]], 0.005, f, 4); m.mat(0); }
+}
+let _npcBuiltAt = -1;
+// swap between the simple and the sculpted body as you walk up to someone
+function npcDetail(n, d2) {
+  if (n._hd && n.model !== n._hd) { if (n._low && n._low !== n.model) freeNode(n._low); n._hd = n._low = null; }
+  if (!n._hd) { if (d2 < 15 * 15 && hdQ() && Math.abs(R.time - _npcBuiltAt) > 0.18) { _npcBuiltAt = R.time; const m = buildHumanoid({ ...n.look, hd: 'town', rcls: 'town' }); n._low = n.model; n._hd = m; n.model = m; } }
+  else if (d2 > 22 * 22 || !hdQ()) { freeNode(n._hd); n.model = n._low; n._hd = n._low = null; }
+  const b = n.look.build || 1; n.model.scl = [b, b, b];
+}
 
 // ============================================================================
 //  NET — online co-op through the artifact "room" capability.
@@ -13631,7 +13700,7 @@ function tidyBag() {
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.16';
+const GAME_VERSION = '1.17';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -19131,6 +19200,211 @@ UI.skillTreeTab = function () {
   };
 }
 
+// ============================================================================
+//  GETTING TO KNOW PEOPLE — every townsperson has a trade, a temper, a past, a
+//  dream and somebody they care about. Ask, listen and answer them well, and
+//  those who trust you most will share a secret: a private quest that no guild
+//  board will ever list. Each one leaves you with a keepsake.
+// ============================================================================
+const TRAITS = {
+  cheerful: { name: 'Cheerful', icon: '😄', loves: 'witty', hates: 'bold', hi: ['There you are! The day just got better.', 'Ha! I was hoping you would wander by.'] },
+  gruff: { name: 'Gruff', icon: '😤', loves: 'bold', hates: 'witty', hi: ['Hmph. You again. ...Good.', 'If you are here to chat, be quick. If you are here to help, sit down.'] },
+  shy: { name: 'Shy', icon: '😊', loves: 'kind', hates: 'bold', hi: ['Oh! H-hello. I did not see you there.', 'You came back. I am glad. I mean, um. Hello.'] },
+  dreamer: { name: 'Dreamer', icon: '🌙', loves: 'wise', hates: 'bold', hi: ['Did you notice the clouds today? One of them looked just like you.', 'I was miles away. It was lovely there. Hello.'] },
+  gossip: { name: 'Gossip', icon: '🗣️', loves: 'witty', hates: 'wise', hi: ['You will NOT believe what I just heard.', 'Closer, closer. The walls have ears and one of them is mine.'] },
+  scholar: { name: 'Bookish', icon: '📚', loves: 'wise', hates: 'witty', hi: ['Ah, a fresh pair of eyes. Tell me, what have you seen?', 'I was just reading about people like you.'] },
+  brave: { name: 'Fearless', icon: '🔥', loves: 'bold', hates: 'kind', hi: ['Hero! Killed anything interesting?', 'One of these days I am coming with you.'] },
+  gentle: { name: 'Gentle', icon: '🌿', loves: 'kind', hates: 'witty', hi: ['You look tired. Have you eaten?', 'Welcome back, dear. No new scars, I hope.'] },
+};
+const JOBS = [
+  ['Baker', '🥖', 'I am up before the birds. Bread does not care how late you were dancing.'], ['Weaver', '🧵', 'Every cloth has one mistake in it. I put it there on purpose. Perfection is bad luck.'], ['Fisher', '🎣', 'The trick is to look like you do not want the fish.'],
+  ['Herbalist', '🌿', 'Half of my trade is plants. The other half is telling people not to eat them.'], ['Bard', '🎵', 'I know four hundred songs. People only ever ask for three.'], ['Retired adventurer', '🛡️', 'Eleven years delving. I stopped when my knee did.'],
+  ['Courier', '📮', 'I have worn through nineteen pairs of boots. I name them. This pair is Gerald.'], ['Stonemason', '⛏️', 'I built that wall over there. Go on, lean on it. It loves company.'], ['Beekeeper', '🐝', 'They know my voice. They do not like my singing, though.'],
+  ['Candlemaker', '🕯️', 'When people light a candle they are always hoping for something. I like to think I help.'], ['Scribe', '🪶', 'I write letters for those who cannot. You learn a great deal about love and debt.'], ['Tailor', '✂️', 'I can tell a person\'s whole life from their left elbow.'],
+  ['Gravekeeper', '⚱️', 'The quiet suits me. And nobody down there complains about the service.'], ['Lamplighter', '🏮', 'I am the last one home and the first to know who else is not.'], ['Shepherd', '🐑', 'Sheep are easy. It is the people who wander.'], ['Clocksmith', '⏱️', 'I repair clocks. Time I leave to others.'],
+];
+const ROLE_JOB = { inn: ['Innkeeper', '🛏️', 'You would be amazed what people leave behind in a room. Once it was a goat.'], tavern: ['Tavern keeper', '🍺', 'I pour, they talk. I could topple a kingdom with what I have heard.'], potion: ['Alchemist', '🧪', 'My eyebrows grew back. That is all I will say about last spring.'], armor: ['Armourer', '🛡️', 'I like it when my work comes back dented. It means the person came back too.'], weapon: ['Weaponsmith', '⚔️', 'Steel remembers every blow. So do I.'], guild: ['Guild clerk', '📜', 'I have written "missing" beside too many names. Do not make me write yours.'], general: ['Shopkeeper', '🧺', 'I sell a bit of everything because I could never choose.'], carpenter: ['Carpenter', '🪚', 'My grandfather\'s table is still standing. That is a better monument than a statue.'], estate: ['Estate agent', '🏠', 'I do not sell houses. I sell the first quiet evening in one.'], magic: ['Arcanist', '📚', 'Magic is only patience that has learned to glow.'], petshop: ['Pet keeper', '🐾', 'They choose you, you know. I just hold the door.'], stable: ['Stablehand', '🐴', 'Horses can hear a lie. They do not mind, but they hear it.'], arena: ['Arena master', '🏟️', 'Everyone comes to win. The good ones come to learn.'], merchant: ['Travelling merchant', '🐪', 'Home is wherever the camel stops.'] };
+const HOBBIES = ['pressing flowers between old tax records', 'carving tiny boats that never sail', 'counting shooting stars', 'learning the lute, badly', 'collecting buttons from strangers', 'writing a novel about a very brave turnip', 'painting doors in odd colours', 'feeding a crow that thinks it owns me', 'growing the world\'s ugliest pumpkin', 'solving riddles in the bath', 'dancing when nobody is looking', 'baking pies shaped like people I dislike', 'keeping a diary for a cat', 'mapping every puddle in town'];
+const PASTS = ['I was left on the temple steps in a basket of apples. I still cannot stand cider.', 'I came here to stay one night. That was twenty years ago. The rain had not stopped.', 'I ran away from a wedding. It was mine. I would do it again.', 'My family had a grand house once. Then we had a small one. Then we had each other, and that turned out to be the good part.', 'I was in the caravan that burned on the east road. Six of us walked out. I count us every winter.', 'I used to be a thief. Not a good one. I kept giving things back.', 'I fell from another world too, I think. I remember a tower of glass, and a song, and nothing else.', 'I was a soldier for a king nobody remembers. We guarded a door. We never asked what was behind it.', 'My mother could talk to rivers. I can only talk to people, and they answer less often.', 'I nearly drowned as a child. Something pushed me up. Something with hands.'];
+const DREAMS = ['to see the sea, just once, and be unimpressed by it', 'to open a school where nobody is told to sit still', 'to hear my name in a song', 'to stand on top of the northern peaks and shout something rude', 'to be forgiven by one particular person', 'to plant an orchard that outlives me', 'to find out who my father was', 'to sleep a whole night without the dream about the well', 'to build a bell so loud the next world hears it', 'to dance at the midsummer fair with somebody who wants to be there'];
+const TIES = [['my oldest friend', 'We have not agreed on anything in thirty years. I would be lost without'], ['my cousin', 'Family is family, even when it borrows your ladder. You have met'], ['the person I am avoiding', 'It is a long story with a short answer: I was wrong. Do not tell'], ['someone I admire', 'I would never say so aloud. But this town stands a little straighter because of'], ['my rival', 'One day I will beat them at cards. Until then I must be polite to'], ['someone I love, a little', 'Oh, please do not repeat this. I walk the long way home just to pass by']];
+const WANTS = { sunbloom: 1, berries: 1, honey: 1, bread: 1, pearl: 1, crystal: 1, wolf_fang: 1, spider_silk: 1, frost_lily: 1, cactus_fruit: 1, mana_flower: 1, ancient_coin: 1, berry_tart: 1, trout: 1, golden_koi: 1, pumpkin_pie: 1 };
+const CHATS = [
+  ['I burned dinner, broke a plate and insulted a priest, all before noon. How is your day?', [['kind', 'Sit down. Let me fetch you something to eat.'], ['witty', 'Did the priest at least enjoy the dinner?'], ['bold', 'Then the worst is over. Go and take the afternoon back.']]],
+  ['Do you ever miss the world you came from?', [['wise', 'I miss who I was there. But I am still finding out who I am here.'], ['kind', 'Sometimes. Talking with you helps.'], ['bold', 'No. This is my home and I will fight for it.']]],
+  ['A child asked me today if monsters are born bad. I had no answer.', [['wise', 'Hunger and fear make most monsters. In people too.'], ['bold', 'Bad or not, they will not reach that child while I am here.'], ['witty', 'I have met some lovely slimes. Terrible conversationalists.']]],
+  ['I had a chance to say something important yesterday, and I let it pass.', [['kind', 'It was not your last chance. Nobody gets it right the first time.'], ['bold', 'Then go and say it now. I will walk with you.'], ['wise', 'Silence said something too. Perhaps they heard it.']]],
+  ['Everyone says I should take fewer risks at my age.', [['bold', 'Everyone sounds bored.'], ['kind', 'They say it because they want to keep you.'], ['witty', 'Which age is that? I would have guessed nineteen.']]],
+  ['Look at this. I have finally finished it. It is a bit crooked, is it not?', [['witty', 'The rest of the world is crooked. That one is straight.'], ['kind', 'You made it with your own hands. It is wonderful.'], ['wise', 'The crooked part is how people will know it is yours.']]],
+  ['If you could know the day you were going to die, would you want to?', [['wise', 'No. I would start living towards it instead of living.'], ['bold', 'Yes, so I could be busy that day.'], ['witty', 'Only if it came with the weather forecast.']]],
+  ['Somebody has been stealing pies from windowsills. I have a suspect: you.', [['witty', 'I will only confess in the presence of a pie.'], ['bold', 'Show me the windowsill. I will catch your thief by nightfall.'], ['kind', 'Perhaps they are hungry. We could leave one out on purpose.']]],
+  ['I envy you. You walk out of that gate and the story just begins.', [['kind', 'The best part is having someone to come back and tell.'], ['bold', 'Then walk out with me one day. I mean it.'], ['wise', 'You keep the lights on that I find my way home by. That is a story too.']]],
+  ['My neighbour and I are arguing over a fence. It has been four years.', [['witty', 'By now the fence should be allowed a say.'], ['wise', 'I do not think it is about the fence.'], ['kind', 'Take them something warm. Do not mention the fence.']]],
+  ['I heard howling last night. I did not sleep.', [['bold', 'Point me towards it. You will sleep tonight.'], ['kind', 'If it happens again, send for me. Whatever the hour.'], ['witty', 'That was me singing. I am so sorry.']]],
+  ['Tell me something true.', [['wise', 'Most people are carrying more than they show you.'], ['kind', 'I look forward to seeing you.'], ['witty', 'I have no idea what half of these potions do.']]],
+];
+const T_REACT = { love: ['That is exactly what I needed to hear.', 'You understand me better than most.', 'Ha! Yes. Exactly that.'], ok: ['Hm. Perhaps you are right.', 'I will think about that.', 'Fair enough.'], bad: ['...I see. Never mind, then.', 'That is not quite how I would put it.', 'Let us talk about something else.'] };
+// ---------------- who is who (the same person every time, worked out from town and name) ----------------
+const _persona = {};
+function persona(n) {
+  const k = friendKey(n); if (_persona[k]) return _persona[k];
+  const r = mulberry(townHash('soul:' + k)), pick = a => a[(r() * a.length) | 0], job = ROLE_JOB[n.role] || pick(JOBS), wants = Object.keys(WANTS).filter(i => ITEMS[i]);
+  const p = { key: k, job, trait: pick(Object.keys(TRAITS)), hobby: pick(HOBBIES), past: pick(PASTS), dream: pick(DREAMS), tie: pick(TIES), want: pick(wants) };
+  const mates = G.npcs.filter(q => q.city === n.city && q !== n && q.role !== 'merchant'); p.friend = mates.length ? mates[(r() * mates.length) | 0] : null;
+  return (_persona[k] = p);
+}
+const knowOf = k => { P.know = P.know || {}; return P.know[k] || (P.know[k] = { t: {} }); };
+const TOPICS = [
+  ['job', 0, '🧰 "What do you do here?"', (n, p) => `"${p.job[2]}"`], ['hobby', 0, '🎨 "What do you do for fun?"', (n, p) => `"Do not laugh. I spend my evenings ${p.hobby}."`],
+  ['tie', 1, '🤝 "Who are you close to?"', (n, p) => p.friend ? `"${p.tie[1]} ${p.friend.name}."` : '"I keep to myself, mostly."'], ['want', 1, '🎁 "What makes you happy?"', (n, p) => `"Simple things. ${ITEMS[p.want].icon} ${ITEMS[p.want].name}, for one. I could never have too many."`],
+  ['past', 2, '🕰️ "How did you end up here?"', (n, p) => `"${p.past}"`], ['dream', 2, '🌠 "What do you dream of?"', (n, p) => `"You will think it silly. I want ${p.dream}."`],
+];
+// ---------------- keepsakes: small permanent gifts, one from each kind of secret ----------------
+const KEEPSAKES = {
+  locket: { name: 'Silver Locket', icon: '📿', eff: { hp: 0.03 }, txt: '+3% max HP' }, coin: { name: 'The Collector\'s Coin', icon: '🪙', eff: { gold: 0.05 }, txt: '+5% gold found' }, flower: { name: 'Pressed Flower', icon: '🌼', eff: { xp: 0.03 }, txt: '+3% XP' },
+  fang: { name: 'Fang of the Taker', icon: '🦷', eff: { atk: 0.03 }, txt: '+3% attack' }, recipe: { name: 'Grandmother\'s Recipe', icon: '📖', eff: { hp: 0.02 }, txt: '+2% max HP' }, chart: { name: 'Star Chart', icon: '🌌', eff: { mp: 0.05 }, txt: '+5% max MP' },
+  medal: { name: 'The Captain\'s Medal', icon: '🎖️', eff: { def: 0.04 }, txt: '+4% defence' }, seal: { name: 'Broken Seal', icon: '🔏', eff: { aspd: 0.02 }, txt: '+2% attack speed' }, key: { name: 'Rusted Key', icon: '🗝️', eff: { crit: 0.015 }, txt: '+1.5% crit chance' },
+  dream: { name: 'Dreamcatcher', icon: '🕸️', eff: { mp: 0.03, xp: 0.02 }, txt: '+3% max MP, +2% XP' }, map: { name: 'The True Map', icon: '🗺️', eff: { spd: 0.03 }, txt: '+3% move speed' }, bell: { name: 'Little Brass Bell', icon: '🔔', eff: { atk: 0.02, crit: 0.01 }, txt: '+2% attack, +1% crit chance' },
+};
+{ const _pm = playerMods; playerMods = function () { const m = _pm.apply(this, arguments); if (P && P.keepsakes) for (const k in P.keepsakes) { const K = KEEPSAKES[k]; if (K) for (const e in K.eff) m[e] = (m[e] || 0) + K.eff[e]; } return m; }; }
+// ---------------- secret quests ----------------
+// step kinds: go (search a marked spot, optionally at night), foe (a named enemy waits at the spot), bring (items for the giver), meet (find someone), back (return to the giver)
+// {n} giver · {f} their friend · {o} someone in another city · {c} that city
+const SECRETS = [
+  { id: 'locket', title: 'The Lost Locket', tell: 'There was a locket. My sister wore it the night she walked into the trees and did not come back. I have never told anyone where I saw her last. Will you look?', steps: [['go', 'Search the place {n} last saw her', 'Half buried in the moss: a silver locket. Inside is a picture of two laughing children.'], ['back', 'Bring the locket to {n}']], end: 'She kept it. All that time, she kept it. ...Take it with you. It should see the world she wanted to.' },
+  { id: 'coin', title: 'Debts in the Dark', tell: 'I borrowed money from the wrong man. Every month the sum grows, and now he has started asking about my family. He camps outside town. I cannot go to the guard. Please.', steps: [['foe', 'Confront Grask the Collector', 'bandit_chief', 'Grask the Collector'], ['back', 'Tell {n} the debt is settled']], end: 'Gone? Truly gone? I had forgotten what a quiet evening sounds like. He made everyone carry one of these coins. Keep it, so that nobody else has to.' },
+  { id: 'flower', title: 'The Letter Never Sent', tell: 'I wrote a letter eleven years ago. It is for {o}, in {c}. I have carried it to the post forty times. My hands are too cowardly. Yours are not.', steps: [['meet', 'Deliver the letter to {o} in {c}', '"...I know this handwriting." {o} reads it twice, then presses something small and yellow into your hand. "Give this back. {n} will understand."'], ['back', 'Take the reply to {n}']], end: 'A pressed flower. From the day we... oh. Oh, you wonderful fool, you actually went. Eleven years, and the answer was yes.' },
+  { id: 'fang', title: 'The One That Got Away', tell: 'A beast took my brother. The hunters said they had killed it. They lied. I have heard it since. I know its voice, and I know where it sleeps.', steps: [['foe', 'Slay the beast that took {n}\'s brother', 'wolf', 'Old Greymaw, the Taker'], ['back', 'Return to {n}']], end: 'I thought I would feel glad. I feel light. Like I put down something I forgot I was holding. Keep the fang. Let it be on your side for once.' },
+  { id: 'recipe', title: 'Grandmother\'s Recipe', tell: 'My grandmother\'s stew could mend a broken heart. She never wrote it down. But last night I dreamed her kitchen, and I saw what was on the table. Help me before I forget.', steps: [['bring', 'Bring the ingredients to {n}', { healing_herb: 6, mushroom: 5, berries: 5 }]], end: 'Taste it. ...Do you hear that? That is my grandmother telling me I put in too much herb. I wrote it down this time. This copy is yours.' },
+  { id: 'chart', title: 'A Light That Should Not Be There', tell: 'I have charted the sky every night since I was nine. There is a star that is not on any map, and I think it is getting closer. I need someone to stand in the right place, at night, and look up.', steps: [['go', 'Stand at the marked place at night and look up', 'The star is there. It is not falling. It is waving. For a moment you smell rain on the streets of another world.', 1], ['back', 'Tell {n} what you saw']], end: 'It waved. You are quite sure it waved? Then there is somebody on the other side with a lantern. I will answer it. Here, take my chart. I shall need to draw a new one.' },
+  { id: 'medal', title: 'The Last Watch', tell: 'I was not always what I am. I had a captain once, and I left the captain behind. There is no grave. Only a place. Take moonpetals there for me. I have tried, and my legs stop.', steps: [['bring', 'Bring moonpetals for {n} to bless', { mana_flower: 3 }], ['go', 'Lay the moonpetals at the old battlefield', 'You lay the flowers down. The wind stops. Somewhere a voice, very tired and very kind, says: "Stand down, soldier."'], ['back', 'Return to {n}']], end: '"Stand down." The captain said that every night at the end of the watch. Then it is over. I can stop standing there. Take the medal. I was never the one who earned it.' },
+  { id: 'seal', title: 'The Counterfeit', tell: 'Someone is forging the town seal. False deeds, false debts. I found one in my own desk. I do not know whom to trust, except perhaps {f}. And, it turns out, you.', steps: [['meet2', 'Quietly question {f}', '{f} goes pale. "A stranger paid me to look away. I did not know. He works from a camp out there. I will show you on your map."'], ['foe', 'Stop the forger', 'bandit_chief', 'Vell Quickquill, the Forger'], ['back', 'Report to {n}']], end: 'Forty deeds! Half of this town nearly belonged to a man who does not exist. I have broken the false seal. Keep a piece, and remember that you kept a roof over our heads.' },
+  { id: 'key', title: 'Three Holes and a Lie', tell: 'My father told me he buried our savings. On his last day he told me where. Then he laughed and said, "Or was it the other place?" There are three places. I have a shovel and no courage.', steps: [['go', 'Dig at the first spot', 'A boot. An old boot, with a note in it: "Not here."'], ['go', 'Dig at the second spot', 'A fish skeleton wearing a tiny hat. The note says: "Warmer."'], ['go', 'Dig at the third spot', 'An iron box! It holds gold, a rusted key and a drawing of a small child on someone\'s shoulders.'], ['back', 'Show {n} what you found']], end: 'He drew me. That old rogue, he drew me. Never mind the gold, we will share it. The key? No idea. Knowing him, it opens nothing. Keep it. He would find that very funny.', gold: 3 },
+  { id: 'dream', title: 'The Sleepwalker', tell: 'I wake up outside. Every night, always in the same place, with mud on my feet. Something is calling me there. Please go before I do. Go when it is dark.', steps: [['foe', 'Face what waits there at night', 'wisp', 'The Whisper in the Dark', 1], ['back', 'Tell {n} it is safe to sleep']], end: 'I slept! I slept until noon and I missed three appointments! I made this from the thread I found on my window each morning. Hang it over your bed.' },
+  { id: 'map', title: 'The True Map', tell: 'Every map of this land is wrong, and I can prove it. The guild calls me a crank. Three landmarks. Stand at each one and tell me what is really there.', steps: [['land', 'Survey the first landmark', 'You pace it out. The guild\'s map is off by two hundred steps.'], ['land', 'Survey the second landmark', 'According to the guild there is nothing here. You are standing on the nothing. It is quite large.'], ['land', 'Survey the third landmark', 'A stone marker, older than the kingdom, carved with the same shape you have been drawing all along.'], ['back', 'Bring your survey to {n}']], end: 'I was right! I was RIGHT! I am going to be insufferable for a month. The first true copy is for you. It will never lead you wrong.' },
+  { id: 'bell', title: 'The Bell Under the Hill', tell: 'When I was small I heard a bell ringing underground. Nobody believed me. Last week it rang again, and this time it rang my name.', steps: [['go', 'Listen at the hill', 'You put your ear to the earth. Ding. And then, quite clearly, claws.'], ['foe', 'Stop whatever is ringing it', 'golem', 'The Bellkeeper'], ['back', 'Return to {n}']], end: 'So it was real. All those years of being called a liar. It is such a small bell, is it not? Ring it when you are frightened. Somebody will believe you.' },
+];
+function secretOf(n) { // who has something to hide: about two in five villagers, and half of the shopkeepers
+  if (!n || n.role === 'merchant') return null; const h0 = townHash('secret:' + friendKey(n)); if (h0 % 100 >= (n.role === 'villager' ? 42 : 50)) return null;
+  const S = P.secrets = P.secrets || { on: [], done: {} }, k = friendKey(n); if (S.done[k]) return SECRETS.find(s => s.id === S.done[k]) || null;
+  return SECRETS[(h0 >>> 8) % SECRETS.length];
+}
+const secSt = () => P.secrets = P.secrets || { on: [], done: {} };
+const secActive = n => secSt().on.find(q => q.k === friendKey(n));
+const npcByKey = k => G.npcs.find(n => friendKey(n) === k);
+const SECRET_HEARTS = 4;
+function secretSpot(c, seed, land) {
+  const r = mulberry(seed); if (land) { const L = [...ENV.groves, ...ENV.oases, ...ENV.ravines].map(q => [q.x, q.z]); L.push(...STRUCTS.filter(s => ['ruins', 'tower', 'shrine', 'watchtower'].includes(s.type)).map(s => [s.x + s.r + 3, s.z])); if (L.length) return L[(r() * L.length) | 0]; }
+  for (let q = 0; q < 200; q++) { const a = r() * 6.283, d = (c.R || 60) + 35 + r() * 90, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (Math.abs(x) > WORLD_HALF - 40 || Math.abs(z) > WORLD_HALF - 40 || terrainHeight(x, z) < 0.6 || nearCity(x, z, CITY_R + 18) || structAt(x, z, 8)) continue; const rv = typeof riverAt === 'function' && riverAt(x, z); if (rv && rv.d < rv.w + 5) continue; return [Math.round(x), Math.round(z)]; }
+  return [c.x, c.z + (c.R || 60) + 30];
+}
+function secStep(q) { return SECRETS.find(s => s.id === q.id).steps[q.i]; }
+function secFill(q, s) { const f = npcByKey(q.f), o = npcByKey(q.o); return String(s).replace(/\{n\}/g, q.n).replace(/\{f\}/g, f ? f.name : 'a friend').replace(/\{o\}/g, o ? o.name : 'an old friend').replace(/\{c\}/g, o ? o.city.name : 'the next city'); }
+function secPrepare(q) { // work out where the current step happens
+  const st = secStep(q), kind = st[0], g = npcByKey(q.k), c = g ? g.city : CITIES[0]; q.x = q.z = null; q.night = 0;
+  if (kind === 'go' || kind === 'foe' || kind === 'land') { const reuse = kind === 'foe' && q.id === 'bell' && q.lx != null, p = reuse ? [q.lx, q.lz] : secretSpot(c, townHash(q.k + ':' + q.id + ':' + q.i), kind === 'land'); q.x = p[0]; q.z = p[1]; q.lx = p[0]; q.lz = p[1]; q.night = (kind === 'go' ? st[3] : st[4]) ? 1 : 0; }
+  secTrack(q);
+}
+function secTarget(q) { const st = secStep(q), k = st[0]; if (q.x != null) return { x: q.x, z: q.z }; const n = npcByKey(k === 'meet' ? q.o : k === 'meet2' ? q.f : q.k); return n ? { x: n.x, z: n.z, n } : null; }
+function secTrack(q) { const t = secTarget(q); if (t) P.waypoint = { x: t.x, z: t.z, label: q.title, icon: '🤫' }; }
+function secStart(n) {
+  const S = secSt(), sec = secretOf(n), r = mulberry(townHash('who:' + friendKey(n))), p = persona(n), others = G.npcs.filter(o => o.city !== n.city && o.role !== 'merchant');
+  const q = { id: sec.id, title: sec.title, k: friendKey(n), n: n.name, i: 0, f: p.friend ? friendKey(p.friend) : null, o: friendKey(others[(r() * others.length) | 0]) }; S.on.push(q); secPrepare(q);
+  UI.toast(`🤫 Secret quest: ${q.title}`, '#ffb0e0'); UI.msg(`🤫 ${secFill(q, secStep(q)[1])}. It is marked with 🤫 on your minimap.`, '#ffb0e0'); AUDIO.sfx('ach', 0.6);
+}
+function secAdvance(q) { q.i++; const sec = SECRETS.find(s => s.id === q.id); if (q.i >= sec.steps.length) return; secPrepare(q); UI.msg(`🤫 ${q.title}: ${secFill(q, secStep(q)[1])}.`, '#ffb0e0'); AUDIO.sfx('ach', 0.5); }
+function secFinish(q, n) {
+  const S = secSt(), sec = SECRETS.find(s => s.id === q.id); S.on = S.on.filter(x => x !== q); S.done[q.k] = q.id;
+  const gold = Math.round((250 + P.lv * 70) * (sec.gold || 1)), xp = Math.round(xpNeed(P.lv) * 0.3); P.gold += gold; gainXP(xp); addFriend(n, 150);
+  P.keepsakes = P.keepsakes || {}; const K = KEEPSAKES[q.id], had = P.keepsakes[q.id]; P.keepsakes[q.id] = 1;
+  let extra = ''; if (had) { const ids = ['gem_ruby_3', 'gem_sapphire_3', 'gem_topaz_3'].filter(i => ITEMS[i]), id = ids[townHash(q.k) % Math.max(1, ids.length)]; if (id) { addItem(P, id, 1); extra = `, ${ITEMS[id].icon} ${ITEMS[id].name}`; } }
+  if (P.waypoint && P.waypoint.icon === '🤫') P.waypoint = null;
+  AUDIO.sfx('ach', 1); UI.toast(had ? `💝 ${q.title} complete` : `💝 Keepsake: ${K.icon} ${K.name}`, '#ffb0e0'); UI.msg(`💝 Secret quest complete: ${q.title}. +${fmtNum(gold)}g, +${fmtNum(xp)} XP${had ? extra : `, ${K.icon} ${K.name} (${K.txt}, always active)`}.`, '#ffb0e0'); return sec.end;
+}
+// ---------------- the world side: searching spots and waiting foes ----------------
+let _secPoll = 0;
+function secretTick(dt) {
+  if (!P || !P.secrets || G.scene !== 'world' || G.dun) return; const night = isNight(G.time);
+  for (const q of P.secrets.on) { if (q.x == null) continue; const d2 = dist2(q.x, q.z, P.x, P.z); if (d2 > 60 * 60) continue; const y = groundY(q.x, q.z);
+    if (!(q.night && !night) && Math.random() < dt * 14) { const a = Math.random() * 6.28, r = Math.random() * 1.3; emit(q.x + Math.cos(a) * r, y + 0.1, q.z + Math.sin(a) * r, 1, [1, 0.7, 0.9], { up: 2.2, speed: 0.2, life: 1.4, size: 0.13, grav: -0.6 }); }
+    if (secStep(q)[0] === 'foe' && d2 < 22 * 22) {
+      if (NET.isGuest()) { if (!q.tip) { q.tip = 1; UI.msg('🤫 This foe will only show itself in your own world, or when you are the host.', '#ffb0e0'); } continue; }
+      if (q.night && !night) { if (!q.nt || G.day !== q.nt) { q.nt = G.day; UI.msg('🤫 Nothing stirs here by daylight. Come back after dark.', '#ffb0e0'); } continue; }
+      if (!G.ents.some(e => e.secret === q.k && !e.dead)) { const st = secStep(q), M = MONSTERS[st[2]], e = spawnMonster(st[2], q.x, q.z, Math.max(3, Math.min(99, P.lv)), M.noElement ? null : 'dark', 'enemy', { elite: P.lv >= 12 ? 1 : false }); e.secret = q.k; e.name = st[3]; e.homeX = q.x; e.homeZ = q.z; e.maxHp = e.hp = Math.round(e.maxHp * (P.lv >= 12 ? 2 : 2.6)); e.target = P; UI.toast(`⚔️ ${st[3]}`, '#ff8a5a'); AUDIO.sfx('roar', 0.8); emit(q.x, y + 1, q.z, 40, [0.6, 0.3, 0.7], { speed: 4, up: 3, life: 0.9 }); }
+    }
+  }
+  if ((_secPoll -= dt) > 0) return; _secPoll = 1;
+  for (const e of G.ents) if (e.secret && !e.dead && dist2(e.x, e.z, P.x, P.z) > 90 * 90) e.dead = e.silent = true;
+  if (P.waypoint && P.waypoint.icon === '🤫') { const q = P.secrets.on.find(x => x.title === P.waypoint.label), t = q && secTarget(q); if (t) { P.waypoint.x = t.x; P.waypoint.z = t.z; } else P.waypoint = null; }   // people move about
+  // little marks over people's heads
+  for (const n of G.npcs) { if (dist2(n.x, n.z, P.x, P.z) > 32 * 32) continue; const k = friendKey(n); let m = ''; for (const q of P.secrets.on) { const s = secStep(q)[0]; if (((s === 'back' || s === 'bring') && q.k === k) || (s === 'meet' && q.o === k) || (s === 'meet2' && q.f === k)) m = '❗ '; } if (!m && friendHearts(n) >= SECRET_HEARTS && secretOf(n) && !P.secrets.done[k] && !secActive(n)) m = '🤫 '; if (!m && friendHearts(n) >= 1 && knowOf(k).chat !== G.day) m = '💭 '; n.mark = m; }
+}
+{
+  const _up = updateProjs; updateProjs = function (dt) { const r = _up.apply(this, arguments); try { if (G.started) { secSt(); secretTick(dt); } } catch (e) { console.error(e); } return r; };
+  const _ke = killEnt; killEnt = function (e, src) { const r = _ke.apply(this, arguments); if (e && e.secret && e.dead && !e.silent) { const q = secSt().on.find(x => x.k === e.secret); if (q && secStep(q)[0] === 'foe') secAdvance(q); } return r; };
+  const _fi = findInteract; findInteract = function () { if (P && P.secrets && G.scene === 'world' && !G.dun) for (const q of P.secrets.on) { const s = secStep(q)[0]; if (q.x != null && (s === 'go' || s === 'land') && dist2(q.x, q.z, P.x, P.z) < 2.8 * 2.8) return { type: 'secret', q, label: q.night && !isNight(G.time) ? '🤫 Nothing to see by day. Come back at night' : '🤫 Search here' }; } return _fi.apply(this, arguments); };
+  const _di = doInteract; doInteract = function () { const it = G.interact; if (it && it.type === 'secret') { const q = it.q; if (q.night && !isNight(G.time)) { UI.msg('Come back after dark.', '#ffb0e0'); return; } const st = secStep(q); if (st[0] !== 'go' && st[0] !== 'land') return; emit(q.x, P.y + 0.5, q.z, 40, [1, 0.75, 0.9], { speed: 3, up: 4, life: 1 }); const txt = secFill(q, st[2]), t = q.title; secAdvance(q); const d = h('div', 'dialog'); d.appendChild(h('p', 'line', esc(txt))); const a = h('div', 'acts'); a.appendChild(UI.btn('Continue', () => UI.closeAll(), 'gold')); d.appendChild(a); UI.open(`🤫 ${esc(t)}`, d, { id: 'talk', pause: true }); return; } return _di.apply(this, arguments); };
+}
+// ---------------- talking ----------------
+function townGreeting(n) {
+  const p = persona(n), hh = friendHearts(n), T = TRAITS[p.trait], pool = [...T.hi]; if (hh < 1) return null;
+  if (isNight(G.time)) pool.push('Out this late? Stay near the lamps with me a moment.', 'I like the town at night. It stops pretending to be busy.');
+  if (G.weather && /rain|storm|snow/.test(G.weather.type || '')) pool.push('Come out of this weather before it takes a liking to you.');
+  if (hh >= 3) pool.push(`${P.name}! I was just telling ${p.friend ? p.friend.name : 'someone'} about you. Only good things. Mostly.`, 'You know, I sleep better on the days you visit.');
+  if (hh >= 6) pool.push('I do not say it enough. I am glad you fell out of the sky.');
+  if (secSt().done[friendKey(n)]) pool.push('What you did for me... I still think about it every morning.');
+  return pool[(Math.random() * pool.length) | 0];
+}
+UI.personLine = function (n) { const p = persona(n), kn = knowOf(p.key).t, b = []; b.push(kn.job || n.role !== 'villager' ? `${p.job[1]} ${p.job[0]}` : '❔ Trade unknown'); if (friendHearts(n) >= 1) b.push(`${TRAITS[p.trait].icon} ${TRAITS[p.trait].name}`); if (kn.want) b.push(`💖 ${ITEMS[p.want].icon} ${ITEMS[p.want].name}`); return b.join(' · '); };
+UI.sayPanel = function (n, text, choices, title) {
+  const d = h('div', 'dialog'); d.appendChild(h('div', 'speaker', this.personLine(n))); d.appendChild(h('p', 'line', esc(text))); d.appendChild(h('p', 'dim', heartsHTML(friendHearts(n))));
+  const a = h('div', 'acts col'); for (const [label, fn, cls] of choices) a.appendChild(this.btn(esc(label), fn, cls || '')); d.appendChild(a); this.open(`💬 ${esc(title || n.name)}`, d, { id: 'talk', pause: true });
+};
+UI.knowPanel = function (n) {
+  const p = persona(n), kn = knowOf(p.key), hh = friendHearts(n), ch = [], back = ['← Back', () => this.knowPanel(n)];
+  if (kn.chat !== G.day) ch.push(['💭 Talk for a while (once a day)', () => { const c = CHATS[townHash(p.key + G.day) % CHATS.length]; this.sayPanel(n, `"${c[0]}"`, c[1].map(([tone, txt]) => [`"${txt}"`, () => { const T = TRAITS[p.trait], res = tone === T.loves ? 'love' : tone === T.hates ? 'bad' : 'ok', pts = { love: 35, ok: 15, bad: 3 }[res]; kn.chat = G.day; addFriend(n, pts); AUDIO.sfx(res === 'love' ? 'equip' : 'tick', 0.6); const rs = T_REACT[res]; this.sayPanel(n, `"${rs[(Math.random() * rs.length) | 0]}"  (+${pts} friendship)`, [back]); }])); }, 'gold']);
+  for (const [id, need, label, fn] of TOPICS) { const known = kn.t[id]; if (hh < need) { ch.push([`🔒 ${label.replace(/^\S+ /, '')} (needs ${need} heart${need > 1 ? 's' : ''})`, () => UI.msg(`${n.name} does not know you well enough yet.`, '#ff9ac8'), 'off']); continue; } ch.push([`${label}${known ? ' ✓' : ''}`, () => { let t = fn(n, p); if (!known) { kn.t[id] = 1; addFriend(n, 15); t += '  (+15 friendship)'; } this.sayPanel(n, t, [back]); }]); }
+  const sec = secretOf(n), done = secSt().done[p.key];
+  if (hh < SECRET_HEARTS) ch.push([`🔒 "You can trust me." (needs ${SECRET_HEARTS} hearts)`, () => UI.msg(`${n.name} looks away. Not yet.`, '#ff9ac8'), 'off']);
+  else if (done) ch.push(['🤫 "How are you, since then?"', () => this.sayPanel(n, '"Better. Truly. Because of you."', [back])]);
+  else if (sec && !secActive(n)) ch.push(['🤫 "You can trust me. What is wrong?"', () => { const q0 = { k: p.key, n: n.name, f: p.friend ? friendKey(p.friend) : null, o: null }, r = mulberry(townHash('who:' + p.key)), others = G.npcs.filter(o => o.city !== n.city && o.role !== 'merchant'); q0.o = friendKey(others[(r() * others.length) | 0]); this.sayPanel(n, `"${secFill(q0, sec.tell)}"`, [['"I will do it."', () => { if (secSt().on.length >= 3) { UI.msg('You are already keeping three secrets. Finish one first.', '#ff9a9a'); return; } secStart(n); this.closeAll(); }, 'gold'], ['"I need time to think."', () => this.knowPanel(n)]], sec.title); }, 'gold']);
+  else if (!sec && !kn.t.trust) ch.push(['🤫 "You can trust me."', () => { kn.t.trust = 1; addFriend(n, 40); const hid = G.npcs.filter(o => o.city === n.city && o !== n && secretOf(o) && !secSt().done[friendKey(o)]), w = hid[townHash(p.key) % Math.max(1, hid.length)]; this.sayPanel(n, w ? `"I know. I have no troubles of my own, thank the stars. But keep an eye on ${w.name}. Something is weighing on them, and they will not tell me what."` : '"I know. And I have no troubles worth the name. That is partly your doing."', [back]); }]);
+  ch.push(['← Back', () => this.talk(n)]);
+  this.sayPanel(n, hh >= 3 ? '"Ask me anything. Well. Nearly anything."' : hh >= 1 ? '"What would you like to know?"' : '"You want to know about me? That is new."', ch, `Getting to know ${n.name}`);
+};
+{
+  const _talk = UI.talk;
+  UI.talk = function (n) {
+    _talk.call(this, n); const dlg = this.modal.querySelector('.dialog'), acts = dlg && dlg.querySelector('.acts'); if (!acts || !n.city) return;
+    const sp = dlg.querySelector('.speaker'); if (sp && n.role !== 'merchant') sp.innerHTML = `${RACES[n.race].name !== 'Human' ? RACES[n.race].name + ' · ' : ''}${this.personLine(n)}`;
+    const g = Math.random() < 0.75 ? townGreeting(n) : null, ln = dlg.querySelector('.line'); if (g && ln) ln.textContent = g;
+    if (n.role === 'merchant') return;
+    acts.insertBefore(this.btn('💬 Get to know', () => this.knowPanel(n)), acts.lastChild);
+    const k = friendKey(n);
+    for (const q of secSt().on.slice()) { const st = secStep(q), s = st[0];
+      if (s === 'back' && q.k === k) acts.insertBefore(this.btn(`🤫 ${esc(q.title)}: tell ${esc(n.name)}`, () => { const end = secFinish(q, n); this.sayPanel(n, `"${end}"`, [['Goodbye for now', () => this.closeAll(), 'gold']], q.title); }, 'gold'), acts.firstChild);
+      if (s === 'bring' && q.k === k) { const need = st[2], ok = Object.entries(need).every(([i, c]) => countItem(P, i) >= c); acts.insertBefore(this.btn(`🤫 Give ${Object.entries(need).map(([i, c]) => `${ITEMS[i].icon}${Math.min(c, countItem(P, i))}/${c}`).join(' ')}`, () => { if (!ok) { UI.msg('You do not have everything yet.', '#ff9a9a'); return; } for (const i in need) removeItem(P, i, need[i]); if (q.i === SECRETS.find(x => x.id === q.id).steps.length - 1) { const end = secFinish(q, n); this.sayPanel(n, `"${end}"`, [['Goodbye for now', () => this.closeAll(), 'gold']], q.title); } else { secAdvance(q); this.sayPanel(n, '"Thank you. Now, please, go where I cannot."', [['I will', () => this.closeAll(), 'gold']], q.title); } }, ok ? 'gold' : 'off'), acts.firstChild); }
+      if ((s === 'meet' && q.o === k) || (s === 'meet2' && q.f === k)) acts.insertBefore(this.btn(`🤫 ${esc(q.title)}`, () => { const t = secFill(q, st[2]); secAdvance(q); addFriend(n, 30); this.sayPanel(n, t, [['Continue', () => this.closeAll(), 'gold']], q.title); }, 'gold'), acts.firstChild);
+    }
+  };
+  // the gift they told you about counts as loved
+  const _gp = UI.giftPanel; UI.giftPanel = function (n) { const p = n.city && n.role !== 'merchant' ? persona(n) : null, L = GIFT_LIKES[n.role] || GIFT_LIKES.villager; let add = false; if (p && knowOf(p.key).t.want && !L.includes(p.want)) { L.push(p.want); add = true; } const r = _gp.apply(this, arguments); if (add) L.splice(L.indexOf(p.want), 1); return r; };
+  const _qt = UI.questsTab;
+  UI.questsTab = function () {
+    const d = _qt.apply(this, arguments), S = secSt(), top = h('div', 'list'); top.appendChild(h('h4', '', '🤫 Secret quests'));
+    if (!S.on.length) top.appendChild(h('p', 'dim', `Become close to townsfolk (${SECRET_HEARTS} hearts) and some will trust you with a secret.`));
+    for (const q of S.on) { const st = secStep(q), row = h('div', 'row', `<span class="big">🤫</span><div><b>${esc(q.title)}</b><small>For ${esc(q.n)} · step ${q.i + 1}/${SECRETS.find(s => s.id === q.id).steps.length}</small><small>${esc(secFill(q, st[1]))}${q.night ? ' (at night)' : ''}${st[0] === 'bring' ? ': ' + Object.entries(st[2]).map(([i, c]) => `${ITEMS[i].icon} ${ITEMS[i].name} ${Math.min(c, countItem(P, i))}/${c}`).join(', ') : ''}</small></div>`); row.appendChild(this.btn('📍 Track', () => { secTrack(q); UI.toast('🤫 Marked on your minimap', '#ffb0e0'); }, 'small')); top.appendChild(row); }
+    const ks = Object.keys(P.keepsakes || {}).filter(k => KEEPSAKES[k]); if (ks.length) { top.appendChild(h('h4', '', `💝 Keepsakes (${ks.length}/${Object.keys(KEEPSAKES).length})`)); for (const k of ks) top.appendChild(h('div', 'row', `<span class="big">${KEEPSAKES[k].icon}</span><div><b>${KEEPSAKES[k].name}</b><small>${KEEPSAKES[k].txt}, always active</small></div>`)); }
+    top.appendChild(this.btn('👥 People I know', () => this.peoplePanel())); d.insertBefore(top, d.firstChild); return d;
+  };
+  UI.peoplePanel = function () {
+    const d = h('div', 'list'), L = G.npcs.filter(n => n.role !== 'merchant' && friendPts(n) > 0).sort((a, b) => friendPts(b) - friendPts(a));
+    if (!L.length) d.appendChild(h('p', '', 'Nobody yet. Say hello to someone in town.'));
+    for (const n of L.slice(0, 60)) { const p = persona(n), kn = knowOf(p.key).t, facts = [kn.tie && p.friend ? `Close to ${p.friend.name}` : '', kn.dream ? `Dreams ${p.dream}` : '', kn.hobby ? `Spends evenings ${p.hobby}` : ''].filter(Boolean); const row = h('div', 'row', `<span class="big">${kn.job || n.role !== 'villager' ? p.job[1] : '🙂'}</span><div><b>${esc(n.name)}</b><small>${n.city.name} · ${this.personLine(n)}</small><small>${heartsHTML(friendHearts(n))}</small>${facts.length ? `<small>${esc(facts.join(' · '))}</small>` : ''}</div>`); row.appendChild(this.btn('📍 Find', () => setWaypoint(n.x, n.z, n.name, '🙂'), 'small')); d.appendChild(row); }
+    this.open('👥 People I know', d, { pause: true, id: 'people' });
+  };
+}
+
 // =====================================================================
 //  BALANCE & BOSS MECHANICS
 //  Early levels are forgiving; the challenge deeper down comes from what
@@ -19627,7 +19901,9 @@ function spawnNPCs() {
       look.role = role; look.eye = [0x3a6ad0, 0x3a8a4a, 0x8a5a2a, 0x9a3ad0, 0xd0a030][(rnd() * 5) | 0];
       if (role === 'guild') { look.outfit = 0x2f5f8a; look.accent = 0xd8b04a; }
       const name = (fem ? NAMES_F : NAMES_M)[(rnd() * (fem ? NAMES_F.length : NAMES_M.length)) | 0];
-      const n = { kind: 'npc', role, city: cd.city, name, race, x, z, rot, homeX: x, homeZ: z, wx: x, wz: z, wanderT: rnd() * 3, phase: rnd() * 6, walk: 0, look, model: null, r: 0.4 }; // model is built only when someone is nearby
+      let nm = name; { const used = G.npcs.filter(q => q.city === cd.city).map(q => q.name); if (used.includes(nm)) nm = [...(fem ? NAMES_F2 : NAMES_M2), ...(fem ? NAMES_F : NAMES_M)].find(q => !used.includes(q)) || nm; }   // no two neighbours share a name
+      const n = { kind: 'npc', role, city: cd.city, name: nm, race, x, z, rot, homeX: x, homeZ: z, wx: x, wz: z, wanderT: rnd() * 3, phase: rnd() * 6, walk: 0, look, model: null, r: 0.4 }; // model is built only when someone is nearby
+      if (typeof townLook === 'function') townLook(n);
       G.npcs.push(n);
     };
     for (const b of cd.buildings) if (SHOP_TYPES[b.type] && b.type !== 'house') mk(b.type, b.door[0], b.door[1], Math.atan2(b.door[0] - b.x, b.door[1] - b.z));
@@ -19815,7 +20091,7 @@ function drawLabels() {
         show(e.x, e.y + 1.4 + e.r * 1.6 + (MONSTERS[e.type].fly ? 1 : 0), e.z, `<span style="color:${col}">${e.element ? EL[e.element].icon : ''}Lv${e.lv} ${esc(e.name)}</span>${eliteBadge(e)}<div class="lbar ${e.team}${e.elite ? ' el' + e.elite : ''}"><div style="width:${hpw}%"></div></div>`, 'mon');
       }
       for (const k in NET.remote) { const q = NET.remote[k].proxy; if (!q || q.sc !== 'world' || q.dead) continue; const hpw = Math.round(clamp(q.hp / q.mhp, 0, 1) * 100); show(q.x, q.y + 2.6, q.z, `${xbN(q.name) ? xbB : ''}<span style="color:#8fd0ff">${typeof voiceIcon === 'function' ? voiceIcon(k) : ''}🌐 ${esc(q.name)} <small style="display:inline">Lv${q.lv}</small></span><div class="lbar ally"><div style="width:${hpw}%"></div></div>`, 'mon'); }
-      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? esc(nn.name) : `${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
+      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? (nn.mark || '') + esc(nn.name) : `${nn.mark || ''}${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
       for (const cd of G.cityData) { const d = dist2(cd.city.x, cd.city.z, P.x, P.z); if (d > (cd.city.R + 70) ** 2 || d < (cd.city.R + 4) ** 2) continue; show(cd.city.x, cd.y + 6, cd.city.z, `🏰 ${cd.city.name}`, 'city'); }
     }
     if (G.interact && !UI.isOpen()) { const p = G.interact.type === 'npc' ? G.interact.n : G.interact.type === 'forage' ? G.interact.f : P; show(p.x, (p.y || 0) + (G.interact.type === 'npc' ? 3.3 : 2.4), p.z, `<b>${UI.padMode ? '✕' : 'E'}</b> ${esc(G.interact.label)}`, 'prompt'); }
@@ -20068,7 +20344,8 @@ function render(dt) {
     const d2 = dist2(n.x, n.z, target[0], target[2]);
     if (d2 > 110 * 110) { if (n.model) { freeNode(n.model); n.model = null; } continue; }   // free townsfolk far away (saves lots of memory)
     if (d2 > 70 * 70) continue;
-    if (!n.model) { if (built >= 2 && d2 > 30 * 30) continue; n.model = buildHumanoid(n.look); built++; }
+    if (!n.model) { if (built >= 2 && d2 > 30 * 30) continue; n.model = buildHumanoid({ ...n.look, town: null }); built++; }
+    if (typeof npcDetail === 'function') npcDetail(n, dist2(n.x, n.z, P.x, P.z));
     animHumanoid(n.model, n.walk, n.phase, 0); n.model.pos = [n.x, n.y, n.z]; n.model.rot[1] = n.rot; list.push({ node: n.model }); decals.flat(n.x, n.y + 0.05, n.z, 0.45, [0, 0, 0, 0.22]); } }
   for (const e of G.ents) {
     if (e.dead || e.faint) continue;

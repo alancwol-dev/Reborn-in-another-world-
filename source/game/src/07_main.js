@@ -69,7 +69,9 @@ function spawnNPCs() {
       look.role = role; look.eye = [0x3a6ad0, 0x3a8a4a, 0x8a5a2a, 0x9a3ad0, 0xd0a030][(rnd() * 5) | 0];
       if (role === 'guild') { look.outfit = 0x2f5f8a; look.accent = 0xd8b04a; }
       const name = (fem ? NAMES_F : NAMES_M)[(rnd() * (fem ? NAMES_F.length : NAMES_M.length)) | 0];
-      const n = { kind: 'npc', role, city: cd.city, name, race, x, z, rot, homeX: x, homeZ: z, wx: x, wz: z, wanderT: rnd() * 3, phase: rnd() * 6, walk: 0, look, model: null, r: 0.4 }; // model is built only when someone is nearby
+      let nm = name; { const used = G.npcs.filter(q => q.city === cd.city).map(q => q.name); if (used.includes(nm)) nm = [...(fem ? NAMES_F2 : NAMES_M2), ...(fem ? NAMES_F : NAMES_M)].find(q => !used.includes(q)) || nm; }   // no two neighbours share a name
+      const n = { kind: 'npc', role, city: cd.city, name: nm, race, x, z, rot, homeX: x, homeZ: z, wx: x, wz: z, wanderT: rnd() * 3, phase: rnd() * 6, walk: 0, look, model: null, r: 0.4 }; // model is built only when someone is nearby
+      if (typeof townLook === 'function') townLook(n);
       G.npcs.push(n);
     };
     for (const b of cd.buildings) if (SHOP_TYPES[b.type] && b.type !== 'house') mk(b.type, b.door[0], b.door[1], Math.atan2(b.door[0] - b.x, b.door[1] - b.z));
@@ -257,7 +259,7 @@ function drawLabels() {
         show(e.x, e.y + 1.4 + e.r * 1.6 + (MONSTERS[e.type].fly ? 1 : 0), e.z, `<span style="color:${col}">${e.element ? EL[e.element].icon : ''}Lv${e.lv} ${esc(e.name)}</span>${eliteBadge(e)}<div class="lbar ${e.team}${e.elite ? ' el' + e.elite : ''}"><div style="width:${hpw}%"></div></div>`, 'mon');
       }
       for (const k in NET.remote) { const q = NET.remote[k].proxy; if (!q || q.sc !== 'world' || q.dead) continue; const hpw = Math.round(clamp(q.hp / q.mhp, 0, 1) * 100); show(q.x, q.y + 2.6, q.z, `${xbN(q.name) ? xbB : ''}<span style="color:#8fd0ff">${typeof voiceIcon === 'function' ? voiceIcon(k) : ''}🌐 ${esc(q.name)} <small style="display:inline">Lv${q.lv}</small></span><div class="lbar ally"><div style="width:${hpw}%"></div></div>`, 'mon'); }
-      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? esc(nn.name) : `${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
+      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? (nn.mark || '') + esc(nn.name) : `${nn.mark || ''}${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
       for (const cd of G.cityData) { const d = dist2(cd.city.x, cd.city.z, P.x, P.z); if (d > (cd.city.R + 70) ** 2 || d < (cd.city.R + 4) ** 2) continue; show(cd.city.x, cd.y + 6, cd.city.z, `🏰 ${cd.city.name}`, 'city'); }
     }
     if (G.interact && !UI.isOpen()) { const p = G.interact.type === 'npc' ? G.interact.n : G.interact.type === 'forage' ? G.interact.f : P; show(p.x, (p.y || 0) + (G.interact.type === 'npc' ? 3.3 : 2.4), p.z, `<b>${UI.padMode ? '✕' : 'E'}</b> ${esc(G.interact.label)}`, 'prompt'); }
@@ -510,7 +512,8 @@ function render(dt) {
     const d2 = dist2(n.x, n.z, target[0], target[2]);
     if (d2 > 110 * 110) { if (n.model) { freeNode(n.model); n.model = null; } continue; }   // free townsfolk far away (saves lots of memory)
     if (d2 > 70 * 70) continue;
-    if (!n.model) { if (built >= 2 && d2 > 30 * 30) continue; n.model = buildHumanoid(n.look); built++; }
+    if (!n.model) { if (built >= 2 && d2 > 30 * 30) continue; n.model = buildHumanoid({ ...n.look, town: null }); built++; }
+    if (typeof npcDetail === 'function') npcDetail(n, dist2(n.x, n.z, P.x, P.z));
     animHumanoid(n.model, n.walk, n.phase, 0); n.model.pos = [n.x, n.y, n.z]; n.model.rot[1] = n.rot; list.push({ node: n.model }); decals.flat(n.x, n.y + 0.05, n.z, 0.45, [0, 0, 0, 0.22]); } }
   for (const e of G.ents) {
     if (e.dead || e.faint) continue;

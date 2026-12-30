@@ -96,7 +96,7 @@ function hdRebuild(root, opt, q) {
   const leather = [0.42, 0.27, 0.16], leatherD = [0.28, 0.17, 0.1], bone = [0.9, 0.86, 0.74], rope = [0.55, 0.42, 0.28];
   const metalT = t => HD.sh(hexRGB(TIERS[clamp(t, 0, MAX_TIER)].col), 0.85);
   const glowT = t => TIERS[clamp(t, 0, MAX_TIER)].glow ? hexRGB(TIERS[clamp(t, 0, MAX_TIER)].glow) : (t >= 5 ? hexRGB(0xff9030) : hexRGB(0x60e0ff));
-  const NU = q >= 2 ? 36 : 22, DENS = q >= 2 ? 70 : 40, FUR = q >= 2 ? 1 : 0.45;
+  const NU = q >= 2 ? 36 : q >= 1 ? 22 : 14, DENS = q >= 2 ? 70 : q >= 1 ? 40 : 22, FUR = q >= 2 ? 1 : 0.45;
   const swap = (node, mb) => { if (node.mesh && !node.mesh.shared) freeMesh(node.mesh); node.mesh = mb.build(); };
   const bareChest = cls === 'beastmaster', robe = cls === 'mage' || cls === 'summoner';
   const fur = [[0.55, 0.47, 0.38], [0.42, 0.34, 0.26], [0.66, 0.6, 0.52], [0.34, 0.27, 0.2], [0.6, 0.55, 0.5]];
@@ -198,6 +198,7 @@ function hdRebuild(root, opt, q) {
     skirt(0.96, 0.56, 0.27, 0.32, out, { folds: 9, amp: 0.04, th0: 0.1, th1: 6.18, trim: (pt, u, v, c) => (v > 0.88 ? HD.sh(c, 0.72) : Math.abs(HD.angd(pt.th, 1.57)) < 0.08 || Math.abs(HD.angd(pt.th, -1.57)) < 0.08 ? HD.sh(c, 0.75) : c) });
     m.rbox(-hipW * 0.85, 0.72, 0.06, 0.1, 0.13, 0.075, leather, 0.6, 3);
   } else skirt(0.98, 0.62, 0.26, 0.3, HD.sh(out, 0.92), { folds: 9, amp: 0.03 });
+  if (opt.town && typeof townHips === 'function') townHips(m, opt, HR, { NU, DENS, out, acc, fem, skirt });
   swap(P_.body, m);
 
   // ================= TORSO (chest node) =================
@@ -280,6 +281,7 @@ function hdRebuild(root, opt, q) {
     const sk = mantle(-1.15, 1.44).p; m.mat(9); m.sphere(sk[0], sk[1] + 0.02, sk[2], 0.06, 0.055, 0.065, 12, bone); HD.tube(m, [[sk[0], sk[1], sk[2] + 0.04], [sk[0] - 0.01, sk[1] - 0.03, sk[2] + 0.1], [sk[0] - 0.015, sk[1] - 0.05, sk[2] + 0.13]], [0.035, 0.028, 0.016], bone, 7); m.mat(0);
     for (const s of [-1, 1]) m.sphere(sk[0] + s * 0.025, sk[1] + 0.02, sk[2] + 0.052, 0.015, 0.014, 0.01, 6, [0.06, 0.04, 0.03]);
   }
+  if (opt.town && typeof townTorso === 'function') townTorso(m, opt, TRS, { NU, DENS, out, acc, fem, torsoB });
   m.shift(0, -CY, 0);
   if (cls === 'archer') {
     m.setM(M4.trs(0.08, 1.0 - CY, -0.24, 0, 0, -0.35, 1, 1, 1));
@@ -294,6 +296,7 @@ function hdRebuild(root, opt, q) {
     const upper = P_[s < 0 ? 'armL' : 'armR'], fore = P_[s < 0 ? 'foreL' : 'foreR'];
     m = new MB();
     const UR = [[0.05, 0.05, 0.055, 0.055], [0.0, 0.094, 0.097, 0.097], [-0.06, 0.098, 0.098, 0.098], [-0.16, 0.084, 0.088, 0.088], [-0.28, 0.072, 0.076, 0.075], [-0.4, 0.064, 0.066, 0.066], [-0.45, 0.062, 0.064, 0.064]];
+    if (opt.town) for (const r of UR) for (const k of [1, 2, 3]) r[k] *= fem ? 0.76 : 0.84;   // everyday arms, not a hero's
     const upB = [{ a: s * 1.57, w: 1.0, y0: -0.2, y1: 0.05, pk: 0.55, amt: 0.14 }, { a: 0, w: 0.6, y0: -0.38, y1: -0.1, pk: 0.55, amt: fem ? 0.05 : 0.13 }, { a: 3.14, w: 0.65, y0: -0.38, y1: -0.06, amt: fem ? 0.04 : 0.09 }];
     if (cls === 'beastmaster') HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB, capA: true, paint: skinP(warpaint) });
     else HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB.map(b => ({ ...b, amt: b.amt * 0.5 })), capA: true, off: 0.008, ripple: { n: 7, amp: 0.02, y0: -0.45, y1: -0.3, wob: 1 },
@@ -367,7 +370,7 @@ function hdRebuild(root, opt, q) {
 function hdHead(root, opt, q, C) {
   const head = root.parts.head; if (!head || head.children.length < 4) return;
   const { cls, fem, skin, hair, eyeC, out, acc, arm } = C;
-  const NU = q >= 2 ? 44 : 26, NV = q >= 2 ? 60 : 34;
+  const NU = q >= 2 ? 44 : q >= 1 ? 26 : 22, NV = q >= 2 ? 60 : q >= 1 ? 34 : 28;
   const swap = (node, mb) => { if (node.mesh && !node.mesh.shared) freeMesh(node.mesh); node.mesh = mb.build(); };
   const hairD = HD.sh(hair, 0.62), hairL = HD.mix(hair, [1, 0.95, 0.85], 0.18);
   const HRg = fem
@@ -385,7 +388,7 @@ function hdHead(root, opt, q, C) {
     { a: 1.15, sym: true, w: 0.3, y0: 0.26, y1: 0.37, amt: -0.025 },
   ];
   const HE = HD.evalr(HRg, { bumps: faceB });
-  const beard = !fem && (cls === 'beastmaster' || (opt.hairStyle === 3 && cls === 'fighter'));
+  const beard = !fem && (opt.beard || cls === 'beastmaster' || (opt.hairStyle === 3 && cls === 'fighter'));
   const paintFace = (pt) => {
     let c = skin; const th = pt.th, y = pt.y, a = Math.abs(HD.angd(th, 0));
     if (!fem && y < 0.11 && a < 1.5) c = HD.mix(c, HD.sh(hair, 0.55), beard ? 0.45 : 0.12);
@@ -452,7 +455,7 @@ function hdHead(root, opt, q, C) {
   };
   if (!helmet) {
     HD.surf(m, HS, { nu: NU, nv: 14, yf: (u, v) => { const th = u * 6.2832; return hl(th) + (0.57 - hl(th)) * v; }, y0: 0, y1: 1, capB: true, paint: (pt) => HD.sh(hair, 0.75 + HD.vn(pt.p[0] * 80, pt.y * 80, pt.p[2] * 80) * 0.3) });
-    const nLocks = q >= 2 ? 1 : 0.5;
+    const nLocks = q >= 2 ? 1 : q >= 1 ? 0.5 : 0.36;
     const longHair = st === 1 || (fem && st !== 2 && st !== 3) || (cls === 'beastmaster' && !fem && st !== 2);
     for (let i = 0; i < 95 * nLocks; i++) {   // crown & top layer radiating from the crown
       const th = rnd() * 6.2832, a = Math.abs(HD.angd(th, 0)), y0 = 0.5 + rnd() * 0.07;
@@ -516,6 +519,7 @@ function hdHead(root, opt, q, C) {
       for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.17, 0.44, -0.01, 0, 0, s * -0.2, sz, sz, sz * 0.55)); m.cyl(0, 0, 0, 0.11, 0, 0.26, 12, hair, true); m.cyl(0, 0.01, 0.05, 0.065, 0, 0.18, 10, r.ears === 'fox' ? [1, 1, 1] : inner); m.setM(null);
         for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; HD.tube(m, HD.path([s * 0.17 + Math.cos(a) * 0.08 * sz, 0.46, -0.01 + Math.sin(a) * 0.04], [s * 0.1, 1, 0.05], 0.08 * sz, 3, 0.2), t => 0.012 * (1 - t), hair, 3, 1, false); } } }
     if (r.ears === 'rabbit') for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.11, 0.46, -0.02, -0.18, 0, s * -0.15, 1, 1, 1)); m.sphere(0, 0.3, 0, 0.065, 0.32, 0.035, 14, hair); m.sphere(0, 0.3, 0.02, 0.035, 0.25, 0.012, 12, inner); m.setM(null); } }
+  if (opt.town && typeof townHead === 'function') townHead(m, opt, HRg, eyes, { NU, hair, fem });
   swap(head.children[3], m);
   if (root.parts.pony && !helmet) {
     const pm = new MB(), pr = mulberry(33);
@@ -529,7 +533,7 @@ function hdHead(root, opt, q, C) {
   const _bh = buildHumanoid;
   buildHumanoid = function (opt) {
     const root = _bh.apply(this, arguments);
-    const q = opt && opt.hd && !opt.blocky ? Math.min(hdQ(), opt.hd === 'lite' ? 1 : 2) : 0;
+    const q = opt && opt.hd && !opt.blocky ? (hdQ() && opt.hd === 'town' ? 0.5 : Math.min(hdQ(), opt.hd === 'lite' ? 1 : 2)) : 0;
     if (!q) return root;
     const _ps = MB.autoSmooth; MB.autoSmooth = true;
     try { hdRebuild(root, opt, q); } catch (e) { console.warn('hd body failed', e); }

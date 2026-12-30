@@ -2,6 +2,18 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.17 — 30 December 2026
+
+### Added
+- **Remade townsfolk:** everyone in town has a sculpted model with everyday clothes: dresses, aprons, coats, shawls, robes, hats, spectacles and beards. People in Frosthollow wrap up warm, and some in Sunreach wear turbans.
+- **Get to know people:** every townsperson has a trade, temperament, hobby, past, dream and favourite gift to discover. Talk once a day and choose your answers to suit them.
+- **Secret quests:** at 4 hearts, some people will trust you with a secret. There are 12 stories, with places to search, enemies to face and letters to deliver.
+- **Keepsakes:** 12 small, always-active bonuses, one for each secret story.
+- **People I know:** a list in the Quests tab of everyone you've met and what you've learned about them.
+
+### Changed
+- No two people in the same town share a name. If you had befriended someone whose name was shared, they may now have a different name.
+
 ## v1.16 — 30 December 2026
 
 ### Added
