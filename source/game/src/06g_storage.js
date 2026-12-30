@@ -148,7 +148,7 @@ function cityBuildingDoor(cityId, type) {
 }
 function wakeAtBed() {
   const hd = homeData(); if (!hd) return;
-  const bed = hd.items.find(i => i.k === 'f' && (i.id === 'bed' || i.id === 'canopy_bed'));
+  const bed = hd.items.find(i => i.k === 'f' && (i.id === 'bed' || i.id === 'canopy_bed' || i.id === 'crystal_bed'));
   if (bed) { const fp = itemFootprint(bed); P.x = fp.cx; P.z = fp.cz + fp.d / 2 + 0.9; if (G.scene === 'house') { P.x = clamp(P.x, -ROOM.w / 2 + 1, ROOM.w / 2 - 1); P.z = clamp(P.z, -ROOM.d / 2 + 1, ROOM.d / 2 - 1); } }
   placePetsNearPlayer();
 }

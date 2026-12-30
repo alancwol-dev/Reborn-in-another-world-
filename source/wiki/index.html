@@ -59,7 +59,7 @@ a{color:var(--gold)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html
 <div class="in">
 <h1>Reborn in Another World</h1>
 <p>The player's handbook: every class, skill, monster, item and system in the game, in one place. Start with the guides, or search for anything.</p>
-<p class="acts"><a class="play" href="https://alancwol-dev.github.io/Reborn-in-another-world-/play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.17</b></span></p>
+<p class="acts"><a class="play" href="https://alancwol-dev.github.io/Reborn-in-another-world-/play/">▶ Play the game</a> <span class="ver">Game version <b id="gver">v1.18</b></span></p>
 <form class="sbox" id="sform" role="search"><input id="q" type="search" placeholder="Search monsters, items, skills, guides…" autocomplete="off" aria-label="Search the wiki"></form>
 </div>
 </header>
@@ -492,7 +492,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <template id="t-home2">
 <p class="lead">Buy a house, decorate it, farm, fish, and build your own Pocket Realm.</p>
 <h2>Houses</h2>
-<p>At level <span data-gen="houselv"></span> and guild rank <span data-gen="houserank"></span>, buy a house at any city's Estate Office. Place furniture in build mode (B at home). Sleeping in your bed heals you for free and sets your respawn point.</p>
+<p>At level <span data-gen="houselv"></span> and guild rank <span data-gen="houserank"></span>, buy a house at any city's Estate Office. Build and decorate from the build menu (B at home). Sleeping in your bed heals you for free and sets your respawn point.</p>
 <h2>Storage chests</h2>
 <p>Every home (each house and the Pocket Realm) gets a free chest. Upgrade it at any Carpenter. Chests can be filtered and sorted, and you can sell straight from them.</p>
 <div data-gen="chests"></div>
@@ -501,8 +501,25 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <p>Leaving a comfy home makes you <b>Rested</b>: bonus XP and a little health regeneration for a while — the comfier the home, the stronger and longer it lasts.</p>
 <div data-gen="comfort"></div>
 <h2>Building materials</h2>
-<p>In the Pocket Realm every material comes as a full set: <b>floor, wall, doorway, ceiling and stairs</b>. Each set unlocks at a comfort level. In houses, the same materials are available as floor, wall and ceiling finishes (build menu → Floors, walls &amp; ceilings).</p>
+<p>Every material comes as a full set: <b>floor, wall, window, doorway, railing, pillar, ceiling, stairs and sloped roof</b>. Each set unlocks at a comfort level. All of it can be used in the Pocket Realm; in town houses you can use the floors, walls, windows, doorways, railings and pillars, and the same materials are available as finishes for the room itself (build menu → Room).</p>
 <div data-gen="mattiers"></div>
+<h3>Dungeon sets</h3>
+<p>These are built from what you carry out of the dungeons. Most of them give off coloured light.</p>
+<div data-gen="dunsets"></div>
+<h3>Building tips</h3>
+<ul>
+<li><b>Upgrade in place:</b> place a piece over another of the same kind (a stone wall over an oak one, or a window over a wall) to replace it. You get half the old piece's materials back.</li>
+<li><b>Copy tool:</b> point at something you've built to pick up more of the same, already turned the right way.</li>
+<li><b>Roofs:</b> sloped tiles in a row climb one another. Build two halves that face away from each other to make a ridge.</li>
+<li><b>Light:</b> only the nearest dozen lights shine at once, so spread your brightest pieces around.</li>
+</ul>
+<h2>Town houses</h2>
+<p>Divide a town house into rooms with walls, windows and doorways, and extend it as your comfort grows. Furniture standing against a wall moves out with it.</p>
+<div data-gen="housesizes"></div>
+<p><b>Mood</b> (build menu → Room) sets how bright the house is without its lamps: bright, evening, lamplight or glow only. Luminous pieces look best in the darker moods.</p>
+<h2>Luminous pieces</h2>
+<p>Furniture and structures made from dungeon materials, all of them glowing. The furniture can be made from the build menu's Luminous tab or bought at any Carpenter.</p>
+<div data-gen="luminous"></div>
 <h2>Upper floors &amp; stairs</h2>
 <p>Ceilings are also <b>walkable upper floors</b>. Place a staircase (press R to turn it — the high end points away from you when it's facing the right way), put ceiling pieces next to its top step, then walk up. Anything you build while you're upstairs goes on the upper floor, and walls only block you on their own floor. In the top-down camera, upper floors near you fade out while you're downstairs so you can see inside.</p>
 <h2>Pocket Realm</h2>
@@ -714,8 +731,11 @@ const GEN={
  chests:()=>table([{l:'Chest level',n:1,f:r=>r.i+1},{l:'Slots',n:1,f:r=>fmt(r.c)},{l:'Upgrade cost',n:1,f:r=>r.i?fmt(D.CHEST_COST[r.i])+'g':'Free'}],D.CHEST_CAPS.map((c,i)=>({c,i}))),
  events:()=>table([{l:'Event',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Where',f:r=>r.loc?'Near a city':'Everywhere'},{l:'What happens',f:r=>esc(r.desc)}],D.EVT_TYPES||[]),
  dishes:()=>table([{l:'Dish',f:r=>it(r[0])},{l:'Meal effect (10 min)',f:r=>Object.entries(r[1][4]||{}).map(([k,v])=>`+${Math.round(v*(k==='hpr'||k==='mpr'?2000:100))/ (k==='hpr'||k==='mpr'?10:1)}${k==='hpr'||k==='mpr'?'% max/s':'%'} ${esc((D.MEAL_KEYS||{})[k]||k)}`).join(', ')||'—'},{l:'Ingredients',f:r=>mats(r[1][5]||{})}],Object.entries(D.DISHES||{})),
- comfort:()=>table([{l:'Level',n:1,f:r=>r.i},{l:'Name',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort',n:1,f:r=>r.at},{l:'Unlocks',f:r=>{ const o=[]; const T=(D.MAT_TIERS||[])[r.i]; if(T&&r.i) o.push(`${T.icon} ${esc(T.name)} building set`); for(const k in D.FURNITURE) if(D.FURNITURE[k].creq===r.i) o.push(esc(D.FURNITURE[k].name)); for(const k in (D.REALM_BP||{})) if(D.REALM_BP[k].creq===r.i) o.push('📐 '+esc(D.REALM_BP[k].name)); for(const x of D.REALM_LEVELS) if(x.npc&&x.creq===r.i) o.push(`🌌 realm size ${x.r}`); return o.join(', ')||'—'; }}],(D.COMFORT_LEVELS||[]).map((x,i)=>({...x,i}))),
- mattiers:()=>table([{l:'Material',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort level',f:r=>{const C=(D.COMFORT_LEVELS||[])[r.i]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Floor tile cost',f:r=>`${mats(r.cost)} + ${r.gold}g`},{l:'Pieces',f:r=>'Floor, wall, doorway, ceiling, stairs'}],(D.MAT_TIERS||[]).map((x,i)=>({...x,i}))),
+ comfort:()=>table([{l:'Level',n:1,f:r=>r.i},{l:'Name',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort',n:1,f:r=>r.at},{l:'Unlocks',f:r=>{ const o=[]; const T=(D.MAT_TIERS||[])[r.i]; if(T&&r.i) o.push(`${T.icon} ${esc(T.name)} building set`); for(const q of (D.DUNGEON_SETS||[])) if(q.tier===r.i) o.push(`${q.icon} ${esc(q.name)} building set`); for(const k in D.FURNITURE) if(D.FURNITURE[k].creq===r.i) o.push(esc(D.FURNITURE[k].name)); for(const k in (D.REALM_BP||{})) if(D.REALM_BP[k].creq===r.i) o.push('📐 '+esc(D.REALM_BP[k].name)); for(const x of D.REALM_LEVELS) if(x.npc&&x.creq===r.i) o.push(`🌌 realm size ${x.r}`); return o.join(', ')||'—'; }}],(D.COMFORT_LEVELS||[]).map((x,i)=>({...x,i}))),
+ mattiers:()=>table([{l:'Material',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort level',f:r=>{const C=(D.COMFORT_LEVELS||[])[r.i]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Floor tile cost',f:r=>`${mats(r.cost)} + ${r.gold}g`},{l:'Pieces',f:r=>'Full set'}],(D.MAT_TIERS||[]).map((x,i)=>({...x,i}))),
+ dunsets:()=>table([{l:'Set',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Comfort level',f:r=>{const C=(D.COMFORT_LEVELS||[])[r.tier]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Floor tile cost',f:r=>`${mats(r.cost)} + ${r.gold}g`},{l:'Materials from',f:r=>esc(r.from)}],D.DUNGEON_SETS||[]),
+ housesizes:()=>table([{l:'Size',f:r=>`<b>${esc(r.name)}</b>`},{l:'Room',f:r=>`${r.w} × ${r.d} m`},{l:'Comfort level',f:r=>{if(!r.creq)return '—';const C=(D.COMFORT_LEVELS||[])[r.creq]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Cost',f:r=>r.cost?`${mats(r.cost)} + ${fmt(r.gold)}g`:'Comes with the house'}],D.HOUSE_SIZES||[]),
+ luminous:()=>table([{l:'Piece',f:r=>`${r.icon} <b>${esc(r.name)}</b>`},{l:'Kind',f:r=>r.price?'Furniture':'Structure'},{l:'Comfort level',f:r=>{const C=(D.COMFORT_LEVELS||[])[r.creq]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Cost',f:r=>`${mats(r.mats||r.cost)} + ${fmt(r.price||r.gold)}g`}],Object.values(D.FURNITURE).concat(Object.values(D.BUILD_PIECES)).filter(x=>x.lum).sort((a,b)=>a.creq-b.creq)),
  realmbp:()=>table([{l:'Blueprint',f:r=>`${r[1].icon} <b>${esc(r[1].name)}</b>`},{l:'Comfort',f:r=>{const C=(D.COMFORT_LEVELS||[])[r[1].creq]; return C?`${C.icon} ${esc(C.name)}`:'';}},{l:'Price',n:1,f:r=>fmt(r[1].price)+'g'},{l:'Build cost',f:r=>`${mats(r[1].cost)} + ${r[1].gold}g`},{l:'Notes',f:r=>esc(r[1].desc||'')}],Object.entries(D.REALM_BP||{})),
  realmthemes:()=>table([{l:'Kind',f:r=>`<b>${r[0]}</b>`},{l:'Options',f:r=>r[1].join(', ')}],[['🌅 Sky',Object.values(D.REALM_SKIES||{}).map(x=>esc(x.name)+(x.price?` (${fmt(x.price)}g)`:''))],['🌱 Ground',Object.values(D.REALM_GROUNDS||{}).map(x=>esc(x[0])+(x[2]?` (${fmt(x[2])}g)`:''))],['🌨️ Weather',Object.values(D.REALM_WEATHER||{}).map(x=>esc(x[0])+(x[1]?` (${fmt(x[1])}g)`:''))]]),
  legendfish:()=>table([{l:'Water',f:r=>esc(r[0])},{l:'Legendary fish',f:r=>it(r[1])}],Object.entries(D.LEGEND_FISH||{})),

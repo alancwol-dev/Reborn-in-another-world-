@@ -199,11 +199,11 @@ function findInteract() {
   if (G.scene === 'realm' && dist2(P.x, P.z, 0, -1) < 2.6 * 2.6) return { type: 'leave', label: 'Return to the world' };
   let best = null, bd = 2.4 * 2.4;
   for (const it of hd.items) {
-    if (it.k !== 'f' || !['bed', 'canopy_bed', 'chest', 'anvil', 'alchemy_table', 'farm_plot'].includes(it.id)) continue; const fp = itemFootprint(it); const d = dist2(fp.cx, fp.cz, P.x, P.z);
+    if (it.k !== 'f' || !['bed', 'canopy_bed', 'crystal_bed', 'chest', 'anvil', 'alchemy_table', 'farm_plot'].includes(it.id)) continue; const fp = itemFootprint(it); const d = dist2(fp.cx, fp.cz, P.x, P.z);
     if (d < bd) {
       bd = d;
       if (it.id === 'farm_plot') { const pid = `h-${G.scene}-${G.sceneCity || ''}-${Math.round(fp.cx * 10)}-${Math.round(fp.cz * 10)}`, i = plotInfo(pid); best = { type: 'plot', id: pid, x: fp.cx, z: fp.cz, label: i.empty ? 'Plant seeds' : i.ripe ? `Harvest ${i.C.name}` : `${i.C.name} — ${Math.round(i.p * 100)}% grown${i.f.watered ? '' : ' (water it)'}` }; }
-      else best = { type: it.id === 'anvil' ? 'smith' : it.id === 'alchemy_table' ? 'alch' : it.id === 'canopy_bed' ? 'bed' : it.id, label: { bed: 'Sleep (rest, save & set respawn here)', canopy_bed: 'Sleep (rest, save & set respawn here)', chest: 'Open storage chest', anvil: 'Use the anvil & furnace', alchemy_table: 'Use the alchemy table' }[it.id] };
+      else best = { type: it.id === 'anvil' ? 'smith' : it.id === 'alchemy_table' ? 'alch' : it.id === 'canopy_bed' || it.id === 'crystal_bed' ? 'bed' : it.id, label: { bed: 'Sleep (rest, save & set respawn here)', crystal_bed: 'Sleep (rest, save & set respawn here)', canopy_bed: 'Sleep (rest, save & set respawn here)', chest: 'Open storage chest', anvil: 'Use the anvil & furnace', alchemy_table: 'Use the alchemy table' }[it.id] };
     }
   }
   return best;
@@ -486,6 +486,7 @@ function render(dt) {
   else Object.assign(R.env, { fog: [0.08, 0.05, 0.16], sunCol: [0.7, 0.62, 0.95], sky: [0.42, 0.38, 0.62], ground: [0.2, 0.15, 0.3], sunDir: [0.4, 0.85, 0.3], fogNear: 60, fogFar: 160, shadowStr: 0.9, clouds: 0, exposure: 0.85, grade: [1.0, 0.95, 1.1], night: 1, wind: 0.3, sat: 1.1 });
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
   if (world && G.dun && DUNM && DUNM.style && DUNM.style.env) Object.assign(R.env, DUNM.style.env);
+  if (G.scene === 'house' && typeof houseEnv === 'function') Object.assign(R.env, houseEnv());
   if (G.scene === 'realm' && typeof realmSkyEnv === 'function') { const se = realmSkyEnv(); if (se) Object.assign(R.env, se); }
   if (world && typeof envAirEnv === 'function') { const ea = envAirEnv(); if (ea) { const k = ea.k; for (const key of ['fog', 'grade']) if (R.env[key]) R.env[key] = R.env[key].map((v, i) => v + (ea[key][i] - v) * k); if (R.env.exposure != null) R.env.exposure = lerp(R.env.exposure, ea.exposure, k); for (const key of ['sunCol', 'sky', 'ground']) if (R.env[key]) R.env[key] = R.env[key].map(v => v * (1 - ea.dim * k)); } }
   const night = world && (isNight(G.time) || !!G.dun);

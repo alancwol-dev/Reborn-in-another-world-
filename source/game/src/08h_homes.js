@@ -330,7 +330,7 @@ function playerLevel() { return P.y > 2.0 ? 1 : 0; }
           if (B.kind === 'pillar') sceneColliders.push({ x: fp.cx, z: fp.cz, w: 0.7, d: 0.7, ly });
           if (it.id === 'tree' || it.id === 'windmill' || it.id === 'crystal_tree') sceneColliders.push({ x: fp.cx, z: fp.cz, r: it.id === 'windmill' ? 0.9 : 0.3, ly });
           if (it.id === 'star_well' || it.id === 'void_gate') sceneColliders.push({ x: fp.cx, z: fp.cz, r: 0.8, ly });
-          if (B.light) sceneLights.push({ x: fp.cx, y: (B.kind === 'ceil' ? 2.4 : 1.5) + y0, z: fp.cz, r: 10, c: B.tset ? hexRGB(MAT_TIERS[TIER_BY_KEY[B.tset]].col2) : [1, 0.75, 0.4], i: 1 });
+          if (B.light) sceneLights.push({ x: fp.cx, y: (B.kind === 'ceil' ? 2.4 : 1.5) + y0, z: fp.cz, r: 10, c: [1, 0.75, 0.4], i: 1 });
         }
       }
     }

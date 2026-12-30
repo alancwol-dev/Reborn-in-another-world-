@@ -132,7 +132,7 @@ function drawScene() {
     R.drawMesh(furnitureMesh(it.id), M4.trs(fp.cx, it.id === 'roof_wood' || it.k === 'f' ? 0 : -0.02, fp.cz, 0, fp.ry, 0, 1, 1, 1));
     if (it.id === 'farm_plot') drawPlot(`h-${G.scene}-${G.sceneCity || ''}-${Math.round(fp.cx * 10)}-${Math.round(fp.cz * 10)}`, fp.cx, 0.12, fp.cz, 0.58);
   }
-  if (G.scene === 'realm') { R.drawMesh(portalMesh, M4.trs(0, 0, -1, 0, G.camYaw, 0, 1, 1, 1), null, [0.25, 0.1, 0.4]); if (R.pass === 'main' && Math.random() < 0.5) emit(Math.sin(G.camYaw) * 0.1 + (Math.random() - 0.5) * 2, 0.6 + Math.random() * 2, -1, 1, [0.75, 0.55, 1], { speed: 0.4, up: 0.6, grav: -0.4, life: 1.2, size: 0.18 }); }
+  if (G.scene === 'realm') { if (R.pass === 'main' && Math.random() < 0.5) emit(Math.sin(G.camYaw) * 0.1 + (Math.random() - 0.5) * 2, 0.6 + Math.random() * 2, -1, 1, [0.75, 0.55, 1], { speed: 0.4, up: 0.6, grav: -0.4, life: 1.2, size: 0.18 }); }
 }
 
 // ---------------- placement ----------------

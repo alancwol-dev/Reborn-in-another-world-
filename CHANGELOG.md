@@ -2,6 +2,24 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.18 — 30 December 2026
+
+### Added
+- **Homes rebuilt to the standard of the dungeons.** Every building set, most furniture and garden pieces, the rooms of town houses and the Pocket Realm island have been remodelled: real planks and stone, marble, ice, lava and crystal, each lit in its own colour.
+- **Nine dungeon sets** made from what you bring back: Spider Silk, Ossuary, Living Wood, Sun Tomb, Everfrost, Drowned Temple, Glowcap, Magma Forge and Prism Geode. Most of them glow. They also come as floors, walls and ceilings for town houses.
+- **More pieces in every set:** windows, railings, pillars and sloped roofs join the floors, walls, doorways, ceilings and stairs. Roof tiles placed in a row climb one another, so a roof can span a house of any width.
+- **Build inside town houses:** walls, windows, doorways, floors and pillars can divide your home into rooms.
+- **Extend town houses** in four steps, from a 14 × 10 m cottage to a 28 × 24 m great hall.
+- **12 pieces of luminous furniture**, including the Dragonskull Hearth, Magma Fountain, Void Mirror, Geode Bed and the Sapling of the World Tree, and six luminous structures. You can have the furniture made from the build menu.
+- **Six everyday pieces:** wall torch, candelabra, hanging herbs, kitchen counter, barrels and a writing desk.
+- **Room mood:** choose how bright a house is without its lamps, from bright day to glow only.
+- **Upgrade in place:** put a piece over another of the same kind to replace it and get half its materials back.
+- **Copy tool:** point at something you've built to pick up more of the same.
+
+### Changed
+- The build menu has tabs.
+- Wall-hung furniture now hangs on the wall instead of standing in front of it, and rugs lie on top of built floors.
+
 ## v1.17 — 30 December 2026
 
 ### Added
