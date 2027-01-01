@@ -127,7 +127,7 @@ const NET = {
       this.syncProxy(r, p, dt);
       // events from this peer
       this.each(r, 'fx', p.fx, ev => { if (r.proxy && p.sc === (typeof netScene === 'function' ? netScene() : G.scene)) replayFx(r.proxy, ev); });
-      this.each(r, 'chat', p.chat ? [p.chat] : [], ev => UI.msg(`💬 ${cleanName(p.name)}: ${String(ev[1]).slice(0, 120)}`, '#bfe8ff'));
+      this.each(r, 'chat', p.chat ? [p.chat] : [], ev => CHAT.take(r, p, ev));
       if (this.isHost()) this.each(r, 'hits', p.hits, ev => {
         const mon = G.ents.find(e => e.nid === num(ev[1]) && !e.dead && !e.pet); if (!mon || !r.agent) return;
         r.agent.x = num(p.x); r.agent.z = num(p.z);

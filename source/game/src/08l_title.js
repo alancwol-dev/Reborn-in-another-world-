@@ -29,7 +29,7 @@ UI.title = function () {
   add('<b>New Game</b>', () => { AUDIO.ui('start', 0.7); this.creation(); }, last ? '' : 'lead');
   if (n) add(`<b>Load Game</b>`, () => this.loadMenu(() => this.title()));
   add('<b>Multiplayer</b>', () => this.mpMenu(() => this.title(), true)); add('<b>Settings</b>', () => this.settings(() => this.title()));
-  const row = h('div', 'trow'); for (const [t, f] of [['Controls', () => this.controls(() => this.title())], ['How to play', () => this.howToPlay(() => this.title())], ['Credits', () => this.credits(() => this.title())]]) row.appendChild(this.btn(t, f, 'tbtn tsm')); m.appendChild(row); d.appendChild(m);
+  const row = h('div', 'trow'); for (const [t, f] of [['Controls', () => this.controls(() => this.title())], ['How to play', () => this.howToPlay(() => this.title())], ['Credits', () => this.credits(() => this.title())]]) row.appendChild(this.btn(t, f, 'tbtn tsm')); if (typeof PC !== 'undefined' && PC) row.appendChild(this.btn('Quit', () => __host.exit(), 'tbtn tsm')); m.appendChild(row); d.appendChild(m);
   d.appendChild(h('div', 'tfoot', `<span>v${GAME_VERSION}</span><span>${pad.connected || this.padMode ? `${glyph('interact')} Select` : 'Keyboard, mouse, touch or controller'}</span>`));
   this.open('', d, { id: 'title', silent: true }); const p = $('#modal .panel'); $('#modal .close').style.display = 'none'; p.classList.add('titlepanel', 'full'); this._backFn = null;
 };

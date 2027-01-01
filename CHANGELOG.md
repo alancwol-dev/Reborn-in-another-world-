@@ -2,6 +2,16 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.20 — 1 January 2027
+
+### Added
+- **Play together across versions:** the PC and PS5 versions can now host and join co-op games, using the same 5-letter codes as the web version. Anyone can join anyone.
+- **Text chat with a word filter:** the Multiplayer menu has a chat box with recent messages. Swearing, slurs and links are removed automatically, both when a message is sent and when it arrives. Offensive player names are replaced with "Player".
+- **Mute button** next to each player in the Multiplayer menu.
+
+### Changed
+- Players can send one message about every second, so chat can't be flooded.
+
 ## v1.19 — 1 January 2027
 
 ### Added

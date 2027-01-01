@@ -2,7 +2,7 @@
 //  MENUS — title screen, new-game flow, pause, save/load, settings, controls,
 //  multiplayer lobby, chat, forge, décor. Extends the UI object.
 // ============================================================================
-const GAME_VERSION = '1.19';
+const GAME_VERSION = '1.20';
 Object.assign(UI, {
   _backFn: null,
   back() { if (this._backFn) { const f = this._backFn; this._backFn = null; f(); } else this.closeAll(); },
@@ -230,7 +230,7 @@ Object.assign(UI, {
     const playerList = () => {
       const ul = h('div', 'mpplayers');
       ul.appendChild(h('div', 'mpp me', `<span class="av">${P ? CLASSES[P.cls].icon : '🧭'}</span><div><b>${esc(P ? P.name : 'You')}</b><small>${P ? `Lv ${P.lv} ${CLASSES[P.cls].name}` : ''} · you${NET.isHost() ? ' · host' : ''}</small></div>`));
-      for (const k in NET.remote) { const p = NET.remote[k].p, r = h('div', 'mpp'); r.innerHTML = `<span class="av">${p.role === 'host' ? '👑' : '🧑'}</span><div><b></b><small></small></div>`; r.querySelector('b').textContent = cleanName(p.name) + (p.role === 'host' ? ' (host)' : ''); r.querySelector('small').textContent = p.lv ? `Lv ${p.lv | 0}${p.cls && CLASSES[p.cls] ? ' ' + CLASSES[p.cls].name : ''}` : 'connected'; ul.appendChild(r); }
+      for (const k in NET.remote) { const p = NET.remote[k].p, r = h('div', 'mpp'); r.innerHTML = `<span class="av">${p.role === 'host' ? '👑' : '🧑'}</span><div><b></b><small></small></div>`; r.querySelector('b').textContent = cleanName(p.name) + (p.role === 'host' ? ' (host)' : ''); r.querySelector('small').textContent = p.lv ? `Lv ${p.lv | 0}${p.cls && CLASSES[p.cls] ? ' ' + CLASSES[p.cls].name : ''}` : 'connected'; r.appendChild(this.btn(CHAT.muted.has(k) ? '🔈 Unmute' : '🔇 Mute', () => { CHAT.muted.has(k) ? CHAT.muted.delete(k) : CHAT.muted.add(k); re(); }, 'small')); ul.appendChild(r); }
       return ul;
     };
     const direct = NET.online() && (NET.nr === RTC || NET.nr === RELAY), NC = direct ? NET.nr.code : '';
@@ -248,6 +248,7 @@ Object.assign(UI, {
       } else if (!direct) d.appendChild(h('div', 'mpcard host', `<div class="mph">Room code</div><div class="bigcode">${esc(NET.code).split('').map(c => `<span>${c}</span>`).join('')}</div>`));
       d.appendChild(h('h4', '', `Players (${1 + Object.keys(NET.remote).length})`));
       d.appendChild(playerList());
+      d.appendChild(CHAT.card());
       if (NET.isGuest() && !NET.hostPeer()) d.appendChild(h('p', 'dim', '⏳ Waiting for the host’s world to arrive…'));
       if (NET.isHost() && !Object.keys(NET.remote).length) d.appendChild(h('p', 'dim', '⏳ Waiting for friends to join… you can keep playing meanwhile — close this menu.'));
       if (NET.nr === RTC && NET.isHost() && !RTC.code) this.mpManualHost(d, re);
