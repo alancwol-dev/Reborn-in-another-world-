@@ -136,14 +136,22 @@ const AUDIO = (() => {
     step_sand: (o, t) => noise(o, { t, a: 0.02, d: 0.12, v: 0.2, ft: 'highpass', f: rr(1500, 2200) }),
     step_water: (o, t) => FX.splash(o, t),
   };
+  // menu sounds share one palette: a soft wooden tap, a glassy ring tuned to the title theme, and a little air
+  const tap = (o, t, f, v) => { tone(o, { type: 'triangle', f, f2: f * 0.55, t, a: 0.001, d: 0.045, v }); noise(o, { t, a: 0.001, d: 0.018, v: v * 0.7, ft: 'bandpass', f: f * 4, q: 1.2 }); };
+  const ring = (o, t, f, v, d = 0.35) => { tone(o, { type: 'sine', f, t, a: 0.002, d, v, verb: 0.5 }); tone(o, { type: 'sine', f: f * 2.76, t, a: 0.001, d: d * 0.3, v: v * 0.25, verb: 0.4 }); };
   const UIFX = {
-    click: (o, t) => tone(o, { type: 'triangle', f: 880, f2: 660, t, d: 0.05, v: 0.15 }),
-    tick: (o, t) => tone(o, { type: 'sine', f: 1500, t, d: 0.025, v: 0.07 }),
-    open: (o, t) => { noise(o, { t, a: 0.02, d: 0.14, v: 0.12, ft: 'bandpass', f: 800, f2: 2400, q: 1.5 }); tone(o, { type: 'sine', f: 520, f2: 780, t, d: 0.12, v: 0.08 }); },
-    close: (o, t) => { noise(o, { t, a: 0.02, d: 0.12, v: 0.1, ft: 'bandpass', f: 2000, f2: 700, q: 1.5 }); },
-    error: (o, t) => { tone(o, { type: 'square', f: 196, t, d: 0.09, v: 0.06 }); tone(o, { type: 'square', f: 165, t: t + 0.1, d: 0.12, v: 0.06 }); },
-    toast: (o, t) => { tone(o, { type: 'sine', f: 988, t, d: 0.3, v: 0.08, verb: 0.4 }); tone(o, { type: 'sine', f: 1319, t: t + 0.08, d: 0.4, v: 0.07, verb: 0.4 }); },
-    hover: (o, t) => tone(o, { type: 'sine', f: 1200, t, d: 0.02, v: 0.03 }),
+    move: (o, t) => { tap(o, t, 760, 0.07); ring(o, t, 1175 * (1 + (Math.random() - 0.5) * 0.012), 0.016, 0.12); },
+    hover: (o, t) => tone(o, { type: 'sine', f: 1175, f2: 1320, t, a: 0.004, d: 0.035, v: 0.022 }),
+    click: (o, t) => { tap(o, t, 420, 0.17); ring(o, t + 0.012, 784, 0.055, 0.28); ring(o, t + 0.05, 1175, 0.035, 0.3); },
+    tab: (o, t) => { noise(o, { t, a: 0.012, d: 0.09, v: 0.09, ft: 'bandpass', f: 1400, f2: 4200, q: 0.9 }); tap(o, t + 0.02, 620, 0.1); ring(o, t + 0.03, 988, 0.03, 0.2); },
+    pick: (o, t) => { tap(o, t, 340, 0.14); noise(o, { t: t + 0.01, a: 0.004, d: 0.05, v: 0.05, ft: 'highpass', f: 3200 }); ring(o, t + 0.015, 880, 0.025, 0.16); },
+    tick: (o, t) => tap(o, t, 1100, 0.055),
+    open: (o, t) => { noise(o, { t, a: 0.05, d: 0.2, v: 0.1, ft: 'bandpass', f: 500, f2: 2600, q: 0.9, verb: 0.3 }); tap(o, t + 0.03, 260, 0.12); ring(o, t + 0.05, 587, 0.045, 0.4); ring(o, t + 0.1, 880, 0.04, 0.5); },
+    close: (o, t) => { noise(o, { t, a: 0.02, d: 0.16, v: 0.09, ft: 'bandpass', f: 2200, f2: 480, q: 0.9, verb: 0.2 }); tap(o, t + 0.05, 220, 0.12); ring(o, t + 0.03, 587, 0.03, 0.25); },
+    back: (o, t) => { tap(o, t, 320, 0.13); ring(o, t, 784, 0.035, 0.16); ring(o, t + 0.05, 587, 0.035, 0.25); },
+    error: (o, t) => { tap(o, t, 170, 0.2); tap(o, t + 0.1, 140, 0.2); tone(o, { type: 'triangle', f: 196, f2: 165, t, d: 0.22, v: 0.07 }); },
+    toast: (o, t) => { ring(o, t, 880, 0.06, 0.5); ring(o, t + 0.09, 1175, 0.055, 0.6); ring(o, t + 0.18, 1760, 0.03, 0.7); },
+    start: (o, t) => { noise(o, { t, a: 0.5, d: 0.7, v: 0.13, ft: 'bandpass', f: 300, f2: 5200, q: 0.7, verb: 0.6 }); tone(o, { type: 'sine', f: 73, f2: 55, t: t + 0.42, a: 0.01, d: 0.8, v: 0.3 }); [293.7, 440, 587.3, 740, 880, 1174.7].forEach((f, i) => ring(o, t + 0.42 + i * 0.055, f, 0.07, 1.1)); },
   };
   const lastPlayed = {};
   function sfx(name, vol = 1, pos = null, opt = {}) {
@@ -155,7 +163,7 @@ const AUDIO = (() => {
   function ui(name, vol = 1) {
     if (!ready()) return; const fn = UIFX[name]; if (!fn) return;
     const t0 = performance.now(); if (lastPlayed['ui' + name] && t0 - lastPlayed['ui' + name] < 30) return; lastPlayed['ui' + name] = t0;
-    const g = ctx.createGain(); g.gain.value = vol; g.connect(bus.ui); track(g, 1.5); fn(g, now());
+    const g = ctx.createGain(); g.gain.value = vol; g.connect(bus.ui); track(g, 2.4); fn(g, now());
   }
 
   // ---------------- ambience ----------------

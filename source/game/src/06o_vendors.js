@@ -91,7 +91,7 @@ UI.cityMap = function (city) {
 // Big cities are heavy: keep only nearby ones on the GPU and re-bake a city's mesh as you approach it.
 const CITY_LOAD_R = 280, CITY_UNLOAD_R = 360;
 function cityStreamTick(force) {
-  const px = G.started && P ? P.x : 0, pz = G.started && P ? P.z : 0;
+  const tv = !G.started && UI.panel !== 'create' && typeof TITLE !== 'undefined' ? TITLE : null, px = G.started && P ? P.x : tv ? tv.x : 0, pz = G.started && P ? P.z : tv ? tv.z : 0;
   for (const cd of G.cityData) {
     const d = Math.hypot(cd.city.x - px, cd.city.z - pz) - cd.city.R;
     if (cd.tiles.length && d > CITY_UNLOAD_R && (force || G.scene === 'world')) { for (const t of cd.tiles) freeMesh(t.mesh); cd.tiles = []; cd.unloaded = true; }

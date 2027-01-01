@@ -379,6 +379,32 @@ body.touchui .label.prompt b{display:none}
 .onlinerow.me{background:rgba(255,211,74,.12);border:1px solid rgba(255,211,74,.3)}
 .onlinerow .oc{font-size:18px}.onlinerow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .onlinerow .ocls{margin-left:auto;opacity:.75;font-size:12px}.onlinerow .olv{min-width:52px;text-align:right;color:#ffd34a;font-size:13px}
+/* ====================== TITLE SCREEN ====================== */
+.panel.titlepanel.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;background:none;border:none;box-shadow:none;border-radius:0;animation:none;text-align:center}
+#modal.ttlon{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.titlepanel.full::before,.titlepanel.full::after{display:none}
+.titlepanel.full .phead{display:none}
+.titlepanel.full .pbody{position:absolute;inset:0;padding:0;overflow:auto;max-height:none;background:none}
+.ttl{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + var(--sat)) 16px calc(46px + var(--sab))}
+.tshade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(8,5,24,.02) 0%,rgba(8,5,24,.16) 58%,rgba(5,3,16,.74) 100%)}
+#tfade{position:fixed;inset:0;pointer-events:none;background:#05030f;opacity:0}
+.tlogo{position:relative;width:clamp(250px,58vh,620px);flex:none}
+.tlogoimg{display:block;position:relative;width:100%;height:auto;aspect-ratio:1120/813}
+.thalo{position:absolute;left:-18%;right:-18%;top:-16%;bottom:2%;background:radial-gradient(circle at 50% 46%,rgba(150,100,255,.50) 0%,rgba(110,80,255,.18) 42%,rgba(90,60,255,0) 68%);animation:thalo 5s ease-in-out infinite}
+@keyframes thalo{0%{opacity:.45}50%{opacity:1}100%{opacity:.45}}
+@keyframes tin{0%{opacity:0;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes tup{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
+.ttl.intro .tlogo{animation:tin 1.6s ease-out}.ttl.intro .tmenu{animation:tup 1.5s ease-out}
+.tmenu{position:relative;width:min(440px,92vw);display:flex;flex-direction:column;gap:5px;margin-top:10px;flex:none}
+.btn.tbtn{display:block;width:100%;min-height:0;margin:0;padding:8px 12px;text-align:center;border:none;border-radius:0;box-shadow:none;color:#e9e2ff;font-family:var(--disp);letter-spacing:2px;background:linear-gradient(90deg,rgba(16,9,48,0),rgba(16,9,48,.86) 26%,rgba(16,9,48,.86) 74%,rgba(16,9,48,0));text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.tbtn b{display:block;font-size:20px;font-weight:700}.tbtn small{display:block;margin-top:1px;font-size:12px;letter-spacing:.3px;opacity:.85;font-family:var(--ui,sans-serif)}
+.tbtn.lead{color:#ffe7a8}
+.btn.tbtn:hover{color:#fff;background:linear-gradient(90deg,rgba(120,84,20,0),rgba(150,104,28,.82) 28%,rgba(150,104,28,.82) 72%,rgba(120,84,20,0))}
+.btn.tbtn.focus{outline:none!important;color:#fff8e0;background:linear-gradient(90deg,rgba(255,200,90,0),rgba(214,150,44,.95) 26%,rgba(214,150,44,.95) 74%,rgba(255,200,90,0));box-shadow:none}
+.trow{display:flex;gap:4px;margin-top:4px}.btn.tbtn.tsm{flex:1;width:auto;font-size:14px;letter-spacing:1px;padding:7px 4px;opacity:.92}
+.tfoot{position:fixed;left:calc(22px + var(--sal));right:calc(22px + var(--sar));bottom:calc(12px + var(--sab));display:flex;justify-content:space-between;font-size:12px;opacity:.75;text-shadow:0 1px 3px #000}
+@media (max-height:520px){.ttl{flex-direction:row;gap:3vw;padding-bottom:calc(14px + var(--sab))}.tlogo{width:min(46vw,104vh)}.tmenu{width:min(360px,42vw);margin-top:0;gap:3px}.tbtn b{font-size:16px}.btn.tbtn{min-height:34px;padding:5px 8px}.tfoot{display:none}}
+@media (orientation:portrait) and (max-width:700px){.tlogo{width:min(94vw,56vh)}.tmenu{margin-top:18px}.btn.tbtn{padding:11px 10px}}
 </style>
 </head>
 <body>

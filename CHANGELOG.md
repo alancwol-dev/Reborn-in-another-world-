@@ -2,6 +2,17 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.19 — 1 January 2027
+
+### Added
+- **New logo and app icon:** a winged crystal rising from a portal, ringed by one medallion for each class. The icon is used for bookmarks and the Home Screen.
+- **New title screen:** full screen, with slow flights over the forest and the cities behind the menu. Phones stay near the starting forest and Elderwood to save memory.
+- **Richer menu sounds:** moving between buttons, hovering, switching tabs, picking items, dragging sliders, going back and starting a game each have their own sound. They follow the **Menu sounds** volume in Settings.
+
+### Changed
+- The older menu sounds (click, open, close, error, notice) were remade to match.
+- The land around your character loads faster when you start creating one.
+
 ## v1.18 — 30 December 2026
 
 ### Added

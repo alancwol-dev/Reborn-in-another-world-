@@ -466,7 +466,7 @@ function render(dt) {
   // camera
   let target, dist, height;
   if (G.started) { target = [P.x, P.y + 1, P.z]; dist = (world ? 15 : 11) * G.camZoom; height = (world ? 16 : 13) * G.camZoom; }
-  else { const a = R.time * 0.05; target = [0, groundY(0, 0) + 1, 0]; dist = 9; height = 6; G.camYaw = a; }
+  else { target = [0, groundY(0, 0) + 1, 0]; dist = 9; height = 6; G.camYaw = R.time * 0.05; }
   let eye = [target[0] + Math.sin(G.camYaw) * dist, target[1] + height, target[2] + Math.cos(G.camYaw) * dist];
   if (UI.shakeT > 0) { UI.shakeT -= dt; eye = eye.map(v => v + (Math.random() - 0.5) * UI.shakeT); }
   if (!G.started && UI.panel === 'create') { // frame the character beside (or above) the panel, sharp
@@ -475,13 +475,14 @@ function render(dt) {
     else if (small) { eye = [1.25, gy + 1.45, 3.3]; target = [0.78, gy + 0.98, 0]; }         // phone landscape: left 45%
     else { eye = [1.5, gy + 1.6, 3.4]; target = [0.62, gy + 1.0, 0]; }                       // desktop: left of the panel
   }
+  const vista = !G.started && UI.panel !== 'create' && typeof titleCamera === 'function' ? titleCamera(dt) : null; if (vista) { eye = vista.eye; target = vista.target; } // title screen: slow flight over the landscape
   const tps = isTPS();
   if (tps) { const c = tpsCamera(dt); eye = c.eye; target = c.target; if (UI.shakeT > 0) eye = eye.map(v => v + (Math.random() - 0.5) * UI.shakeT * 0.5); }
   if (window.DBGCAM) { const d = window.DBGCAM; eye = [P.x + d[0], P.y + d[1], P.z + d[2]]; target = [P.x + (d[4] || 0), P.y + d[3], P.z + (d[5] || 0)]; }
-  R.far = tps && world ? 1700 : 260; R.tilt = tps ? 0 : 1;
+  R.far = (tps && world) || vista ? 1700 : 260; R.tilt = tps || vista ? 0 : 1;
   R.setCamera(eye, target, tps ? 0.95 : 0.75);
   // environment
-  if (world) applySky(G.started ? G.time : 9, G.biome);
+  if (world) applySky(G.started ? G.time : vista ? vista.time : 9, G.started || !vista ? G.biome : vista.biome);
   else if (G.scene === 'house') Object.assign(R.env, { fog: [0.12, 0.09, 0.07], sunCol: [0.55, 0.48, 0.38], sky: [0.5, 0.44, 0.4], ground: [0.32, 0.26, 0.2], sunDir: [0.3, 0.9, 0.35], fogNear: 60, fogFar: 120, shadowStr: 0.8, clouds: 0, exposure: 0.8, grade: [1.06, 1.0, 0.92], night: 1, wind: 0, sat: 1.05 });
   else Object.assign(R.env, { fog: [0.08, 0.05, 0.16], sunCol: [0.7, 0.62, 0.95], sky: [0.42, 0.38, 0.62], ground: [0.2, 0.15, 0.3], sunDir: [0.4, 0.85, 0.3], fogNear: 60, fogFar: 160, shadowStr: 0.9, clouds: 0, exposure: 0.85, grade: [1.0, 0.95, 1.1], night: 1, wind: 0.3, sat: 1.1 });
   if (world && G.dun) Object.assign(R.env, { fog: [0.025, 0.02, 0.03], sunCol: [0.22, 0.2, 0.26], sky: [0.16, 0.15, 0.2], ground: [0.1, 0.08, 0.07], sunDir: [0.25, 0.9, 0.3], fogNear: 10, fogFar: 62, shadowStr: 0.6, clouds: 0, exposure: 0.95, grade: [1.04, 0.98, 0.94], night: 1, wind: 0, sat: 1.05, mist: 0 });
@@ -495,6 +496,8 @@ function render(dt) {
   R.dofStr = !G.started ? 0.9 : world ? 0.7 : 0.4; R.aoRadius = G.started ? 0.9 : 0.5;
   if (tps) { const ad = G.aim ? Math.hypot(G.aim[0] - eye[0], G.aim[1] - eye[1], G.aim[2] - eye[2]) : 20; R.focus = clamp(ad, TPS.cur + 1, 60); R.focusR = Math.max(90, R.focus * 1.6); R.dofStr = world ? 0.22 : 0.12; /* only the far horizon softens */ R.aoRadius = 0.7; }
   if (!G.started && UI.panel === 'create') { const pd = Math.hypot(eye[0], eye[2]); R.focus = pd; R.focusR = 2.2; R.dofStr = 0.5; R.tilt = 0; } // character pin-sharp, scenery softly behind
+  if (vista) { const E = R.env; E.fogNear = 90; E.fogFar = 620; E.sat = 1.28; E.exposure = (E.exposure ?? 1) * 1.06; E.grade = [1.08, 1.0, 0.94]; E.mist = 0; }
+  if (vista) { R.focus = 40; R.focusR = 90; R.dofStr = 0.2; }
   R.hurt = Math.max(0, R.hurt - dt * 2.5);
   if (G.started) { const st = pStats(); if (P.hp / st.maxHp < 0.25) R.hurt = Math.max(R.hurt, 0.25 + Math.sin(R.time * 5) * 0.1); }
   // lights
@@ -514,7 +517,7 @@ function render(dt) {
     if (d2 > 110 * 110) { if (n.model) { freeNode(n.model); n.model = null; } continue; }   // free townsfolk far away (saves lots of memory)
     if (d2 > 70 * 70) continue;
     if (!n.model) { if (built >= 2 && d2 > 30 * 30) continue; n.model = buildHumanoid({ ...n.look, town: null }); built++; }
-    if (typeof npcDetail === 'function') npcDetail(n, dist2(n.x, n.z, P.x, P.z));
+    if (typeof npcDetail === 'function') npcDetail(n, P ? dist2(n.x, n.z, P.x, P.z) : 900);
     animHumanoid(n.model, n.walk, n.phase, 0); n.model.pos = [n.x, n.y, n.z]; n.model.rot[1] = n.rot; list.push({ node: n.model }); decals.flat(n.x, n.y + 0.05, n.z, 0.45, [0, 0, 0, 0.22]); } }
   for (const e of G.ents) {
     if (e.dead || e.faint) continue;
@@ -620,7 +623,7 @@ function frame(now) {
     else if (G.started && !G.dead) handleGameInput(dt);
     if (G.started && (!G.paused || NET.online()) && !G.dead) updateGame(dt);
     if (G.started) NET.update(dt);
-    else if (!G.started) { updateChunks(0, 0, 3, 1); }
+    else if (!G.started) { const v = UI.panel !== 'create' && typeof TITLE !== 'undefined' ? TITLE : null; const left = updateChunks(v ? v.x : 0, v ? v.z : 0, v ? chunkRadius() : 3, (typeof TITLE !== 'undefined' ? TITLE.left : 0) > 6 ? 4 : 1); if (typeof TITLE !== 'undefined') TITLE.left = left; }
     render(dt);
     UI.updateFloats(dt);
     if (G.started) { if (!(fpsN++ % 6)) UI.updateHUD(); }
