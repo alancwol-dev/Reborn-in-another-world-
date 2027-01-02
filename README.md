@@ -2,13 +2,13 @@
 
 # Reborn in Another World
 
-An isekai action RPG that runs in your web browser — five classes, a large open world, dungeons with 100 floors, raids, crafting, homes and online co-op.
+An isekai action RPG that runs in your web browser — nine classes, a large open world, dungeons with 100 floors, raids, crafting, homes and online co-op.
 
 - **▶ Play:** https://alancwol-dev.github.io/Reborn-in-another-world-/play/
 - **📚 Wiki:** https://alancwol-dev.github.io/Reborn-in-another-world-/
 - **What's new:** [CHANGELOG.md](CHANGELOG.md)
 
-Current version: **v1.20**
+Current version: **v1.21**
 
 ## Saves
 

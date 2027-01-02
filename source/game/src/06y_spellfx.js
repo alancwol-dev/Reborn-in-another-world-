@@ -9,7 +9,7 @@ function flash(x, y, z, col, r = 9, i = 2.2, t = 0.25) { if (FLASHES.length > 10
 const SCHOOL_COL = { arcane: [0.72, 0.45, 1] };
 const fxCol = (sk) => sk.element && sk.element !== 'none' ? EL[sk.element].col : SCHOOL_COL[sk.school] || (sk.eclipseArt ? [0.62, 0.3, 1] : [0.75, 0.6, 1]);
 const fxEl = (sk) => sk.element && sk.element !== 'none' ? sk.element : 'arcane';
-const isSpell = (sk, caster) => { const b = sk.chainOf ? SKILLS[sk.chainOf] : sk; return !!b && (b.cls === 'mage' || b.eclipseArt || (caster && caster.cls === 'mage') || (caster === P && P.cls === 'mage')); };
+const isSpell = (sk, caster) => { const b = sk.chainOf ? SKILLS[sk.chainOf] : sk; return !!b && (b.cls === 'mage' || b.eclipseArt || (caster && caster.cls === 'mage') || (caster === P && P.cls === 'mage') || b.cls === 'chronomancer'); };
 
 // one burst of an element's signature particles at a point
 function elementBurst(el, x, y, z, r, big) {

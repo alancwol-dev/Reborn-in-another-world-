@@ -112,7 +112,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <div class="grid" data-gen="homecards"></div>
 <h2>Your first hour</h2>
 <ol>
-<li><b>Make a character.</b> Pick a race and look, then a class (Fighter, Archer, Mage, Beastmaster or Summoner), then two starting skills from that class's pool, then a difficulty.</li>
+<li><b>Make a character.</b> Pick a race and look, then a class (Fighter, Archer, Mage, Beastmaster, Summoner, Alchemist, Shadowblade, Assassin or Chronomancer), then two starting skills from that class's pool, then a difficulty.</li>
 <li><b>Follow the story.</b> The first quest sends you to the Adventurers' Guild in Elderwood. The story chain teaches each system and pays gold and XP — see <a href="#guild">Guild, quests &amp; story</a>.</li>
 <li><b>Fight near town first.</b> Monster level rises the further you travel from the centre of the map. Slimes, rabbits and wolves near Elderwood are the gentlest.</li>
 <li><b>Spend stat points.</b> Each level gives 3 points to put into VIT, STR, AGI or INT from the Character screen (C).</li>
@@ -135,9 +135,9 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <h2>Stats</h2>
 <table class="stack"><thead><tr><th>Stat</th><th>What it does</th></tr></thead><tbody>
 <tr><td><b>VIT</b> Vitality</td><td>+12 max HP per point, +0.5 defence, +0.08 HP regen per second.</td></tr>
-<tr><td><b>STR</b> Strength</td><td>Main attack stat for Fighters (×2 per point) and Beastmasters (×1.5); half value for Archers.</td></tr>
-<tr><td><b>AGI</b> Agility</td><td>+0.4% critical chance (max 60%), faster movement and attacks. Main stat for Archers (×1.6).</td></tr>
-<tr><td><b>INT</b> Intellect</td><td>+8 max MP and +0.12 MP regen per point. Main stat for Mages (×2.2) and Summoners; makes Mage heals stronger.</td></tr>
+<tr><td><b>STR</b> Strength</td><td>Main attack stat for Fighters (×2 per point), Shadowblades (×1.7) and Beastmasters (×1.5); a smaller bonus for Archers and Assassins.</td></tr>
+<tr><td><b>AGI</b> Agility</td><td>+0.4% critical chance (max 60%), faster movement and attacks. Main stat for Assassins (×1.9) and Archers (×1.6); also helps Shadowblades and Alchemists.</td></tr>
+<tr><td><b>INT</b> Intellect</td><td>+8 max MP and +0.12 MP regen per point. Main stat for Mages (×2.2), Chronomancers (×2.1), Summoners and Alchemists (×1.7); makes Mage and Chronomancer heals stronger.</td></tr>
 </tbody></table>
 <p>Max HP is 40 + 12 × VIT + 4 × level. Max MP is 20 + 8 × INT + 2 × level. Every level adds your class's growth stats automatically, plus <b>3 free points</b>.</p>
 <h2>Levelling</h2>
@@ -148,7 +148,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <ul>
 <li><b>Seven clusters on a trunk:</b> Basic, Core (unlocks after 3 points below it), Specialty (8), Defensive (14), Mastery (22), Ultimate (32) and Key Passive (45).</li>
 <li><b>Skill branches:</b> each skill node is "Enhanced X": up to 5 ranks, +8% damage per rank. Beyond it are two <b>upgrades</b>, and you can take only one. Upgrades change how the skill works: they can switch its element (for example Frostbrand Slash or Firenado), add projectiles, hits or piercing, make it explode, add stuns or poison, or give you more summons, longer buffs or shorter cooldowns.</li>
-<li><b>Passives</b> (3 ranks): damage with an element (fire, water, earth, wind, light, dark, arcane) or a skill type (melee, projectile, area, nova, dash), defence, HP, cooldowns, status-effect duration, lifesteal, and beast or summon power.</li>
+<li><b>Passives</b> (3 ranks): damage with an element (fire, water, earth, wind, light, dark, arcane) or a skill type (melee, projectile, area, nova, dash, field, blink), defence, HP, cooldowns, status-effect duration, lifesteal, and beast or summon power.</li>
 <li><b>Key Passive:</b> pick one capstone, such as Juggernaut, Rage Unbound, Deadeye, Arcane Echo (spells may cast twice), Flow of Mana (every 4th skill is free), Alpha Bond or Legion Master.</li>
 <li>Tap a node to see what it does and tap it again to add a point. There is also a list view. You can reset the whole tree for gold at any time.</li>
 </ul>
@@ -166,14 +166,25 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li><b>Mage:</b> Heaven's Wrath, Black Sun, Storm of the Ages, Genesis.</li>
 <li><b>Beastmaster:</b> Roar of the Alpha, Awaken the Beast God, Spirit Pack, World Serpent.</li>
 <li><b>Summoner:</b> Dragon Court, Soul Harvest, Spirit Storm, Eternal Pact.</li>
+<li><b>Alchemist:</b> Plague Dawn, Artillery Line, Golden Touch, Magnum Opus.</li>
+<li><b>Shadowblade:</b> Severing Line, Demon Form, Hundred Steps, World of Shadow.</li>
+<li><b>Assassin:</b> Assassinate, Living Shadow, Black Lotus, Final Contract.</li>
+<li><b>Chronomancer:</b> The Reaper's Hour, Grand Rewind, Collapsing Aeon, End of Time.</li>
 </ul>
 <h2>Gear sets (loadouts)</h2>
 <p>In the Character screen you can save up to three loadouts of what you are wearing and swap between them in one click.</p>
 </template>
 
 <template id="t-classes">
-<p class="lead">Five classes, each with its own weapons, starting skill pool, book skills, chain combos, talents, prestige paths and ultimates.</p>
+<p class="lead">Nine classes, each with its own weapons, starting skill pool, book skills, chain combos, talents, prestige paths and ultimates.</p>
 <div class="grid" data-gen="classcards"></div>
+<h2>Class mechanics</h2>
+<ul>
+<li><b>Alchemist, gas and fire:</b> Miasma, Oil Slick and other gas clouds explode when fire touches them, and one explosion can set off the next. Potions heal Alchemists 50% more, they deal 12% more damage to poisoned or burning foes, and swinging a Great Wrench near turrets and golems repairs them.</li>
+<li><b>Shadowblade, shadows and blood:</b> blinks land you behind the enemy you aim at. Shadow clones copy your melee, projectile, area and nova skills at part of your damage. You always steal 2% life, and deal up to 30% more damage the lower your health is.</li>
+<li><b>Assassin, stealth and combos:</b> Vanish and Smoke Bomb hide you: enemies lose track of you. Your first strike from hiding deals double damage. Hitting from behind, or hitting a stunned enemy, deals 30% more. Every hit adds a combo point (up to 5, shown as dots above the hotbar), and a finisher spends them all for +35% damage each.</li>
+<li><b>Chronomancer, time:</b> every spell you cast takes 0.4s off your other cooldowns. Echo and Déjà Vu repeat your last attack spell (not ultimates) for free. Rewind returns your health to its highest point of the last 5 seconds.</li>
+</ul>
 <h2>How you get skills</h2>
 <ul>
 <li><b>Starting pool</b> — choose 2 of 6 when you create your character.</li>
@@ -421,7 +432,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <p>Gear comes in tiers. Raid gear is <b>Mythic</b>; Ignis's gear is <b class="vio">Eclipse</b>, above Mythic.</p>
 <div data-gen="tiers"></div>
 <h2>Weapon types</h2>
-<p>Each class can use several weapon types. Archers, Mages and Summoners can't use shields; Fighters and Beastmasters can when holding a one-handed weapon.</p>
+<p>Each class can use several weapon types. Only Fighters and Beastmasters can use shields, and only with a one-handed weapon.</p>
 <div data-gen="weapons"></div>
 <h2>Storage rings</h2>
 <p>Your bag starts with <span data-gen="basebag"></span> slots. Storage rings (ring slot) add more; buy them from armourers. The bag can be filtered by loot type (gear, materials, potions &amp; food, books, other), sorted by type, rarity, name, value or amount, and tidied in one click.</p>
@@ -555,7 +566,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <template id="t-guild">
 <p class="lead">The Adventurers' Guild, the story, townsfolk and the Coliseum.</p>
 <h2>Class stories</h2>
-<p>Each class has its own nine-chapter story: <b>The Oathbound Blade</b> (Fighter), <b>The Last Ranger</b> (Archer), <b>The Seventh Grimoire</b> (Mage), <b>Voice of the Wild</b> (Beastmaster) and <b>The Veil Between</b> (Summoner). Follow or pause it any time from Quests → Class story. While it's paused nothing is tracked and you won't be reminded. Each chapter pays gold, XP and a skill-tree point. The last chapter leads you to Ignis, who gives you an Eclipse art.</p>
+<p>Each class has its own nine-chapter story: <b>The Oathbound Blade</b> (Fighter), <b>The Last Ranger</b> (Archer), <b>The Seventh Grimoire</b> (Mage), <b>Voice of the Wild</b> (Beastmaster), <b>The Veil Between</b> (Summoner), <b>The Last Ingredient</b> (Alchemist), <b>The Sword That Remembers</b> (Shadowblade), <b>The Empty Contract</b> (Assassin) and <b>The Hour That Went Missing</b> (Chronomancer). Follow or pause it any time from Quests → Class story. While it's paused nothing is tracked and you won't be reminded. Each chapter pays gold, XP and a skill-tree point. The last chapter leads you to Ignis, who gives you an Eclipse art.</p>
 <h2>Story</h2>
 <p>The story chain guides you through the world. Each chapter pays gold and XP.</p>
 <div data-gen="story"></div>
@@ -583,7 +594,7 @@ button.more{font:inherit;padding:10px 16px;border-radius:9px;border:1px solid va
 <li><b>Party chest:</b> 24 shared slots, kept safe by the host.</li>
 <li><b>Party bounties:</b> co-op goals that pay everyone.</li>
 <li><b>Duels:</b> challenge a friend to a friendly PvP duel.</li>
-<li><b>Emotes:</b> press Y (or Pause → Emotes) to wave, cheer, dance, bow, laugh, point, sit and more. Every class also has a signature emote: Blade Salute, Trick Shot, Arcane Fireworks, Howl or Spirit Dance. Other players see your emotes.</li>
+<li><b>Emotes:</b> press Y (or Pause → Emotes) to wave, cheer, dance, bow, laugh, point, sit and more. Every class also has a signature emote: Blade Salute, Trick Shot, Arcane Fireworks, Howl, Spirit Dance, Eureka!, Sheathe the Night, Knife Trick or Time Check. Other players see your emotes.</li>
 <li><b>Proximity voice chat:</b> Pause → Voice chat. Talk to the players near you; voices fade with distance and go silent past 35 m. Use an open mic (press ` to mute) or push-to-talk (hold `). It needs microphone permission; without one you can still listen. A few very strict networks may block voice.</li>
 <li><b>🌍 Online tab:</b> the menu's last tab shows how many people are playing the game right now, with each player's character name, class and level. You can hide your name (you'll show as Anonymous) or hide yourself from the count completely. Public event leaderboards show names too.</li>
 <li><b>🏰 Guild hall:</b> the host's guild hall is shared — guests can visit and add their own furniture.</li>
@@ -657,7 +668,7 @@ function dbtable(host,{cols,rows,filters=[],text,per=60,initial}){
   host.addEventListener('click',e=>{const th=e.target.closest('th.s');if(th){const i=+th.dataset.i;dir=sortK===i?-dir:(cols[i].n?-1:1);sortK=i;draw();return}if(e.target.closest('button.more')){lim+=per;draw()}});
   draw();
 }
-const KIND={melee:'Melee',proj:'Projectile',ground:'Ground area',nova:'Around you',buff:'Buff',petbuff:'Beast buff',heal:'Heal',dash:'Dash',summon:'Summon',sumbuff:'Summon buff',sacrifice:'Sacrifice',wildhunt:'Wild Hunt'};
+const KIND={melee:'Melee',proj:'Projectile',ground:'Ground area',nova:'Around you',buff:'Buff',petbuff:'Beast buff',heal:'Heal',dash:'Dash',summon:'Summon',sumbuff:'Summon buff',sacrifice:'Sacrifice',wildhunt:'Wild Hunt',zone:'Lingering field',blink:'Blink',rewind:'Rewind',repeat:'Repeat',mark:'Mark',refresh:'Cooldowns'};
 const EFFN={burn:'Burn',poison:'Poison',slow:'Slow',stun:'Stun',weaken:'Weaken',knock:'Knockback',drain:'Lifesteal',bleed:'Bleed',chill:'Chill',freeze:'Freeze'};
 const effs=e=>Object.keys(e||{}).map(k=>`<span class="chip">${EFFN[k]||k}</span>`).join('');
 const skSource=S=>S.ult?'Ultimate (Lv 70)':S.jester?'Ignis only':S.dungeon?'Dungeon book':S.book?'Skill book':S.cls==='beast'?'Beast skill':'Starting pool';
@@ -666,7 +677,7 @@ const MVN={pounce:'Pounce',dive:'Dive',flurry:'Flurry',slam:'Ground Slam',cleave
 const ARCH={dragon:'Drakes & dragons',pack:'Pack hunters',brute:'Brutes',charger:'Chargers',bug:'Bugs & spiders',slime:'Slimes',flyer:'Flyers',serpent:'Serpents',caster:'Casters & spirits',fighter:'Fighters',archer:'Archers',ranged:'Other ranged',melee:'Other melee'};
 const AFN={poison:'☠️ Poison',bleed:'🩸 Bleed',burn:'🔥 Burn',freeze:'❄️ Chill / Freeze',curse:'💀 Curse'};
 const GEN={
- homecards:()=>CH.flatMap(([,l])=>l).filter(([k])=>k!=='home').map(([k,t])=>`<a class="card" href="#${k}"><b>${esc(t)}</b><small>${esc(({controls:'Keys, controller and camera',faq:'Quick answers',character:'Stats, XP, talents, prestige',classes:'All five classes in depth',skills:'Levelling, chains, every skill',combat:'Elements, statuses, enemy moves',bestiary:`${Object.keys(D.monsters).length} monsters`,dungeons:'100 floors and the Final Act',raids:'Giant bosses and mechanics',ignis:'Eclipse gear above Mythic',world:'Biomes, cities, weather, seasons',guild:'Story, ranks, Coliseum',gear:'Tiers, weapons, rings, gems',crafting:'Cooking, alchemy, smithing',items:`${Object.keys(D.items).length} items`,beasts:'Contracts, evolution, spirits',companions:'Pets and mounts',home2:'Houses, farms, fishing',coop:'Playing online',ach:`${D.ACHIEVEMENTS.length} achievements`})[k]||'')}</small></a>`).join(''),
+ homecards:()=>CH.flatMap(([,l])=>l).filter(([k])=>k!=='home').map(([k,t])=>`<a class="card" href="#${k}"><b>${esc(t)}</b><small>${esc(({controls:'Keys, controller and camera',faq:'Quick answers',character:'Stats, XP, talents, prestige',classes:'All nine classes in depth',skills:'Levelling, chains, every skill',combat:'Elements, statuses, enemy moves',bestiary:`${Object.keys(D.monsters).length} monsters`,dungeons:'100 floors and the Final Act',raids:'Giant bosses and mechanics',ignis:'Eclipse gear above Mythic',world:'Biomes, cities, weather, seasons',guild:'Story, ranks, Coliseum',gear:'Tiers, weapons, rings, gems',crafting:'Cooking, alchemy, smithing',items:`${Object.keys(D.items).length} items`,beasts:'Contracts, evolution, spirits',companions:'Pets and mounts',home2:'Houses, farms, fishing',coop:'Playing online',ach:`${D.ACHIEVEMENTS.length} achievements`})[k]||'')}</small></a>`).join(''),
  difficulty:()=>table([{l:'Difficulty',f:r=>`<b>${esc(r.name)}</b><br><small class="muted">${esc(r.desc)}</small>`},{l:'Monster HP',n:1,f:r=>pct(r.hp)},{l:'Monster damage',n:1,f:r=>pct(r.dmg)},{l:'Materials',n:1,f:r=>pct(r.mat)},{l:'Books',n:1,f:r=>pct(r.book)},{l:'Gold',n:1,f:r=>pct(r.gold)},{l:'XP',n:1,f:r=>pct(r.xp)}],Object.values(D.DIFFICULTY)),
  controls:()=>{const K=D.DEFAULT_KB,lab=k=>({' ':'Space',escape:'Esc',shift:'Shift',tab:'Tab',',':',','.':'.','=':'=','-':'-'})[k]||String(k).toUpperCase();return table([{l:'Action',k:'a'},{l:'Default key',f:r=>`<b>${esc(r.k)}</b>`}],D.ACTIONS.filter(([a])=>K[a]!=null).map(([a,t])=>({a:t,k:lab(K[a])})).concat([{a:'Move',k:'WASD / arrows'},{a:'Aim',k:'Mouse'}]))},
  xptable:()=>table([{l:'Level',k:0,n:1},{l:'XP to next level',n:1,f:r=>fmt(r[1])}],D.extra.xpNeed),

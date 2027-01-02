@@ -30,7 +30,7 @@ function pStats(p = P) {
   const bf = { str: 0, def: 0, crit: 0, aspd: 0, spd: 0, shield: 0 };
   for (const b of p.buffs) for (const k in b.v) bf[k] = (bf[k] || 0) + b.v[k];
   const C = p.cls;
-  let atk = wAtk + (C === 'fighter' ? s.str * 2 : C === 'archer' ? s.agi * 1.6 + s.str * 0.5 : C === 'mage' ? s.int * 2.2 : C === 'summoner' ? s.int * 1.7 + s.str * 0.6 + s.agi * 0.3 : s.str * 1.5 + s.int * 0.5 + s.agi * 0.5);
+  let atk = wAtk + (C === 'fighter' ? s.str * 2 : C === 'archer' ? s.agi * 1.6 + s.str * 0.5 : C === 'mage' ? s.int * 2.2 : C === 'alchemist' ? s.int * 1.7 + s.agi * 0.7 : C === 'shadowblade' ? s.str * 1.7 + s.agi * 0.6 : C === 'assassin' ? s.agi * 1.9 + s.str * 0.6 : C === 'chronomancer' ? s.int * 2.1 : C === 'summoner' ? s.int * 1.7 + s.str * 0.6 + s.agi * 0.3 : s.str * 1.5 + s.int * 0.5 + s.agi * 0.5);
   atk *= 1 + bf.str;
   return {
     ...s, atk, def: (def + s.vit * 0.5) * (1 + bf.def), maxHp: Math.round(40 + s.vit * 12 + p.lv * 4), maxMp: Math.round(20 + s.int * 8 + p.lv * 2),
@@ -427,7 +427,7 @@ function castSkill(caster, id, lv, aim) {
     }
     case 'heal': {
       if (caster.visual) { emit(caster.x, caster.y + 0.5, caster.z, 24, [0.4, 1, 0.5], { speed: 1.5, up: 3, life: 0.8 }); break; }
-      const base = (isP ? (P.cls === 'mage' ? pStats().int * 3 + 20 : pStats().maxHp * 0.12 + 10) : caster.atk * 2 + 10) * sk.pow;
+      const base = (isP ? (P.cls === 'mage' || P.cls === 'chronomancer' ? pStats().int * 3 + 20 : pStats().maxHp * 0.12 + 10) : caster.atk * 2 + 10) * sk.pow;
       if (sk.pets) { for (const e of G.ents) if (e.pet && !e.faint) healEnt(e, base * 2); healEnt(P, base * 0.4); }
       else { healEnt(P, base); for (const e of G.ents) if (e.pet && !e.faint && dist2(e.x, e.z, caster.x, caster.z) < 100) healEnt(e, base * 0.7); }
       break;
@@ -543,7 +543,7 @@ function tickStatus(e, dt) {
 function nearestHostile(e, maxD, filter) {
   let best = null, bd = maxD * maxD;
   const consider = (t) => { if (!hostileTo(e, t)) return; if (filter && !filter(t)) return; const d = dist2(t.x, t.z, e.x, e.z); if (d < bd) { bd = d; best = t; } };
-  if (!isAlly(e)) { consider(P); if (NET.isHost()) for (const a of NET.agents()) consider(a); }
+  if (!isAlly(e)) { if (!P.hid) consider(P); if (NET.isHost()) for (const a of NET.agents()) if (!a.hid) consider(a); }
   for (const t of G.ents) consider(t);
   return best;
 }
@@ -562,7 +562,7 @@ function updateMonster(e, dt) {
   }
   // targeting
   const aggro = M.aggro * (isNight(G.time) ? 1.3 : 1);
-  if (e.target && (e.target.dead || e.target.faint || (e.target === P && G.scene !== 'world') || dist2(e.target.x, e.target.z, e.homeX, e.homeZ) > 45 * 45)) e.target = null;
+  if (e.target && (e.target.dead || e.target.faint || (e.target === P && G.scene !== 'world') || (e.target.hid && !e.boss) || dist2(e.target.x, e.target.z, e.homeX, e.homeZ) > 45 * 45)) e.target = null;
   if (!e.target) e.target = nearestHostile(e, aggro);
   if (!e.target) { wander(e, dt, spd * 0.4); return; }
   const t = e.target, d = Math.sqrt(dist2(t.x, t.z, e.x, e.z));
@@ -629,7 +629,7 @@ function updatePet(e, dt, idx) {
   }
   petUltTick(e, dt);
   if (e.target) {
-    const t = e.target, d = Math.sqrt(dist2(t.x, t.z, e.x, e.z)), range = (M.ranged ? 9 : (M.range || 1.6)) + t.r;
+    const t = e.target, d = Math.sqrt(dist2(t.x, t.z, e.x, e.z)), range = (M.ranged ? M.petRange || 9 : (M.range || 1.6)) + t.r;
     if (d > range) moveEnt(e, t.x, t.z, spd, dt); else { e.walk = lerp(e.walk, 0, dt * 6); e.rot += angDiff(e.rot, Math.atan2(t.x - e.x, t.z - e.z)) * Math.min(1, dt * 10); }
     if (e.atkCd <= 0 && d <= range + 0.3) {
       e.atkCd = (M.cd || 1.2) * (1 - Math.min(0.5, buffSum(e, 'aspd'))); e.attackT = 1;

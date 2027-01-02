@@ -228,7 +228,7 @@ const NET = {
     for (const k in this.remote) {
       const r = this.remote[k], q = r.proxy; if (!q || q.sc !== (typeof netScene === 'function' ? netScene() : G.scene) || q.dead) continue;
       animHumanoid(q.model, q.walk, q.phase, q.attackT); q.model.pos = [q.x, q.y, q.z]; q.model.rot[1] = q.rot;
-      list.push({ node: q.model }); decalsFn(q.x, q.y, q.z, 0.55);
+      list.push({ node: q.model, tint: q.hid ? [0.1, 0.12, 0.2, 0.6] : null }); decalsFn(q.x, q.y, q.z, 0.55);
       rings.flat(q.x, q.y + 0.06, q.z, 0.75, [0.4, 0.75, 1, 0.55]);
       for (const pp of r.pets) { animMonster(pp.model, pp.type, pp.walk, pp.phase, 0); pp.model.pos = [pp.x, pp.y, pp.z]; pp.model.rot[1] = pp.rot; list.push({ node: pp.model }); decalsFn(pp.x, pp.y, pp.z, 0.5); }
     }

@@ -369,7 +369,7 @@ const UI = {
       <div><b>Attack speed</b>+${Math.round(st.aspd * 100)}%</div><div><b>MP regen</b>${st.mpRegen.toFixed(1)}/s</div>
       <div><b>Guild rank</b>${P.guild.reg ? guildRank() : '—'} (${P.guild.pts} pts)</div><div><b>Monsters defeated</b>${P.kills}</div></div>
       <h4>Attributes ${P.statPts ? `<em>${P.statPts} points to spend</em>` : ''}</h4>`;
-    const names = { vit: ['❤️ Vitality', 'Max HP, defence, regen'], str: ['💪 Strength', P.cls === 'fighter' || P.cls === 'beastmaster' ? 'Attack power' : 'A little attack'], agi: ['🌀 Agility', 'Crit, speed, attack speed' + (P.cls === 'archer' ? ', attack power' : '')], int: ['🔮 Intellect', 'Max MP, MP regen' + (P.cls === 'mage' ? ', spell power' : '')] };
+    const names = { vit: ['❤️ Vitality', 'Max HP, defence, regen'], str: ['💪 Strength', ['fighter', 'beastmaster', 'shadowblade'].includes(P.cls) ? 'Attack power' : 'A little attack'], agi: ['🌀 Agility', 'Crit, speed, attack speed' + (P.cls === 'archer' || P.cls === 'assassin' ? ', attack power' : '')], int: ['🔮 Intellect', 'Max MP, MP regen' + (P.cls === 'mage' || P.cls === 'chronomancer' ? ', spell power' : P.cls === 'alchemist' || P.cls === 'summoner' ? ', attack power' : '')] };
     for (const k of ['vit', 'str', 'agi', 'int']) {
       const row = h('div', 'row', `<div><b>${names[k][0]}: ${st[k]}</b><small>${names[k][1]} · +${CLASSES[P.cls].grow[k]}/level</small></div>`);
       if (P.statPts > 0) row.appendChild(this.qty(P.statPts, n => { n = Math.min(n, P.statPts); P.statPts -= n; P.stats[k] += n; AUDIO.sfx('levelup', 0.5); UI.msg(`+${n} ${names[k][0]}`, '#8fe38f'); this.refresh(); }, { label: 'Add', key: 'st:' + k }));
@@ -680,7 +680,7 @@ const UI = {
     for (const k in CLASSES) {
       const C = CLASSES[k];
       const sel = (this._clsSel || 'fighter') === k;
-      const b = this.btn(`<span class="big">${C.icon}</span><b>${C.name}</b><small>${C.desc}</small><small class="dim">Starting stats: VIT ${C.base.vit} · STR ${C.base.str} · AGI ${C.base.agi} · INT ${C.base.int}</small>`, () => {
+      const b = this.btn(`<span class="big">${C.icon}</span><b>${C.name}</b><small>${C.desc}</small><small class="dim">VIT ${C.base.vit} · STR ${C.base.str} · AGI ${C.base.agi} · INT ${C.base.int}</small>`, () => {
         if (this._clsSel === k && !TOUCH.recent()) { this._cls = k; this._picked = []; this.skillPick(); return; } // second click on desktop = continue
         this._clsSel = k; this.classPick();
       }, 'classcard' + (sel ? ' on' : ''));

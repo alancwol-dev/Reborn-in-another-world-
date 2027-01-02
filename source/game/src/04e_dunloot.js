@@ -47,7 +47,7 @@ Object.assign(SKILLS, {
 const DUN_CLASS_BOOKS = { fighter: ['dun_graverend', 'dun_titanbreaker', 'dun_phantomrush'], archer: ['dun_soulpiercer', 'dun_frostfall', 'dun_sunspear'], mage: ['dun_abyssorb', 'dun_glacialspire', 'dun_solarflare'], beastmaster: ['dun_packfrenzy', 'dun_thornlash', 'dun_primalroar'] };
 function dunBook(rich) {
   if (P.cls === 'beastmaster' && Math.random() < 0.4) { const els = Object.keys(EL).filter(k => k !== 'none'); const el = (P.pets[(Math.random() * P.pets.length) | 0] || {}).element || els[(Math.random() * els.length) | 0]; return makeBook('beast', 'dun_b_' + el); }
-  const cls = Math.random() < (rich ? 0.8 : 0.65) ? P.cls : Object.keys(DUN_CLASS_BOOKS)[(Math.random() * 4) | 0], l = DUN_CLASS_BOOKS[cls];
+  const cls = Math.random() < (rich ? 0.8 : 0.65) ? P.cls : rnd1(Object.keys(DUN_CLASS_BOOKS)), l = DUN_CLASS_BOOKS[cls];
   const b = makeBook('skill', l[(Math.random() * l.length) | 0]); b.name = '✦ ' + b.name; b.value *= 3; b.desc = 'Dungeon tome. ' + b.desc; return b;
 }
 

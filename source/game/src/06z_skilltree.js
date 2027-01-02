@@ -165,7 +165,7 @@ const TREE_DEF = {
 };
 // flatten into nodes: enhanced (5 ranks), two exclusive choices (1 rank each), passives, key passives
 const TREE_NODES = {}; // cls -> [{id, tier, kind, ...}]
-for (const cls in TREE_DEF) {
+const buildTreeNodes = cls => {
   const out = TREE_NODES[cls] = [];
   TREE_DEF[cls].forEach((c, tier) => {
     for (const u of c.up || []) {
@@ -177,7 +177,8 @@ for (const cls in TREE_DEF) {
     for (const p of c.ps || []) out.push(Object.assign({ tier, kind: 'passive' }, p));
     for (const k of c.keys || []) out.push(Object.assign({ tier, kind: 'key' }, k));
   });
-}
+};
+for (const cls in TREE_DEF) buildTreeNodes(cls);
 const treeNode = id => { for (const cls in TREE_NODES) { const n = TREE_NODES[cls].find(x => x.id === id); if (n) return n; } return null; };
 const treeOf = () => { P.tree = P.tree || {}; return P.tree; };
 const treePtsTotal = () => Math.max(0, (P.lv || 1) - 1) + (P.treeBonus || 0) + (P.xt ? 99999 : 0);
@@ -202,6 +203,7 @@ function applySkillMod(o, mod) {
     const v = mod[k];
     if (k === 'element' || k === 'pierce' || k === 'party' || k === 'execute') o[k] = v;
     else if (k === 'n' || k === 'hits' || k === 'invuln') o[k] = (o[k] || (k === 'invuln' ? 0 : 1)) + v;
+    else if (k === 'blinks') o.blinks = (o.blinks || 1) + v;
     else if (k === 'explode') o.explode = (o.explode || 0) + v;
     else if (k === 'powAdd') o.pow = Math.max(o.pow || 0, v);
     else if (k === 'spread') o.spread = Math.max(o.spread || 0, v);
@@ -308,7 +310,7 @@ function treeNodeDesc(n) {
   if (n.kind === 'choice') return n.desc;
   if (n.kind === 'key') return n.desc;
   const L = { atk: 'attack', def: 'defence', hp: 'max HP', mp: 'max MP', crit: 'crit chance', aspd: 'attack speed', spd: 'move speed', cdr: 'shorter cooldowns', mpcost: 'cheaper skills', drain: 'lifesteal', petAtk: 'beast & summon damage', petHp: 'beast & summon HP', sumDur: 'summon duration', effDur: 'status-effect duration', lowHp: 'attack below half HP',
-    k_melee: 'melee skill damage', k_proj: 'projectile skill damage', k_ground: 'area skill damage', k_nova: 'nova skill damage', k_dash: 'dash skill damage', el_fire: 'fire damage', el_water: 'water damage', el_earth: 'earth damage', el_wind: 'wind damage', el_light: 'light damage', el_dark: 'dark damage', el_arcane: 'arcane damage' };
+    k_melee: 'melee skill damage', k_proj: 'projectile skill damage', k_ground: 'area skill damage', k_nova: 'nova skill damage', k_dash: 'dash skill damage', k_zone: 'field damage', k_blink: 'blink damage', el_fire: 'fire damage', el_water: 'water damage', el_earth: 'earth damage', el_wind: 'wind damage', el_light: 'light damage', el_dark: 'dark damage', el_arcane: 'arcane damage' };
   return Object.entries(n.eff).map(([k, v]) => `+${k === 'crit' || k === 'drain' ? (v * 100).toFixed(1) : Math.round(v * 100)}% ${L[k] || k}`).join(', ') + ' per rank';
 }
 UI.skillTreeList = function () {

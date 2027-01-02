@@ -80,7 +80,7 @@ function spawnNPCs() {
 }
 function playerLookOpts(look, cls, eq) {
   const C = CLASSES[cls];
-  return { ...look, hd: true, rcls: cls, cls: cls === 'summoner' ? 'mage' : cls, outfit: C.outfit, outfit2: 0x2a2a35, weapon: (eq && eq.weapon && eq.weapon.wtype) || C.weaponType, weaponTier: eq ? eq.weapon.tier : 1, shield: eq && eq.shield && canShield(cls, eq.weapon && eq.weapon.wtype) ? eq.shield.tier : undefined,
+  return { ...look, hd: true, rcls: cls, cls: cls === 'summoner' || cls === 'chronomancer' ? 'mage' : cls, outfit: C.outfit, accent: C.accent, outfit2: 0x2a2a35, weapon: (eq && eq.weapon && eq.weapon.wtype) || C.weaponType, weaponTier: eq ? eq.weapon.tier : 1, shield: eq && eq.shield && canShield(cls, eq.weapon && eq.weapon.wtype) ? eq.shield.tier : undefined,
     hat: cls === 'mage' ? 'wizard' : cls === 'archer' || cls === 'summoner' ? 'hood' : cls === 'beastmaster' ? 'bandana' : null,
     cape: cls === 'fighter' ? 0x7a1a1a : cls === 'beastmaster' ? 0x5a3a22 : cls === 'summoner' ? 0x2a1a4a : null,
     armor: eq ? { head: eq.head ? eq.head.tier : null, body: eq.body ? eq.body.tier : null, feet: eq.feet ? eq.feet.tier : null } : { body: cls === 'fighter' ? 1 : null } };
@@ -103,6 +103,11 @@ function startNewGame(name, cls, look, picked, difficulty = 'normal') {
   if (cls === 'beastmaster') setTimeout(() => UI.msg('Beastmaster tip: weaken a monster below 40% HP and press F (L1) to contract it.', '#8fe38f'), 6500);
   if (cls === 'summoner') setTimeout(() => UI.msg('Summoner tip: cast your summon skills (1–4) to call spirits — they fight for a while, then fade. INT makes them stronger; Pacts from monsters and the Arcane Library teach new summons.', '#b48aff'), 6500);
   if (cls === 'mage') setTimeout(() => UI.msg('Mage tip: every spell levels up as you use it. Grimoires from monsters teach new elemental spells.', '#b48aff'), 6500);
+  const tip = { alchemist: 'Alchemist tip: gas clouds explode when fire touches them. Potions heal you 50% more, and hitting near your machines with a Great Wrench repairs them.',
+    shadowblade: 'Shadowblade tip: blink skills land you behind the enemy you aim at, and shadow clones copy your attack skills. The lower your health, the harder you hit.',
+    assassin: 'Assassin tip: hit from behind or from Vanish for bonus damage. Every hit adds a combo point (the dots above your skills); finishers spend them for +35% damage each.',
+    chronomancer: 'Chronomancer tip: every spell you cast shortens your other cooldowns. Echo repeats your last attack spell for free, and Rewind gives back the health you just lost.' }[cls];
+  if (tip) setTimeout(() => UI.msg(tip, '#ffe08a'), 6500);
   for (let i = 0; i < 3; i++) spawnMonster('slime', 14 + i * 2, -10 + i * 3, 1, ['earth', 'water', 'wind'][i]);
   saveGame();
 }
@@ -528,7 +533,7 @@ function render(dt) {
     const fly = MONSTERS[e.type].fly ? (MONSTERS[e.type].flyH || 0.3) : 0;
     e.model.pos = [e.x, e.y + fly, e.z]; e.model.rot[1] = e.rot;
     if (e.frosty === undefined) e.frosty = !e.pet && e.team === 'enemy' && (G.dun ? !!(DUNM && DUNM.style && DUNM.style.key === 'frost') : biomeAt(e.x, e.z) === 'snow');
-    const tint = e.flash > 0 ? [1, 1, 1, 0.7] : e.status.stun > 0 ? [1, 1, 0.4, 0.25] : e.status.slow > 0 ? [0.5, 0.8, 1, 0.3] : e.frosty ? [0.72, 0.88, 1, 0.3] : null;
+    const tint = e.flash > 0 ? [1, 1, 1, 0.7] : e.status.stun > 0 ? [1, 1, 0.4, 0.25] : e.status.slow > 0 ? [0.5, 0.8, 1, 0.3] : e.frosty ? [0.72, 0.88, 1, 0.3] : MONSTERS[e.type].tint || null;
     const emis = MONSTERS[e.type].emis ? MONSTERS[e.type].emis.map(v => v * (0.8 + Math.sin(R.time * 3 + e.x) * 0.2)) : e.element && (e.evolved || e.type === 'wisp') ? EL[e.element].col.map(v => v * (e.type === 'wisp' ? 0.4 : 0.04 + 0.04 * evoStage(e.evolved))) : null;
     list.push({ node: e.model, tint, emis: emis || (e.frosty ? [0.02, 0.05, 0.09] : null) });
     if (e.frosty && !G.paused && R.pass === 'main' && Math.random() < 0.06) emit(e.x + (Math.random() - 0.5) * e.r * 2, e.y + Math.random() * e.r * 2, e.z + (Math.random() - 0.5) * e.r * 2, 1, [0.85, 0.95, 1], { speed: 0.2, up: -0.3, life: 1.2, size: 0.06, boost: 1.5 });
@@ -544,7 +549,7 @@ function render(dt) {
   if (G.started) {
     animHumanoid(P.model, P.walk, P.phase, P.attackT);
     P.model.pos = [P.x, P.y, P.z]; P.model.rot[1] = P.rot;
-    list.push({ node: P.model, tint: P.invuln > 0 && P.dash ? [0.8, 0.9, 1, 0.4] : P.status?.freeze > 0 ? [0.55, 0.85, 1, 0.55] : P.status?.burn > 0 ? [1, 0.4, 0.2, 0.25] : P.status?.poison > 0 ? [0.5, 1, 0.3, 0.2] : null });
+    list.push({ node: P.model, tint: P.hid ? [0.1, 0.12, 0.2, 0.6] : P.invuln > 0 && P.dash ? [0.8, 0.9, 1, 0.4] : P.status?.freeze > 0 ? [0.55, 0.85, 1, 0.55] : P.status?.burn > 0 ? [1, 0.4, 0.2, 0.25] : P.status?.poison > 0 ? [0.5, 1, 0.3, 0.2] : null });
     decals.flat(P.x, P.y + 0.05, P.z, 0.55, [0, 0, 0, 0.25]);
     if (world && !tps) { const a = P.rot; rings.flat(P.x + Math.sin(a) * 1.2, P.y + 0.07, P.z + Math.cos(a) * 1.2, 0.25, [1, 1, 1, 0.5]); }
     if (tps && TPS.lock) rings.flat(TPS.lock.x, TPS.lock.y + 0.08, TPS.lock.z, TPS.lock.r * 1.8 + 0.4, [1, 0.35, 0.3, 0.8]);

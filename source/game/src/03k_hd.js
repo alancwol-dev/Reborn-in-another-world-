@@ -98,7 +98,7 @@ function hdRebuild(root, opt, q) {
   const glowT = t => TIERS[clamp(t, 0, MAX_TIER)].glow ? hexRGB(TIERS[clamp(t, 0, MAX_TIER)].glow) : (t >= 5 ? hexRGB(0xff9030) : hexRGB(0x60e0ff));
   const NU = q >= 2 ? 36 : q >= 1 ? 22 : 14, DENS = q >= 2 ? 70 : q >= 1 ? 40 : 22, FUR = q >= 2 ? 1 : 0.45;
   const swap = (node, mb) => { if (node.mesh && !node.mesh.shared) freeMesh(node.mesh); node.mesh = mb.build(); };
-  const bareChest = cls === 'beastmaster', robe = cls === 'mage' || cls === 'summoner';
+  const bareChest = cls === 'beastmaster', robe = cls === 'mage' || cls === 'summoner' || cls === 'chronomancer', KIT = !opt.town && typeof CLASS_KIT !== 'undefined' ? CLASS_KIT[cls] : null;
   const fur = [[0.55, 0.47, 0.38], [0.42, 0.34, 0.26], [0.66, 0.6, 0.52], [0.34, 0.27, 0.2], [0.6, 0.55, 0.5]];
   const CY = 0.95;
   const robeC = cls === 'summoner' ? [0.16, 0.1, 0.24] : out;
@@ -186,6 +186,9 @@ function hdRebuild(root, opt, q) {
     HD.surf(m, HD.evalr([[0.96, 0.3, 0.2, 0.2], [-0.05, 0.5, 0.39, 0.39]], { off: 0.006 }), { nu: 6, nv: 10, th0: -0.22, th1: 0.22, y0: 0.94, y1: -0.04, paint: hdPaint(pc, { fn: (pt, u, v, c) => (u < 0.12 || u > 0.88) ? acc : c }) });
     if (cls === 'summoner') { m.glow(0.9); for (let k = 0; k < 5; k++) { const yy = 0.1 + k * 0.17; m.box(0, yy, 0.37 - k * 0.025, 0.012, 0.09, 0.012, [0.7, 0.35, 1]); m.box(0, yy + 0.045, 0.37 - k * 0.025, 0.06, 0.012, 0.012, [0.7, 0.35, 1]); } m.glow(0); }
     for (const s of [-1, 1]) HD.tube(m, HD.path([s * 0.08, 0.88, 0.19], [s * 0.02, -1, 0.06], 0.42, 5, 0, [0, 0, 0.1]), t => 0.028 * (1 - t * 0.3), t => HD.sh(acc, 1 - t * 0.2), 4, 0.25);
+    if (KIT && KIT.robeExtras) KIT.robeExtras(m, { HR, out, acc, root, q });
+  } else if (KIT && KIT.hips) {
+    KIT.hips(m, { HR, out, acc, root, q, fem });
   } else if (cls === 'fighter') {
     skirt(0.92, 0.52, 0.27, 0.33, out, { folds: 10, amp: 0.035, th0: 0.12, th1: 6.16, trim: (pt, u, v, c) => (v > 0.9 ? HD.sh(c, 0.7) : (((pt.y * 45) | 0) % 2 ? HD.sh(c, 0.88) : c)) });
     const pc = arm.body >= 2 ? metalT(arm.body) : leather; m.mat(arm.body >= 2 ? 10 : 0);
@@ -238,7 +241,7 @@ function hdRebuild(root, opt, q) {
     if (t >= 4) m.glow(0.7).sphere(0, 1.28, pE(0, 1.28).p[2] + 0.005, 0.03, 0.03, 0.012, 10, glowT(t)).glow(0);
     if (t >= 6) { m.glow(0.6); for (const s of [-1, 1]) HD.tube(m, [pE(s * 0.6, 1.0).p, pE(s * 0.45, 1.2).p, pE(s * 0.6, 1.36).p].map(p => [p[0], p[1], p[2] + 0.004]), 0.008, glowT(t), 4); m.glow(0); }
     m.mat(0); return pE; };
-  if (cls === 'fighter' || (arm.body >= 2 && !robe)) {
+  if (cls === 'fighter' || (arm.body >= 2 && !robe && !KIT)) {
     plate(arm.body ?? 1, 0.94, 1.43);
     m.mat((arm.body ?? 1) >= 2 ? 10 : 0); HD.part(m, [[1.42, 0.12, 0.11, 0.11], [1.5, 0.09, 0.085, 0.09]], { nu: 24, dens: 80, off: 0.01, paint: hdPaint(HD.sh((arm.body ?? 1) >= 2 ? metalT(arm.body) : leather, 0.9)) }); m.mat(0);
     if (cls === 'fighter') {
@@ -282,6 +285,14 @@ function hdRebuild(root, opt, q) {
     for (const s of [-1, 1]) m.sphere(sk[0] + s * 0.025, sk[1] + 0.02, sk[2] + 0.052, 0.015, 0.014, 0.01, 6, [0.06, 0.04, 0.03]);
   }
   if (opt.town && typeof townTorso === 'function') townTorso(m, opt, TRS, { NU, DENS, out, acc, fem, torsoB });
+  if (KIT && KIT.torso) {
+    KIT.torso(m, { TRS, torsoB, out, acc, root, q, fem, arm });
+    if (arm.body >= 2) { // metal shows as a fitted breastplate over the outfit
+      const pc = metalT(arm.body), E = HD.evalr(TRS, { bumps: torsoB.map(b => ({ ...b, amt: b.amt * 0.8 })), off: 0.034 }), w = y => 0.5 + 0.42 * Math.sin(clamp((y - 1.0) / 0.36, 0, 1) * 2.2);
+      m.mat(10); HD.surf(m, (th, y) => E(th * w(y), y), { nu: 24, nv: 16, y0: 1.0, y1: robe ? 1.2 : 1.36, th0: -1, th1: 1, paint: hdPaint(pc, { noise: 0.04, hi: 1.6, fn: (pt, u, v, c) => u < 0.05 || u > 0.95 || v < 0.06 || v > 0.94 ? HD.sh(c, 1.25) : Math.abs(u - 0.5) < 0.03 ? HD.sh(c, 1.2) : c }) }); m.mat(0);
+      if (arm.body >= 4) m.glow(0.7).sphere(0, 1.14, E(0, 1.14).p[2] + 0.006, 0.026, 0.03, 0.012, 10, glowT(arm.body)).glow(0);
+    }
+  }
   m.shift(0, -CY, 0);
   if (cls === 'archer') {
     m.setM(M4.trs(0.08, 1.0 - CY, -0.24, 0, 0, -0.35, 1, 1, 1));
@@ -301,13 +312,14 @@ function hdRebuild(root, opt, q) {
     if (cls === 'beastmaster') HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB, capA: true, paint: skinP(warpaint) });
     else HD.part(m, UR, { nu: NU, dens: DENS, bumps: upB.map(b => ({ ...b, amt: b.amt * 0.5 })), capA: true, off: 0.008, ripple: { n: 7, amp: 0.02, y0: -0.45, y1: -0.3, wob: 1 },
       paint: hdPaint(robe ? robeC : out, { fn: (pt, u, v, c) => (cls === 'fighter' && ((pt.y * 50) | 0) % 2) ? HD.sh(c, 0.86) : c }) });
-    if (cls === 'fighter' || (arm.body >= 2 && !robe)) {
+    if (cls === 'fighter' || (arm.body >= 2 && !robe && !KIT)) {
       const pc = (arm.body ?? 1) >= 2 ? metalT(arm.body ?? 2) : leather; m.mat((arm.body ?? 1) >= 2 ? 10 : 0);
       for (let k = 0; k < 3; k++) { const E = HD.evalr([[0.1 - k * 0.055, 0.05 + k * 0.035, 0.06 + k * 0.03, 0.06 + k * 0.03], [0.02 - k * 0.055, 0.13 + k * 0.006, 0.125, 0.125], [-0.06 - k * 0.055, 0.15 + k * 0.008, 0.135, 0.135]], { off: 0.012 });
         HD.surf(m, E, { nu: NU, nv: 6, th0: s > 0 ? -0.3 : 2.84, th1: s > 0 ? 3.44 : 6.58, y0: 0.1 - k * 0.055, y1: -0.06 - k * 0.055, capA: k === 0, paint: hdPaint(pc, { noise: 0.03, fn: (pt, u, v, c) => v > 0.82 ? HD.sh(c, 1.2) : v > 0.7 ? HD.sh(c, 0.7) : c }) }); }
       m.mat(0); if ((arm.body ?? 0) >= 4) m.glow(0.6).sphere(s * 0.1, 0.06, 0.0, 0.025, 0.025, 0.025, 8, glowT(arm.body)).glow(0);
     }
     if (cls === 'beastmaster' && s < 0) { const E = HD.evalr(UR, { off: 0.012, bumps: upB }); for (let k = 0; k < 2; k++) { const pts = []; for (let i = 0; i <= 14; i++) pts.push(E(i / 14 * 6.28, -0.26 - k * 0.03).p); HD.tube(m, pts, 0.008, k ? rope : leatherD, 4, 1, false); } }
+    if (KIT && KIT.upper) KIT.upper(m, { out, acc, q, root }, s);
     swap(upper, m);
     m = new MB();
     const FR = [[0.05, 0.066, 0.068, 0.07], [-0.03, 0.072, 0.072, 0.075], [-0.1, 0.072, 0.066, 0.07], [-0.2, 0.056, 0.05, 0.052], [-0.29, 0.045, 0.036, 0.038], [-0.32, 0.044, 0.034, 0.036]];
@@ -320,7 +332,7 @@ function hdRebuild(root, opt, q) {
     } else {
       const bare = cls === 'beastmaster' || cls === 'archer';
       HD.part(m, FR, { nu: NU, dens: DENS, bumps: foB, off: bare ? 0 : 0.008, paint: bare ? skinP() : hdPaint(out) });
-      if (cls === 'fighter' || arm.body >= 2) {
+      if (cls === 'fighter' || (arm.body >= 2 && !KIT)) {
         const pc = (arm.body ?? 1) >= 2 ? metalT(arm.body ?? 2) : leather; m.mat((arm.body ?? 1) >= 2 ? 10 : 0);
         HD.part(m, FR, { nu: NU, dens: DENS, y0: -0.04, y1: -0.28, bumps: foB.map(b => ({ ...b, amt: b.amt * 0.5 })), off: 0.018, paint: hdPaint(pc, { noise: 0.03, fn: (pt, u, v, c) => (v < 0.1 || v > 0.9) ? HD.sh(c, 1.25) : c }) }); m.mat(0);
       } else if (cls === 'archer') {
@@ -335,16 +347,17 @@ function hdRebuild(root, opt, q) {
         m.mat(9); for (let k = 0; k < 3; k++) { const p = bb(s * 1.57 + (k - 1) * 0.35, -0.04).p; HD.tube(m, [p, [p[0] + s * 0.02, p[1] + 0.03, p[2]], [p[0] + s * 0.035, p[1] + 0.06, p[2]]], [0.012, 0.008, 0], bone, 5); } m.mat(0);
       }
     }
-    const handC = cls === 'fighter' ? HD.sh(leatherD, 1.1) : skin, nail = HD.mix(skin, [1, 0.85, 0.85], 0.4);
+    if (KIT && KIT.fore) { KIT.fore(m, { FR, out, acc, q, root }, s); if (arm.body >= 2) { const pc = metalT(arm.body); m.mat(10); HD.surf(m, HD.evalr(FR, { off: robe ? 0.012 : 0.03 }), { nu: 14, nv: 8, th0: s * 1.57 - 1.1, th1: s * 1.57 + 1.1, y0: -0.07, y1: -0.25, paint: hdPaint(pc, { noise: 0.04, hi: 1.5, fn: (pt, u, v, c) => v < 0.1 || v > 0.9 || u < 0.08 || u > 0.92 ? HD.sh(c, 1.25) : c }) }); m.mat(0); } }
+    const handC = cls === 'fighter' ? HD.sh(leatherD, 1.1) : KIT && KIT.handC || skin, nail = HD.mix(skin, [1, 0.85, 0.85], 0.4);
     HD.part(m, [[-0.3, 0.044, 0.03, 0.026], [-0.35, 0.052, 0.032, 0.026], [-0.4, 0.05, 0.03, 0.024, 0, 0.004]], { nu: 18, dens: 120, capB: true, paint: hdPaint(handC, { noise: 0.04 }) });
     for (let f = 0; f < 4; f++) {
       const fx = (f - 1.5) * 0.024 * -s, len = [0.034, 0.038, 0.036, 0.03][f], r = 0.0115 - f * 0.0008, p0 = [fx, -0.4, 0.012];
       const a1 = 0.7, a2 = 1.9, a3 = 2.9, p1 = [fx, p0[1] - Math.cos(a1) * len, p0[2] + Math.sin(a1) * len], p2 = [fx, p1[1] - Math.cos(a2) * len * 0.8, p1[2] + Math.sin(a2) * len * 0.8], p3 = [fx, p2[1] - Math.cos(a3) * len * 0.6, p2[2] + Math.sin(a3) * len * 0.6];
       HD.tube(m, [p0, p1, p2, p3], [r, r * 0.95, r * 0.88, r * 0.75], cls === 'fighter' ? [handC, handC, skin, skin] : handC, 6);
       m.sphere(p1[0], p1[1], p1[2], r * 1.05, r * 1.05, r * 1.05, 6, HD.sh(handC, 0.95));
-      if (cls !== 'fighter') m.sphere(p3[0], p3[1] + 0.004, p3[2] - 0.003, r * 0.7, r * 0.5, r * 0.6, 5, nail);
+      if (handC === skin) m.sphere(p3[0], p3[1] + 0.004, p3[2] - 0.003, r * 0.7, r * 0.5, r * 0.6, 5, nail);
     }
-    HD.tube(m, [[-s * 0.04, -0.34, 0.02], [-s * 0.05, -0.38, 0.05], [-s * 0.035, -0.41, 0.07]], [0.014, 0.012, 0.01], cls === 'fighter' ? handC : skin, 6);
+    HD.tube(m, [[-s * 0.04, -0.34, 0.02], [-s * 0.05, -0.38, 0.05], [-s * 0.035, -0.41, 0.07]], [0.014, 0.012, 0.01], handC, 6);
     if (cls === 'fighter') { m.mat(arm.body >= 2 ? 10 : 0); HD.part(m, [[-0.27, 0.06, 0.05, 0.05], [-0.33, 0.07, 0.06, 0.06]], { nu: 18, dens: 60, off: 0.006, paint: hdPaint(arm.body >= 2 ? metalT(arm.body) : leatherD) }); m.mat(0); }
     swap(fore, m);
   }
@@ -519,6 +532,7 @@ function hdHead(root, opt, q, C) {
       for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.17, 0.44, -0.01, 0, 0, s * -0.2, sz, sz, sz * 0.55)); m.cyl(0, 0, 0, 0.11, 0, 0.26, 12, hair, true); m.cyl(0, 0.01, 0.05, 0.065, 0, 0.18, 10, r.ears === 'fox' ? [1, 1, 1] : inner); m.setM(null);
         for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; HD.tube(m, HD.path([s * 0.17 + Math.cos(a) * 0.08 * sz, 0.46, -0.01 + Math.sin(a) * 0.04], [s * 0.1, 1, 0.05], 0.08 * sz, 3, 0.2), t => 0.012 * (1 - t), hair, 3, 1, false); } } }
     if (r.ears === 'rabbit') for (const s of [-1, 1]) { m.setM(M4.trs(s * 0.11, 0.46, -0.02, -0.18, 0, s * -0.15, 1, 1, 1)); m.sphere(0, 0.3, 0, 0.065, 0.32, 0.035, 14, hair); m.sphere(0, 0.3, 0.02, 0.035, 0.25, 0.012, 12, inner); m.setM(null); } }
+  if (!opt.town && typeof CLASS_KIT !== 'undefined' && CLASS_KIT[cls] && CLASS_KIT[cls].head) CLASS_KIT[cls].head(m, { HRg, faceB, NU, helmet, out, acc, skin, hair });
   if (opt.town && typeof townHead === 'function') townHead(m, opt, HRg, eyes, { NU, hair, fem });
   swap(head.children[3], m);
   if (root.parts.pony && !helmet) {

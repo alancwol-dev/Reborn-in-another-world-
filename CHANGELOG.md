@@ -2,6 +2,21 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.21 — 2 January 2027
+
+### Added
+- **Four new classes.** Each has its own outfit, weapons, 31 skills plus chain follow-ups, skill tree, talents, two level-70 prestige classes, a nine-chapter story, a signature emote and an Eclipse armour line from Ignis. Six of the skills are ultimates.
+  - **Alchemist:** throws flasks, floods the ground with gas and oil, and builds clockwork turrets and a golem. Fire sets gas clouds off in a big explosion. Potions heal Alchemists 50% more.
+  - **Shadowblade:** a cursed katana, blinks that land behind the enemy, shadow clones that copy your attacks, and life stealing. Hits harder when badly hurt.
+  - **Assassin:** twin daggers, thrown knives, venom and stealth. Strike from behind or from hiding for bonus damage, build combo points with every hit and spend them on finishers.
+  - **Chronomancer:** slows and stops enemies, rewinds wounds, and repeats the last attack spell for free. Every spell shortens the other cooldowns.
+- **12 new weapon types:** Flask Bandolier, Hand Cannon, Injector, Great Wrench, Cursed Nodachi, Kusarigama, Twin Daggers, Shuriken, Hidden Blades, Hourglass, Pendulum and Minute Hand.
+- **Stealth works in co-op:** other players' monsters lose sight of a hidden Assassin too.
+- **New logo and icon** with a medallion for all nine classes.
+
+### Changed
+- Skill books, dungeon tomes and Ignis's shop now cover all nine classes.
+
 ## v1.20 — 1 January 2027
 
 ### Added

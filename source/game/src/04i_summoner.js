@@ -7,13 +7,14 @@ const summons = () => G.ents.filter(e => e.summon && !e.dead);
 function spawnSummon(type, sk, lv, i, n) {
   const M = MONSTERS[type], st = monStats(type, P.lv, false), ps = pStats(), k = 1 + (lv - 1) * 0.1;
   const wb = P.eq.weapon && P.eq.weapon.wtype === 'talisman' ? 1.1 : 1;
-  const a = P.rot + Math.PI + (i - (n - 1) / 2) * 0.7, x = P.x + Math.sin(a) * 2.2, z = P.z + Math.cos(a) * 2.2;
+  const fixed = !M.spd, fa = Math.atan2(G.aim[0] - P.x, G.aim[2] - P.z), fd = clamp(Math.hypot(G.aim[0] - P.x, G.aim[2] - P.z), 2, 8); // turrets go where you point
+  const a = P.rot + Math.PI + (i - (n - 1) / 2) * 0.7, off = (i - (n - 1) / 2) * 2, [x, z] = resolveCollision(...(fixed ? [P.x + Math.sin(fa) * fd + Math.cos(fa) * off, P.z + Math.cos(fa) * fd - Math.sin(fa) * off] : [P.x + Math.sin(a) * 2.2, P.z + Math.cos(a) * 2.2]), 0.4);
   const hp = Math.round(st.maxHp * (sk.hpMul || 1) * (1 + ps.int * 0.015) * k);
   const e = {
     kind: 'mon', type, element: null, lv: P.lv, name: M.name, team: 'ally', summon: sk, pet: { skills: [], faint: 0, summon: true, name: M.name, lv: P.lv, type },
     hp, maxHp: hp, atk: st.atk * sk.pow * (1 + ps.int * 0.02) * k, def: st.def * (1 + (sk.hpMul || 1) * 0.2), xp: 0, spd: M.spd * 1.15, r: M.size * 0.55,
     x, z, y: groundY(x, z), rot: P.rot, target: null, atkCd: 0.6, skillCds: {}, status: {}, phase: Math.random() * 6, walk: 0, attackT: 0, flash: 0,
-    model: buildEnemyModel(type, null, 0, { seed: (Math.random() * 1e6) | 0 }), buffs: [], faint: 0, life: (sk.dur + lv) * wb, maxLife: (sk.dur + lv) * wb, healT: 1, tauntT: 0,
+    model: buildEnemyModel(type, null, 0, { seed: type === 'shadow_clone' ? 1 : (Math.random() * 1e6) | 0 }), buffs: [], faint: 0, life: (sk.dur + lv) * wb, maxLife: (sk.dur + lv) * wb, healT: 1, tauntT: 0,
   };
   G.ents.push(e);
   emit(x, e.y + 0.8, z, 36, M.emis ? M.emis.map(v => Math.min(1, v * 2 + 0.3)) : [0.7, 0.6, 1], { speed: 3, up: 4, life: 1, size: 0.25 });

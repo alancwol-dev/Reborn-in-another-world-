@@ -5,7 +5,7 @@ const compData = () => P.companions || (P.companions = []);
 const COMP_MOODS = [[0, 'Shy', '🫣'], [25, 'Friendly', '🙂'], [50, 'Happy', '😊'], [75, 'Devoted', '🥰'], [100, 'Best Friends', '💖']];
 const compMood = pd => { let m = COMP_MOODS[0]; for (const x of COMP_MOODS) if (pd.love >= x[0]) m = x; return m; };
 // base fetch range depends on your class: ranged fighters stand further from the action, so their pets roam wider
-const CLASS_FETCH = { fighter: 9, beastmaster: 11, mage: 13, summoner: 13, archer: 15 };
+const CLASS_FETCH = { fighter: 9, beastmaster: 11, mage: 13, summoner: 13, archer: 15, alchemist: 13, chronomancer: 13, shadowblade: 10, assassin: 11 };
 const compFetchRange = pd => (CLASS_FETCH[P.cls] || 10) + (COMPANIONS[pd.kind].range || 0) * 2 + (pd.love >= 50 ? 2 : 0) + (pd.love >= 100 ? 2 : 0);
 const compGoldBonus = pd => (COMPANIONS[pd.kind].gold || 0) + (pd.love >= 75 ? 0.05 : 0);
 let PETC = null; const HOME_COMPS = []; let _homeKey = '';
