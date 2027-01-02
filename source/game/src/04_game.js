@@ -742,6 +742,7 @@ function writeIndex(ix) { try { localStorage.setItem(SAVE_INDEX, JSON.stringify(
 function locationName() {
   if (!P) return '';
   if (G.scene === 'house' && G.sceneCity === '__guild') return 'Guild Hall';
+  if (G.scene === 'house' && G.sceneCity === '__shop' && SHOPIN) return `${SHOP_TYPES[SHOPIN.type].name}, ${SHOPIN.city.name}`;
   if (G.scene === 'house') return 'Home in ' + (CITIES.find(c => c.id === G.sceneCity)?.name || '');
   if (G.scene === 'realm') return 'Pocket Realm';
   const c = insideCity(P.x, P.z, 2); return c ? c.name : BIOMES[biomeAt(P.x, P.z)].name;

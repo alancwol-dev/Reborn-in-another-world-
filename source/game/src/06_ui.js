@@ -109,7 +109,7 @@ const UI = {
     const hr = Math.floor(G.time), mn = Math.floor((G.time % 1) * 60);
     $('#clock').innerHTML = `${isNight(G.time) ? '🌙' : '☀️'} Day ${G.day} · ${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}`;
     const city = G.scene === 'world' ? insideCity(P.x, P.z, 2) : null;
-    $('#bname').textContent = G.scene === 'house' ? (G.sceneCity === '__guild' ? 'Guild Hall' : 'Your Home') : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
+    $('#bname').textContent = G.scene === 'house' ? (G.sceneCity === '__guild' ? 'Guild Hall' : G.sceneCity === '__shop' && SHOPIN ? SHOP_TYPES[SHOPIN.type].name : 'Your Home') : G.scene === 'realm' ? 'Pocket Realm' : city ? city.name : G.dun ? `${G.dun.D.name} · B${G.dun.floor}F` : (BIOMES[G.biome] || BIOMES.plains).name;
     this.drawMinimap();
   },
   // ---------- minimap ----------
@@ -139,7 +139,7 @@ const UI = {
     const ctx = this.miniCtx, W = 200, k = this.mini.width / 200;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, W, W);
-    if (G.scene !== 'world') { ctx.fillStyle = '#1a1028'; ctx.fillRect(0, 0, W, W); ctx.fillStyle = '#b48aff'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.scene === 'realm' ? '🌌 Pocket Realm' : '🏡 Home', W / 2, W / 2); return; }
+    if (G.scene !== 'world') { ctx.fillStyle = '#1a1028'; ctx.fillRect(0, 0, W, W); ctx.fillStyle = '#b48aff'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.scene === 'realm' ? '🌌 Pocket Realm' : (G.sceneCity === '__shop' && SHOPIN ? SHOP_TYPES[SHOPIN.type].sign + ' ' + SHOP_TYPES[SHOPIN.type].name : '🏡 Home'), W / 2, W / 2); return; }
     if (G.dun && DUNM) { // dungeon floor map, revealed as you explore
       const D = G.dun.D, F = DUNM.F, sc = 2.2, cx = (P.x - D.ox) * sc, cz = (P.z - D.oz) * sc, cell = DCS * sc;
       ctx.save(); ctx.beginPath(); ctx.arc(W / 2, W / 2, W / 2 - 2, 0, 7); ctx.clip(); ctx.fillStyle = '#0c0a10'; ctx.fillRect(0, 0, W, W);
@@ -170,12 +170,7 @@ const UI = {
       const CR = c.R || CITY_R;
       if (a < -CR * ppu || a > W + CR * ppu || b < -CR * ppu || b > W + CR * ppu) continue;
       ctx.save(); ctx.translate(a, b); ctx.scale(ppu, ppu);
-      ctx.fillStyle = 'rgba(120,110,90,.55)'; ctx.beginPath(); ctx.arc(0, 0, CR, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = 5; for (const r of c.rings || [RING_R]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
-      ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = AVE_W * 2; for (const [ux, uz] of citySpokes(c)) { ctx.beginPath(); ctx.moveTo(0, 0); const L = ux && uz ? CR - 6 : CR + 6; ctx.lineTo(ux * L, uz * L); ctx.stroke(); }
-      ctx.fillStyle = '#c8c0b0'; ctx.beginPath(); ctx.arc(0, 0, c.plaza || PLAZA_R, 0, 7); ctx.fill();
-      for (const bd of cd.buildings) { ctx.save(); ctx.translate(bd.x - c.x, bd.z - c.z); ctx.rotate(-bd.rot); ctx.fillStyle = SHOP_TYPES[bd.type] ? '#' + SHOP_TYPES[bd.type].col.toString(16).padStart(6, '0') : '#8a5a44'; ctx.fillRect(-bd.w / 2, -bd.d / 2, bd.w, bd.d); ctx.restore(); }
-      ctx.strokeStyle = '#4a4440'; ctx.lineWidth = 2.2; for (let g = 0; g < 4; g++) { const a0 = g * Math.PI / 2 + 0.085, a1 = (g + 1) * Math.PI / 2 - 0.085; ctx.beginPath(); ctx.arc(0, 0, CR, a0, a1); ctx.stroke(); }
+      drawTownPlan(ctx, c, cd);
       ctx.restore();
       if (!insideCity(P.x, P.z, 6)) { ctx.fillStyle = '#ffd34a'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('🏰', a - 8, b + 5); }
     }

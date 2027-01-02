@@ -40,8 +40,8 @@ const fmtMS = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s 
 // where a located event happens: a dry spot 60m outside the city
 function evtSpot(E) {
   if (E._spot) return E._spot;
-  for (let k = 0; k < 16; k++) { const a = E.ang + k * 0.4, x = E.city.x + Math.cos(a) * 62, z = E.city.z + Math.sin(a) * 62; if (terrainHeight(x, z) > WATER_Y + 0.6) return (E._spot = [x, z]); }
-  return (E._spot = [E.city.x + 60, E.city.z]);
+  for (let k = 0; k < 16; k++) { const a = E.ang + k * 0.4, r = E.city.R + 46, x = E.city.x + Math.cos(a) * r, z = E.city.z + Math.sin(a) * r; if (terrainHeight(x, z) > WATER_Y + 0.6) return (E._spot = [x, z]); }
+  return (E._spot = [E.city.x + E.city.R + 46, E.city.z]);
 }
 // the event boss: a world boss record so it gets the boss bar, rewards and achievements
 const EVT_DRAGON = { id: 'evt_dragon', biome: 'event', type: 'drake', element: 'fire', name: 'Ashwing, Terror of the Skies', scale: 2.9, x: 0, z: 0, evt: true };

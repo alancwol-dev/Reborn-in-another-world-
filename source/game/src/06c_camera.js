@@ -45,7 +45,7 @@ function camBlocked(x, y, z) {
   if (G.scene === 'world') {
     if (y < groundY(x, z) + 0.3) return true;
     nearbyColliders(x, z, _camCols);
-    for (const o of _camCols) if (o.cam && y < groundY(o.x, o.z) + 7.5 && dist2(x, z, o.x, o.z) < (o.r + 0.25) ** 2) return true;
+    for (const o of _camCols) if (o.cam && y < groundY(o.x, o.z) + 7.5 && (o.w ? Math.abs(x - o.x) < o.w / 2 + 0.25 && Math.abs(z - o.z) < o.d / 2 + 0.25 : dist2(x, z, o.x, o.z) < (o.r + 0.25) ** 2)) return true;
     return false;
   }
   if (y < 0.3) return true;

@@ -43,12 +43,13 @@ const CHATS = [
 ];
 const T_REACT = { love: ['That is exactly what I needed to hear.', 'You understand me better than most.', 'Ha! Yes. Exactly that.'], ok: ['Hm. Perhaps you are right.', 'I will think about that.', 'Fair enough.'], bad: ['...I see. Never mind, then.', 'That is not quite how I would put it.', 'Let us talk about something else.'] };
 // ---------------- who is who (the same person every time, worked out from town and name) ----------------
+const folk = n => n.role !== 'merchant' && n.role !== 'guard';   // people with a life of their own
 const _persona = {};
 function persona(n) {
   const k = friendKey(n); if (_persona[k]) return _persona[k];
   const r = mulberry(townHash('soul:' + k)), pick = a => a[(r() * a.length) | 0], job = ROLE_JOB[n.role] || pick(JOBS), wants = Object.keys(WANTS).filter(i => ITEMS[i]);
   const p = { key: k, job, trait: pick(Object.keys(TRAITS)), hobby: pick(HOBBIES), past: pick(PASTS), dream: pick(DREAMS), tie: pick(TIES), want: pick(wants) };
-  const mates = G.npcs.filter(q => q.city === n.city && q !== n && q.role !== 'merchant'); p.friend = mates.length ? mates[(r() * mates.length) | 0] : null;
+  const mates = G.npcs.filter(q => q.city === n.city && q !== n && folk(q)); p.friend = mates.length ? mates[(r() * mates.length) | 0] : null;
   return (_persona[k] = p);
 }
 const knowOf = k => { P.know = P.know || {}; return P.know[k] || (P.know[k] = { t: {} }); };
@@ -83,7 +84,7 @@ const SECRETS = [
   { id: 'bell', title: 'The Bell Under the Hill', tell: 'When I was small I heard a bell ringing underground. Nobody believed me. Last week it rang again, and this time it rang my name.', steps: [['go', 'Listen at the hill', 'You put your ear to the earth. Ding. And then, quite clearly, claws.'], ['foe', 'Stop whatever is ringing it', 'golem', 'The Bellkeeper'], ['back', 'Return to {n}']], end: 'So it was real. All those years of being called a liar. It is such a small bell, is it not? Ring it when you are frightened. Somebody will believe you.' },
 ];
 function secretOf(n) { // who has something to hide: about two in five villagers, and half of the shopkeepers
-  if (!n || n.role === 'merchant') return null; const h0 = townHash('secret:' + friendKey(n)); if (h0 % 100 >= (n.role === 'villager' ? 42 : 50)) return null;
+  if (!n || !folk(n)) return null; const h0 = townHash('secret:' + friendKey(n)); if (h0 % 100 >= (n.role === 'villager' ? 42 : 50)) return null;
   const S = P.secrets = P.secrets || { on: [], done: {} }, k = friendKey(n); if (S.done[k]) return SECRETS.find(s => s.id === S.done[k]) || null;
   return SECRETS[(h0 >>> 8) % SECRETS.length];
 }
@@ -93,7 +94,7 @@ const npcByKey = k => G.npcs.find(n => friendKey(n) === k);
 const SECRET_HEARTS = 4;
 function secretSpot(c, seed, land) {
   const r = mulberry(seed); if (land) { const L = [...ENV.groves, ...ENV.oases, ...ENV.ravines].map(q => [q.x, q.z]); L.push(...STRUCTS.filter(s => ['ruins', 'tower', 'shrine', 'watchtower'].includes(s.type)).map(s => [s.x + s.r + 3, s.z])); if (L.length) return L[(r() * L.length) | 0]; }
-  for (let q = 0; q < 200; q++) { const a = r() * 6.283, d = (c.R || 60) + 35 + r() * 90, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (Math.abs(x) > WORLD_HALF - 40 || Math.abs(z) > WORLD_HALF - 40 || terrainHeight(x, z) < 0.6 || nearCity(x, z, CITY_R + 18) || structAt(x, z, 8)) continue; const rv = typeof riverAt === 'function' && riverAt(x, z); if (rv && rv.d < rv.w + 5) continue; return [Math.round(x), Math.round(z)]; }
+  for (let q = 0; q < 200; q++) { const a = r() * 6.283, d = (c.R || 60) + 35 + r() * 90, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d; if (Math.abs(x) > WORLD_HALF - 40 || Math.abs(z) > WORLD_HALF - 40 || terrainHeight(x, z) < 0.6 || nearTownSite(x, z, CITY_R + 18) || structAt(x, z, 8)) continue; const rv = typeof riverAt === 'function' && riverAt(x, z); if (rv && rv.d < rv.w + 5) continue; return [Math.round(x), Math.round(z)]; }
   return [c.x, c.z + (c.R || 60) + 30];
 }
 function secStep(q) { return SECRETS.find(s => s.id === q.id).steps[q.i]; }
@@ -106,7 +107,7 @@ function secPrepare(q) { // work out where the current step happens
 function secTarget(q) { const st = secStep(q), k = st[0]; if (q.x != null) return { x: q.x, z: q.z }; const n = npcByKey(k === 'meet' ? q.o : k === 'meet2' ? q.f : q.k); return n ? { x: n.x, z: n.z, n } : null; }
 function secTrack(q) { const t = secTarget(q); if (t) P.waypoint = { x: t.x, z: t.z, label: q.title, icon: '🤫' }; }
 function secStart(n) {
-  const S = secSt(), sec = secretOf(n), r = mulberry(townHash('who:' + friendKey(n))), p = persona(n), others = G.npcs.filter(o => o.city !== n.city && o.role !== 'merchant');
+  const S = secSt(), sec = secretOf(n), r = mulberry(townHash('who:' + friendKey(n))), p = persona(n), others = G.npcs.filter(o => o.city !== n.city && folk(o));
   const q = { id: sec.id, title: sec.title, k: friendKey(n), n: n.name, i: 0, f: p.friend ? friendKey(p.friend) : null, o: friendKey(others[(r() * others.length) | 0]) }; S.on.push(q); secPrepare(q);
   UI.toast(`🤫 Secret quest: ${q.title}`, '#ffb0e0'); UI.msg(`🤫 ${secFill(q, secStep(q)[1])}. It is marked with 🤫 on your minimap.`, '#ffb0e0'); AUDIO.sfx('ach', 0.6);
 }
@@ -165,7 +166,7 @@ UI.knowPanel = function (n) {
   const sec = secretOf(n), done = secSt().done[p.key];
   if (hh < SECRET_HEARTS) ch.push([`🔒 "You can trust me." (needs ${SECRET_HEARTS} hearts)`, () => UI.msg(`${n.name} looks away. Not yet.`, '#ff9ac8'), 'off']);
   else if (done) ch.push(['🤫 "How are you, since then?"', () => this.sayPanel(n, '"Better. Truly. Because of you."', [back])]);
-  else if (sec && !secActive(n)) ch.push(['🤫 "You can trust me. What is wrong?"', () => { const q0 = { k: p.key, n: n.name, f: p.friend ? friendKey(p.friend) : null, o: null }, r = mulberry(townHash('who:' + p.key)), others = G.npcs.filter(o => o.city !== n.city && o.role !== 'merchant'); q0.o = friendKey(others[(r() * others.length) | 0]); this.sayPanel(n, `"${secFill(q0, sec.tell)}"`, [['"I will do it."', () => { if (secSt().on.length >= 3) { UI.msg('You are already keeping three secrets. Finish one first.', '#ff9a9a'); return; } secStart(n); this.closeAll(); }, 'gold'], ['"I need time to think."', () => this.knowPanel(n)]], sec.title); }, 'gold']);
+  else if (sec && !secActive(n)) ch.push(['🤫 "You can trust me. What is wrong?"', () => { const q0 = { k: p.key, n: n.name, f: p.friend ? friendKey(p.friend) : null, o: null }, r = mulberry(townHash('who:' + p.key)), others = G.npcs.filter(o => o.city !== n.city && folk(o)); q0.o = friendKey(others[(r() * others.length) | 0]); this.sayPanel(n, `"${secFill(q0, sec.tell)}"`, [['"I will do it."', () => { if (secSt().on.length >= 3) { UI.msg('You are already keeping three secrets. Finish one first.', '#ff9a9a'); return; } secStart(n); this.closeAll(); }, 'gold'], ['"I need time to think."', () => this.knowPanel(n)]], sec.title); }, 'gold']);
   else if (!sec && !kn.t.trust) ch.push(['🤫 "You can trust me."', () => { kn.t.trust = 1; addFriend(n, 40); const hid = G.npcs.filter(o => o.city === n.city && o !== n && secretOf(o) && !secSt().done[friendKey(o)]), w = hid[townHash(p.key) % Math.max(1, hid.length)]; this.sayPanel(n, w ? `"I know. I have no troubles of my own, thank the stars. But keep an eye on ${w.name}. Something is weighing on them, and they will not tell me what."` : '"I know. And I have no troubles worth the name. That is partly your doing."', [back]); }]);
   ch.push(['← Back', () => this.talk(n)]);
   this.sayPanel(n, hh >= 3 ? '"Ask me anything. Well. Nearly anything."' : hh >= 1 ? '"What would you like to know?"' : '"You want to know about me? That is new."', ch, `Getting to know ${n.name}`);
@@ -174,9 +175,9 @@ UI.knowPanel = function (n) {
   const _talk = UI.talk;
   UI.talk = function (n) {
     _talk.call(this, n); const dlg = this.modal.querySelector('.dialog'), acts = dlg && dlg.querySelector('.acts'); if (!acts || !n.city) return;
-    const sp = dlg.querySelector('.speaker'); if (sp && n.role !== 'merchant') sp.innerHTML = `${RACES[n.race].name !== 'Human' ? RACES[n.race].name + ' · ' : ''}${this.personLine(n)}`;
+    const sp = dlg.querySelector('.speaker'); if (sp && folk(n)) sp.innerHTML = `${RACES[n.race].name !== 'Human' ? RACES[n.race].name + ' · ' : ''}${this.personLine(n)}`;
     const g = Math.random() < 0.75 ? townGreeting(n) : null, ln = dlg.querySelector('.line'); if (g && ln) ln.textContent = g;
-    if (n.role === 'merchant') return;
+    if (!folk(n)) return;
     acts.insertBefore(this.btn('💬 Get to know', () => this.knowPanel(n)), acts.lastChild);
     const k = friendKey(n);
     for (const q of secSt().on.slice()) { const st = secStep(q), s = st[0];
@@ -186,7 +187,7 @@ UI.knowPanel = function (n) {
     }
   };
   // the gift they told you about counts as loved
-  const _gp = UI.giftPanel; UI.giftPanel = function (n) { const p = n.city && n.role !== 'merchant' ? persona(n) : null, L = GIFT_LIKES[n.role] || GIFT_LIKES.villager; let add = false; if (p && knowOf(p.key).t.want && !L.includes(p.want)) { L.push(p.want); add = true; } const r = _gp.apply(this, arguments); if (add) L.splice(L.indexOf(p.want), 1); return r; };
+  const _gp = UI.giftPanel; UI.giftPanel = function (n) { const p = n.city && folk(n) ? persona(n) : null, L = GIFT_LIKES[n.role] || GIFT_LIKES.villager; let add = false; if (p && knowOf(p.key).t.want && !L.includes(p.want)) { L.push(p.want); add = true; } const r = _gp.apply(this, arguments); if (add) L.splice(L.indexOf(p.want), 1); return r; };
   const _qt = UI.questsTab;
   UI.questsTab = function () {
     const d = _qt.apply(this, arguments), S = secSt(), top = h('div', 'list'); top.appendChild(h('h4', '', '🤫 Secret quests'));
@@ -196,7 +197,7 @@ UI.knowPanel = function (n) {
     top.appendChild(this.btn('👥 People I know', () => this.peoplePanel())); d.insertBefore(top, d.firstChild); return d;
   };
   UI.peoplePanel = function () {
-    const d = h('div', 'list'), L = G.npcs.filter(n => n.role !== 'merchant' && friendPts(n) > 0).sort((a, b) => friendPts(b) - friendPts(a));
+    const d = h('div', 'list'), L = G.npcs.filter(n => folk(n) && friendPts(n) > 0).sort((a, b) => friendPts(b) - friendPts(a));
     if (!L.length) d.appendChild(h('p', '', 'Nobody yet. Say hello to someone in town.'));
     for (const n of L.slice(0, 60)) { const p = persona(n), kn = knowOf(p.key).t, facts = [kn.tie && p.friend ? `Close to ${p.friend.name}` : '', kn.dream ? `Dreams ${p.dream}` : '', kn.hobby ? `Spends evenings ${p.hobby}` : ''].filter(Boolean); const row = h('div', 'row', `<span class="big">${kn.job || n.role !== 'villager' ? p.job[1] : '🙂'}</span><div><b>${esc(n.name)}</b><small>${n.city.name} · ${this.personLine(n)}</small><small>${heartsHTML(friendHearts(n))}</small>${facts.length ? `<small>${esc(facts.join(' · '))}</small>` : ''}</div>`); row.appendChild(this.btn('📍 Find', () => setWaypoint(n.x, n.z, n.name, '🙂'), 'small')); d.appendChild(row); }
     this.open('👥 People I know', d, { pause: true, id: 'people' });

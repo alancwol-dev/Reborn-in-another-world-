@@ -239,8 +239,7 @@ function eventsTick(dt) {
 function merchantSetup() {
   G.npcs = G.npcs.filter(n => n.role !== 'merchant');
   if (!evNow('merchant')) return;
-  const c = CITIES[Math.floor(((G.day || 1) - 1) / 7) % CITIES.length], a = 0.4;
-  const x = c.x + Math.cos(a) * (c.plaza - 4), z = c.z + Math.sin(a) * (c.plaza - 4);
+  const c = CITIES[Math.floor(((G.day || 1) - 1) / 7) % CITIES.length], [x, z] = c.mer;
   G.npcs.push({ kind: 'npc', role: 'merchant', city: c, name: 'Zahir', race: 'fox', x, z, rot: Math.PI, homeX: x, homeZ: z, wx: x, wz: z, wanderT: 99, phase: 0, walk: 0, model: null, r: 0.4,
     look: { skin: 0xd8a878, hair: 0xe08a3a, hairStyle: 0, fem: false, race: 'fox', outfit: 0x6a3aa0, accent: 0xd8b04a, hat: 'hood', role: 'merchant', eye: 0xd0a030 } });
   UI.msg(`🐪 A Travelling Merchant has set up shop in ${c.name} today!`, '#c8a0ff');
@@ -270,7 +269,7 @@ function digTreasure(m) {
 // ---------------- waystones (fast travel) ----------------
 let _wsMesh = null, _wsList = null;
 function waystones() {
-  if (!_wsList) { _wsList = CITIES.map(c => ({ id: 'w_' + c.id, name: c.name, icon: '🏰', x: c.x, z: c.z + c.plaza + 3 })); for (const w of _wsList) addStatic({ x: w.x, z: w.z, r: 0.8 }); }
+  if (!_wsList) { _wsList = CITIES.map(c => ({ id: 'w_' + c.id, name: c.name, icon: '🏰', x: c.way[0], z: c.way[1] })); for (const w of _wsList) addStatic({ x: w.x, z: w.z, r: 0.8 }); }
   const out = _wsList.slice();
   for (const s of STRUCTS) if (s.type === 'dungeon' && s.door) { if (!s._ws) { s._ws = { id: 'w_' + s.id, name: dunInfo(s).name, icon: '🕳️', x: s.door.ox + 3, z: s.door.oz }; addStatic({ x: s._ws.x, z: s._ws.z, r: 0.8 }); } out.push(s._ws); }
   return out;

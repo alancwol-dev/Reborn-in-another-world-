@@ -18,7 +18,7 @@ function envRoute(from, to) {
     if (x * x + z * z < 90 * 90) c = 1e6;
     else if (CITIES.some(cc => dist2(x, z, cc.x, cc.z) < ((cc.R || CITY_R) + 34) ** 2)) c = 1e6;
     else if (structAt(x, z, 18)) c = 1e6;
-    else { const h = rawHeight(x, z); c = 1 + Math.max(0, h) * 0.35 + (roadDist(x, z) < 8 ? 25 : 0); const b = biomeAt(x, z); if (b === 'desert' || b === 'volcanic' || b === 'badlands') c += 6; if (h < -0.5) c = 0.4; }
+    else { const h = rawHeight(x, z); c = 1 + Math.max(0, h) * 0.35 + (roadDist0(x, z) < 8 ? 25 : 0); const b = biomeAt(x, z); if (b === 'desert' || b === 'volcanic' || b === 'badlands') c += 6; if (h < -0.5) c = 0.4; }
     return cost[id] = c;
   };
   const gi = p => [clamp(Math.round((p[0] - H0) / G), 0, N - 1), clamp(Math.round((p[1] - H0) / G), 0, N - 1)];
@@ -89,7 +89,7 @@ function envHeight(x, z, h, w) {
   // chilly peaks rising out of the tundra, kept clear of towns, roads and sites
   if ((w.snow || 0) > 0.45) {
     let k = smooth01(((w.snow || 0) - 0.45) / 0.35);
-    if (k > 0) { const rd = roadDist(x, z); k *= smooth01((rd - 22) / 30); }
+    if (k > 0) { const rd = roadDist0(x, z); k *= smooth01((rd - 22) / 30); }
     if (k > 0 && CITIES.some(c => dist2(x, z, c.x, c.z) < ((c.R || CITY_R) + 70) ** 2)) k = 0;
     if (k > 0 && structAt(x, z, 30)) k *= structAt(x, z, 12) ? 0 : 0.35;
     if (k > 0) { const rr = 1 - Math.abs(fbm(x * 0.011, z * 0.011, 4, 404) * 2 - 1); out += rr * rr * rr * 30 * k; }
@@ -114,14 +114,14 @@ function envFind(n, test, seed, minGap = 120) {
     envAddRiver('Amberflow', [60, -330], [590, -60], 2.0, 4.6);
     envAddRiver('Mossbrook', [-470, 250], [-300, 590], 2.0, 4.4);
     envAddRiver('Reedwater', [150, 200], [250, 590], 2.0, 4.8);
-    ENV.oases = envFind(5, (x, z) => { const w = biomeWeights(x, z); if ((w.desert || 0) < 0.6 || structAt(x, z, 20) || roadDist(x, z) < 14) return null; return { x, z, r: 9 }; }, 515, 110);
+    ENV.oases = envFind(5, (x, z) => { const w = biomeWeights(x, z); if ((w.desert || 0) < 0.6 || structAt(x, z, 20) || roadDist0(x, z) < 14) return null; return { x, z, r: 9 }; }, 515, 110);
     ENV.ravines = envFind(4, (x, z, rnd) => {
-      const w = biomeWeights(x, z); if ((w.snow || 0) < 0.62 || structAt(x, z, 40) || roadDist(x, z) < 32) return null;
+      const w = biomeWeights(x, z); if ((w.snow || 0) < 0.62 || structAt(x, z, 40) || roadDist0(x, z) < 32) return null;
       const a = rnd() * 3.14, L = 70 + rnd() * 30, A = [x - Math.cos(a) * L / 2, z - Math.sin(a) * L / 2], B = [x + Math.cos(a) * L / 2, z + Math.sin(a) * L / 2];
-      for (const p of [A, B]) { if (structAt(p[0], p[1], 22) || roadDist(p[0], p[1]) < 22 || (biomeWeights(p[0], p[1]).snow || 0) < 0.45) return null; }
+      for (const p of [A, B]) { if (structAt(p[0], p[1], 22) || roadDist0(p[0], p[1]) < 22 || (biomeWeights(p[0], p[1]).snow || 0) < 0.45) return null; }
       return { x, z, a: A, b: B, L2: L * L, fw: 2.6, ww: 4.5, depth: 11 };
     }, 616, 120);
-    ENV.groves = envFind(4, (x, z) => { const w = biomeWeights(x, z); if ((w.forest || 0) + (w.jungle || 0) + (w.swamp || 0) * 0.6 < 0.6 || structAt(x, z, 20) || roadDist(x, z) < 20) return null; const r = riverAt(x, z); if (r && r.d < 22) return null; let R = 30; for (const s of STRUCTS) { const d = Math.sqrt(dist2(x, z, s.x, s.z)) - s.r - 4; if (d < R) R = d; } if (R < 18) return null; return { x, z, r: R }; }, 717, 130);
+    ENV.groves = envFind(4, (x, z) => { const w = biomeWeights(x, z); if ((w.forest || 0) + (w.jungle || 0) + (w.swamp || 0) * 0.6 < 0.6 || structAt(x, z, 20) || roadDist0(x, z) < 20) return null; const r = riverAt(x, z); if (r && r.d < 22) return null; let R = 30; for (const s of STRUCTS) { const d = Math.sqrt(dist2(x, z, s.x, s.z)) - s.r - 4; if (d < R) R = d; } if (R < 18) return null; return { x, z, r: R }; }, 717, 130);
   } catch (e) { console.warn('env setup', e); }
   ENV_ON = true;
   // the spider caves at the heart of each grove are dungeons of their own

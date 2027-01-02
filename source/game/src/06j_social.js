@@ -72,7 +72,8 @@ UI.arenaPanel = function (city) {
 };
 function startArena(city) {
   const cd = G.cityData.find(c => c.city.id === 'stonepeak'), b = cd && cd.buildings.find(q => q.type === 'arena');
-  const ret = b ? [b.door[0], b.door[1]] : [city.x, city.z + 10];
+  const ret = b ? b.out.slice() : [city.x, city.z + 10];
+  if (typeof inShop === 'function' && inShop()) leaveScene();
   dismount();
   const D = { idx: 90, id: 'arena', theme: 'tomb', name: 'Stonepeak Coliseum', baseLv: 1, ox: DUN_X0 + 90 * 300, oz: DUN_Z0, arena: true };
   G.dun = { D, s: null, ret, arena: { wave: 0, t: 0, cleared: true, tokens: 0, started: false } };

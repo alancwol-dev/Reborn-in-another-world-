@@ -55,7 +55,7 @@ function compTick(dt) {
     c.y = sceneGround(c.x, c.z);
   }
   // companions waiting at home: sleep in pet beds, play, wander
-  if (G.scene === 'house' || G.scene === 'realm') {
+  if ((G.scene === 'house' && G.sceneCity !== '__shop') || G.scene === 'realm') {
     const hd = homeData(), key = G.scene + (G.sceneCity || '') + compData().filter(p => !p.out).map(p => p.id).join(',') + (hd ? hd.items.length : 0);
     if (key !== _homeKey) {
       _homeKey = key; HOME_COMPS.length = 0;

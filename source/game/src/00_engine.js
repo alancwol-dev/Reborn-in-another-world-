@@ -706,7 +706,7 @@ void main(){
     float cloud = smoothstep(0.42, 0.75, c1*0.7 + c2*0.35) * uCloud * smoothstep(0.0, 0.18, y);
     vec3 lit = mix(uHorizon*1.1, uSunC*0.9 + uZenith*0.5, clamp(dot(d, uSunD)*0.5+0.6, 0.0, 1.0));
     lit = mix(lit, vec3(0.04, 0.05, 0.08) + uZenith*0.6, uNightF*0.85);
-    col = mix(col, lit * (0.85 + c2*0.3), cloud * 0.9);
+    col = mix(col, lit * (0.85 + c2*0.3), min(cloud * 0.9, 0.985));
   }
   o = vec4(col, 1.0);
 }`);

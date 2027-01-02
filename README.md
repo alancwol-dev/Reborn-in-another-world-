@@ -8,7 +8,7 @@ An isekai action RPG that runs in your web browser — nine classes, a large ope
 - **📚 Wiki:** https://alancwol-dev.github.io/Reborn-in-another-world-/
 - **What's new:** [CHANGELOG.md](CHANGELOG.md)
 
-Current version: **v1.21**
+Current version: **v1.22**
 
 ## Saves
 

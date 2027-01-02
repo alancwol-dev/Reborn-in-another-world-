@@ -2,6 +2,30 @@
 
 All notable changes to **Reborn in Another World**. The version number is shown on the game's title screen.
 
+## v1.22 — 2 January 2027
+
+### Added
+- **Towns rebuilt from the ground up.** All four are now walled rectangles with a grid of cobbled streets, a market square, and a landmark at the head of the main street: a clock-tower hall in Elderwood, a palace in Sunreach, a longhouse in Frosthollow and a castle keep in Stonepeak.
+- **One gate per town,** with towers, torches and named guards. Ask a guard for directions and they show you the town map. Roads now skirt the walls to reach it.
+- **Houses that differ.** Sixteen house shapes, from crooked three-storey townhouses to domed desert homes, arranged so next-door neighbours never share a shape. Every trade has its own shopfront.
+- **Walk into the shops.** Open any shop door and find the keeper behind a counter, in a room fitted out for the trade:
+  - Smiths have a working furnace and anvil, with arms and armour on display.
+  - Potion shops have a bubbling green cauldron, racks of vials and a brewing table you can use.
+  - Pet shops and stables show live animals you can buy.
+  - The inn, tavern, guild, library, carpenter, general store, estate office and Coliseum each have their own interior, most with customers to talk to.
+- **Shop together:** party members can stand in the same shop.
+- **More life in the streets:** vegetable gardens, washing lines, hay carts, wells and five kinds of market stall.
+
+### Changed
+- Town maps and the minimap show the new streets and walls.
+- Trees and wildlife now come right up to the town walls.
+- Older saves work as before. Every townsperson, friendship, house and quest is kept. If you saved where a building now stands, you wake up on the nearest street.
+
+### Fixed
+- Public events could start inside a town's walls. They now start outside.
+- Heavy cloud could turn the sun into a strange glowing blob.
+- A fast dash could slide you along the inside of a solid wall.
+
 ## v1.21 — 2 January 2027
 
 ### Added

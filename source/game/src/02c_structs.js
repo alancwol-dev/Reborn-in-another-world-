@@ -40,8 +40,8 @@ function genStructs() {
   const ok = (x, z, r, minGap = 40, maxH = 19, slope = 5) => {
     if (Math.abs(x) > WORLD_HALF - 40 || Math.abs(z) > WORLD_HALF - 40) return false;
     if (x * x + z * z < 105 * 105) return false;
-    if (nearCity(x, z, CITY_R + 30 + r)) return false;
-    if (roadDist(x, z) < r + 6) return false;
+    if (nearTownSite(x, z, CITY_R + 30 + r)) return false;
+    if (roadDist0(x, z) < r + 6) return false;
     const h = rawHeight(x, z); if (h < 1.2 || h > maxH) return false;
     for (const dx of [-r, r]) for (const dz of [-r, r]) { const hh = rawHeight(x + dx, z + dz); if (hh < 0.8 || Math.abs(hh - h) > slope) return false; }
     for (const s of out) if (dist2(x, z, s.x, s.z) < (s.r + r + minGap) ** 2) return false;

@@ -109,7 +109,7 @@ const HOUSE_SIZES = [
   { w: 24, d: 20, name: 'Manor', cost: { marble: 30, enchanted_wood: 20 }, gold: 45000, creq: 4 },
   { w: 28, d: 24, name: 'Great hall', cost: { marble: 50, gold_ingot: 15, celestial_shard: 6 }, gold: 140000, creq: 5 },
 ];
-function applyHouseSize() { const hd = homeData(); if (G.scene !== 'house' || G.sceneCity === '__guild' || !hd) return; const z = HOUSE_SIZES[clamp(hd.size | 0, 0, HOUSE_SIZES.length - 1)]; ROOM.w = z.w; ROOM.d = z.d; }
+function applyHouseSize() { const hd = homeData(); if (G.scene !== 'house' || G.sceneCity === '__guild' || G.sceneCity === '__shop' || !hd) return; const z = HOUSE_SIZES[clamp(hd.size | 0, 0, HOUSE_SIZES.length - 1)]; ROOM.w = z.w; ROOM.d = z.d; }
 function extendHouse() {
   const hd = homeData(), a = HOUSE_SIZES[hd.size | 0], b = HOUSE_SIZES[(hd.size | 0) + 1]; if (!b) return false;
   if (comfortTier() < b.creq) { UI.msg(`Reach ${COMFORT_LEVELS[b.creq].name} comfort first.`, '#ff9a9a'); return false; }

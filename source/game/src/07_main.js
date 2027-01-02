@@ -116,7 +116,7 @@ function startFromSave(s) {
   P = s.P; _equipUid = Math.max(s.uid || 1, 1000); P.difficulty = P.difficulty || 'normal'; P.playtime = P.playtime || 0; G.time = s.time; G.day = s.day; Object.assign(forageState, s.forage || {});
   P.status = {}; P.buffs = P.buffs || []; P.cds = {}; P.dash = null; P.invuln = 0; P.atkCd = 0; P.attackT = 0; P.phase = 0; P.walk = 0; P.combatT = 0;
   P.storage = P.storage || []; P.furnInv = P.furnInv || {}; P.houses = P.houses || {};
-  if (P.worldV !== WORLD_V) migrateWorld();
+  if (P.worldV !== WORLD_V) migrateWorld(); townUnstick();
   P.y = groundY(P.x, P.z);
   for (let i = 0; i < 12; i++) updateChunks(P.x, P.z, 3, 4);
   makePlayerModel(); G.started = true; UI.buildHUD(); refreshPets();
@@ -184,7 +184,7 @@ function findInteract() {
   if (G.scene === 'world' && G.dun) return dunInteract();
   if (G.scene === 'world') {
     let best = null, bd = 2.8 * 2.8;
-    for (const n of G.npcs) { const d = dist2(n.x, n.z, P.x, P.z); if (d < bd) { bd = d; best = { type: 'npc', n, label: `Talk to ${n.name}${n.role !== 'villager' ? ' (' + SHOP_TYPES[n.role].name + ')' : ''}` }; } }
+    for (const n of G.npcs) { if (n.indoor) continue; const d = dist2(n.x, n.z, P.x, P.z); if (d < bd) { bd = d; best = { type: 'npc', n, label: `Talk to ${n.name}${n.role !== 'villager' ? ' (' + SHOP_TYPES[n.role].name + ')' : ''}` }; } }
     for (const cd of G.cityData) for (const b of cd.buildings) if (b.type === 'house') { const d = dist2(b.door[0], b.door[1], P.x, P.z); if (d < 3.2 * 3.2 && d < bd + 2) { bd = d; best = { type: 'house', city: cd.city, label: P.houses[cd.city.id] ? `Enter your house` : `House for sale (${cd.city.housePrice}g) — visit the Estate Office` }; } }
     for (const s of STRUCTS) {
       if (!s.built || dist2(s.x, s.z, P.x, P.z) > (s.r + 4) ** 2) continue;
@@ -264,9 +264,10 @@ function drawLabels() {
         show(e.x, e.y + 1.4 + e.r * 1.6 + (MONSTERS[e.type].fly ? 1 : 0), e.z, `<span style="color:${col}">${e.element ? EL[e.element].icon : ''}Lv${e.lv} ${esc(e.name)}</span>${eliteBadge(e)}<div class="lbar ${e.team}${e.elite ? ' el' + e.elite : ''}"><div style="width:${hpw}%"></div></div>`, 'mon');
       }
       for (const k in NET.remote) { const q = NET.remote[k].proxy; if (!q || q.sc !== 'world' || q.dead) continue; const hpw = Math.round(clamp(q.hp / q.mhp, 0, 1) * 100); show(q.x, q.y + 2.6, q.z, `${xbN(q.name) ? xbB : ''}<span style="color:#8fd0ff">${typeof voiceIcon === 'function' ? voiceIcon(k) : ''}🌐 ${esc(q.name)} <small style="display:inline">Lv${q.lv}</small></span><div class="lbar ally"><div style="width:${hpw}%"></div></div>`, 'mon'); }
-      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? (nn.mark || '') + esc(nn.name) : `${nn.mark || ''}${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
+      for (const nn of G.npcs) { const d = dist2(nn.x, nn.z, P.x, P.z); if (d > 14 * 14) continue; if (nn.indoor) { show(nn.x, 3.2 + (nn.y || groundY(nn.x, nn.z)), nn.z, `${nn.mark || ''}${SHOP_TYPES[nn.role].sign} ${SHOP_TYPES[nn.role].name}`, 'npc'); continue; } show(nn.x, 2.6 + nn.y, nn.z, nn.role === 'villager' ? (nn.mark || '') + esc(nn.name) : `${nn.mark || ''}${SHOP_TYPES[nn.role].sign} ${esc(nn.name)}<small>${SHOP_TYPES[nn.role].name}</small>`, 'npc'); }
       for (const cd of G.cityData) { const d = dist2(cd.city.x, cd.city.z, P.x, P.z); if (d > (cd.city.R + 70) ** 2 || d < (cd.city.R + 4) ** 2) continue; show(cd.city.x, cd.y + 6, cd.city.z, `🏰 ${cd.city.name}`, 'city'); }
     }
+    if (typeof inShop === 'function' && inShop()) { const S = SHOPIN; if (S.n && S.px !== undefined) show(S.px, 2.35, S.kz, `${S.n.mark || ''}${esc(S.n.name)}<small>${ROLE_JOB[S.type] ? ROLE_JOB[S.type][0] : SHOP_TYPES[S.type].name}</small>`, 'npc'); for (const f of S.folk) if (f.name && dist2(f.x, f.z, P.x, P.z) < 9) show(f.x, f.sit ? 1.9 : 2.3, f.z, esc(f.name), 'npc'); for (const k in NET.remote) { const q = NET.remote[k].proxy; if (q && q.sc === netScene() && !q.dead) show(q.x, q.y + 2.5, q.z, `<span style="color:#8fd0ff">${esc(q.name)}</span>`, 'npc'); } }
     if (G.interact && !UI.isOpen()) { const p = G.interact.type === 'npc' ? G.interact.n : G.interact.type === 'forage' ? G.interact.f : P; show(p.x, (p.y || 0) + (G.interact.type === 'npc' ? 3.3 : 2.4), p.z, `<b>${UI.padMode ? '✕' : 'E'}</b> ${esc(G.interact.label)}`, 'prompt'); }
   }
   for (let i = n; i < labelPool.length; i++) labelPool[i].style.display = 'none';
@@ -360,7 +361,7 @@ function updateGame(dt) {
     for (let i = G.loots.length - 1; i >= 0; i--) { const l = G.loots[i]; l.t += dt; if (l.t > l.life) { G.loots.splice(i, 1); continue; } if (dist2(l.x, l.z, P.x, P.z) < 1.8 * 1.8 && pickupLoot(l)) G.loots.splice(i, 1); }
     // npcs
     for (const n of G.npcs) {
-      if (dist2(n.x, n.z, P.x, P.z) > 90 * 90) continue;
+      if (n.indoor || dist2(n.x, n.z, P.x, P.z) > 90 * 90) continue;
       if (n.role === 'villager' && !UI.isOpen()) { n.wanderT -= dt; if (n.wanderT <= 0) { n.wanderT = 3 + Math.random() * 5; const p = cityStreetNear(n.city, n.x, n.z); n.wx = p[0]; n.wz = p[1]; if (Math.random() < 0.35) { n.wx = n.x; n.wz = n.z; } }
         const dx = n.wx - n.x, dz = n.wz - n.z, d = Math.hypot(dx, dz);
         if (d > 0.2 && dist2(n.x, n.z, P.x, P.z) > 2.5) { n.x += dx / d * 1.6 * dt; n.z += dz / d * 1.6 * dt;[n.x, n.z] = resolveCollision(n.x, n.z, 0.4); n.rot += angDiff(n.rot, Math.atan2(dx, dz)) * dt * 6; n.walk = lerp(n.walk, 1, dt * 6); n.phase += dt * 4; } else n.walk = lerp(n.walk, 0, dt * 6);
@@ -517,7 +518,7 @@ function render(dt) {
   for (const p of G.projs) if (p.element !== 'none' && R.lights.length < 16) R.lights.push({ x: p.x, y: p.y, z: p.z, r: 6, c: p.col, i: 1.2 });
   // ---- prepare actors (animate once) ----
   const list = [];
-  if (world) { let built = 0; for (const n of G.npcs) {
+  if (world) { let built = 0; for (const n of G.npcs) { if (n.indoor) continue;
     const d2 = dist2(n.x, n.z, target[0], target[2]);
     if (d2 > 110 * 110) { if (n.model) { freeNode(n.model); n.model = null; } continue; }   // free townsfolk far away (saves lots of memory)
     if (d2 > 70 * 70) continue;

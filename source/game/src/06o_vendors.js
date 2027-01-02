@@ -67,15 +67,11 @@ function waypointTick(dt) {
 }
 UI.cityMap = function (city) {
   const d = h('div', 'mapwrap'), cv = document.createElement('canvas'), N = 520; cv.width = cv.height = N; d.appendChild(cv);
-  const ctx = cv.getContext('2d'), Rr = (city.R || CITY_R) + 12, sc = N / (Rr * 2), tm = (x, z) => [(x - city.x) * sc + N / 2, (z - city.z) * sc + N / 2];
+  const ctx = cv.getContext('2d'), Rr = Math.max(city.hx, city.hz) + 12, sc = N / (Rr * 2), tm = (x, z) => [(x - city.x) * sc + N / 2, (z - city.z) * sc + N / 2];
   const st = CITY_STYLES[city.id] || {}, hex = v => '#' + (v >>> 0).toString(16).padStart(6, '0');
   ctx.fillStyle = '#1a2a1a'; ctx.fillRect(0, 0, N, N);
-  ctx.fillStyle = hex(st.ground || 0x8a7a5a); ctx.beginPath(); ctx.arc(N / 2, N / 2, (city.R || CITY_R) * sc, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = AVE_W * sc; for (const r of city.rings || []) { ctx.beginPath(); ctx.arc(N / 2, N / 2, r * sc, 0, 7); ctx.stroke(); }
-  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; ctx.beginPath(); ctx.moveTo(N / 2, N / 2); ctx.lineTo(N / 2 + Math.cos(a) * (city.R + 12) * sc, N / 2 + Math.sin(a) * (city.R + 12) * sc); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(N / 2, N / 2, (city.plaza || 15) * sc, 0, 7); ctx.fill();
   const cd = G.cityData.find(c => c.city.id === city.id), vend = cityVendors(city);
-  if (cd) for (const b of cd.buildings) { ctx.save(); ctx.translate(...tm(b.x, b.z)); ctx.rotate(-b.rot); ctx.fillStyle = SHOP_TYPES[b.type] ? hex(SHOP_TYPES[b.type].col) : 'rgba(60,50,45,.85)'; ctx.fillRect(-b.w * sc / 2, -b.d * sc / 2, b.w * sc, b.d * sc); ctx.restore(); }
+  ctx.save(); ctx.translate(N / 2, N / 2); ctx.scale(sc, sc); drawTownPlan(ctx, city, cd, { ground: hex(st.ground || 0x8a7a5a), street: 'rgba(255,255,255,.28)', home: 'rgba(60,50,45,.85)', wall: '#2a2622' }); ctx.restore();
   ctx.textAlign = 'center';
   vend.forEach((v, i) => { const [a, b] = tm(v.x, v.z); ctx.fillStyle = 'rgba(8,10,18,.85)'; ctx.beginPath(); ctx.arc(a, b, 11, 0, 7); ctx.fill(); ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(v.sign, a, b + 5); ctx.fillStyle = '#ffd34a'; ctx.beginPath(); ctx.arc(a + 10, b - 9, 7, 0, 7); ctx.fill(); ctx.fillStyle = '#000'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(i + 1, a + 10, b - 5.5); });
   if (P.waypoint) { const [a, b] = tm(P.waypoint.x, P.waypoint.z); ctx.font = '20px sans-serif'; ctx.fillText('📍', a, b - 10); }

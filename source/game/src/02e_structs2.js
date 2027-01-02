@@ -15,8 +15,8 @@ Object.assign(STRUCT_DEF, {
   const rnd = mulberry(424242), add = [];
   const okAt = (x, z, r, allowRoad) => {
     if (x * x + z * z < 105 * 105 || Math.abs(x) > WORLD_HALF - 45 || Math.abs(z) > WORLD_HALF - 45) return false;
-    if (nearCity(x, z, CITY_R + 30 + r)) return false;
-    if (!allowRoad && roadDist(x, z) < r + 6) return false;
+    if (nearTownSite(x, z, CITY_R + 30 + r)) return false;
+    if (!allowRoad && roadDist0(x, z) < r + 6) return false;
     for (const s of STRUCTS.concat(add)) if (dist2(x, z, s.x, s.z) < (s.r + r + 22) ** 2) return false;
     return true;
   };
@@ -37,7 +37,7 @@ Object.assign(STRUCT_DEF, {
         let wet = false; for (let a = 0; a < 6.28 && !wet; a += 0.8) if (rawHeight(x + Math.cos(a) * (r + 10), z + Math.sin(a) * (r + 10)) < -0.3) wet = true;
         if (!wet || !okAt(x, z, r)) continue;
       } else if (type === 'caravan') {
-        if (roadDist(x, z) > 22 || roadDist(x, z) < 5 || !okAt(x, z, r, true) || !flatOK(x, z, r)) continue;
+        if (roadDist0(x, z) > 22 || roadDist0(x, z) < 5 || !okAt(x, z, r, true) || !flatOK(x, z, r)) continue;
       } else if (!okAt(x, z, r) || !flatOK(x, z, r, type === 'mine' ? 3 : 1.2, type === 'mine' ? 30 : 22, type === 'mine' ? 8 : 5)) continue;
       add.push({ id: `${type}_${n}`, type, x, z, r, biome: b, seed: (rnd() * 1e6) | 0 }); n++;
     }
